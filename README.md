@@ -48,8 +48,15 @@ python scripts/quote_pilot.py data/eval/quote_pilot_examples.jsonl
 
 After installing `requirements-dev.txt`, run `python -m pytest -q tests/test_quote_pilot.py tests/test_eval_quote_reader.py` to check the scoring.
 
+<details>
+<summary>Deployment note for teams keeping an audit log</summary>
+
+Set `TRADEFLOW_CHAIN_ANCHOR` to store the latest audit checkpoint separately from the desk database. For the local log, tail truncation is detectable only with an anchor. See the [configuration and storage options](docs/REFERENCE.md#what-is-proven).
+
+</details>
+
 ## About the project
 
 I developed TradeFlow AI solo with AI coding tools. For the Nebius × NVIDIA hackathon, I added the Nemotron quote reader, landed cost comparison and buyer controls for choosing a counteroffer.
 
-[Architecture](ARCHITECTURE.md) · [Deployment and audit log requirements](docs/REFERENCE.md#honest-limits) · [Hackathon submission](docs/DEVPOST_FINAL.md) · [MIT licence](LICENSE)
+[Architecture](ARCHITECTURE.md) · [Operating limits](docs/REFERENCE.md#honest-limits) · [Hackathon submission](docs/DEVPOST_FINAL.md) · [MIT licence](LICENSE)
