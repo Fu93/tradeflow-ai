@@ -1,0 +1,4 @@
+{"id":"demo-01","group":"plain","text":"本廠的彎頭報價為每個 28.50 元。","currency":"CNY","target":25,"ceiling":35,"own_offer":28.50}
+{"id":"demo-02","group":"history","text":"明天重新報價。\n—— 轉發 ——\n上月的報價每個 31 元。","currency":"CNY","target":25,"ceiling":35,"own_offer":null}
+{"id":"demo-03","group":"fees","text":"Freight for this order is USD 24. We will confirm the unit price tomorrow.","currency":"USD","target":20,"ceiling":30,"own_offer":null}
+{"id":"demo-04","group":"plain","text":"We offer copper fittings at CNY 26 per piece.","currency":"CNY","target":25,"ceiling":35,"own_offer":26}
