@@ -1,14 +1,16 @@
 # TradeFlow AI
 
-A supplier negotiation desk for small importers. It helps a buyer distinguish a current unit offer from a deposit, freight charge or old quote, compare landed costs and review a counteroffer.
+Compare supplier quotes and draft a counteroffer in the supplier’s language. TradeFlow AI shows buyers where each price came from and calculates landed costs once freight, fees and duty are available for every quote.
 
-[Try the desk](https://tradeflow-ai-demo.onrender.com/desk) · [Watch the two-minute demo](docs/demo/tradeflow-demo.mp4) · [Read the case study](docs/ENGINEERING_DECISIONS.md) · [Technical reference](docs/REFERENCE.md)
+[Watch the two-minute demo](docs/demo/tradeflow-demo.mp4) · [Open the desk with an API key](https://tradeflow-ai-demo.onrender.com/desk) · [Engineering decisions](docs/ENGINEERING_DECISIONS.md) · [Technical reference](docs/REFERENCE.md)
 
-![Local desk with fictional offers and a counteroffer selected by a person](docs/screenshots/submission-desk-desktop.png)
+![A buyer comparing confirmed offers and choosing a counteroffer](docs/screenshots/submission-desk-desktop.png)
 
-## A price needs a source
+## From supplier message to counteroffer
 
-A forwarded message contained **31.00**. Both the rules and the model selected it, but it was last month's price. Requiring agreement still let it through. The [parser change](tests/test_parse_fullwidth_and_forward.py) treats the forwarding marker as the start of history. A buyer still confirms each figure.
+Paste a quote, check the suggested amount against the original wording and confirm the unit price. Compare the offers, choose a counter and review the draft. The hosted demo uses fictional suppliers and stops at approval.
+
+An optional Nemotron model identifies which words describe the offer. The parser reads the amount from the message. In one [test message](tests/test_parse_fullwidth_and_forward.py), **31.00** appears only below a forwarding marker. The parser treats that figure as price history and asks the buyer to supply the current price.
 
 ```mermaid
 flowchart LR
@@ -17,12 +19,12 @@ flowchart LR
     B --> D[Buyer checks the original wording]
     C --> D
     D --> E[Landed cost and counteroffer]
-    E --> F[Human reviews the draft]
+    E --> F[Buyer reviews the draft]
 ```
 
-## How often did the reader make a costly mistake?
+## Quote reader evaluation
 
-The [40 author-written messages](data/eval/quote_reader_holdout.jsonl) include 22 offers and 18 cases for human review. A wrong price is counted separately from a missed offer. Held means the reader correctly declined to select a price.
+I tested the reader on [40 multilingual messages](data/eval/quote_reader_holdout.jsonl) I wrote, including 22 current offers and 18 messages that need a buyer’s judgement. The evaluation distinguishes selecting a wrong price from missing an offer. **Held** means the reader correctly left the price open for review.
 
 | Reader | Correct | Wrong | Missed | Held |
 |---|---:|---:|---:|---:|
@@ -31,21 +33,23 @@ The [40 author-written messages](data/eval/quote_reader_holdout.jsonl) include 2
 | Agreement gate | 14 | 1 | 8 | 17 |
 | Rules after fixes | 15 | 0 | 7 | 18 |
 
-The first three rows come from [one recorded comparison](results/quote_reader_eval.json). Two examples resembled a prompt-development case. The last row is a [regression run](results/quote_reader_eval_rules_after_fix.json) on examples already seen during debugging. [Full methodology and the 38-item subset](docs/QUOTE_READER_EVAL.md)
+The first three rows cover [one comparison](results/quote_reader_eval.json). The last row is a [regression check](results/quote_reader_eval_rules_after_fix.json) on the same messages after the parser changes. [See the forwarded-price case and the 38-message sensitivity analysis](docs/QUOTE_READER_EVAL.md).
 
 ## Try the offline review
 
-From a Python 3.12 virtual environment at the repository root, run the fictional examples. No mailbox or API key is needed.
+Run four fictional plumbing-supply quotes in a Python 3.12 virtual environment. The script reports aggregate counts and can compare paired review times.
 
 ```sh
 python -m pip install --require-hashes -r requirements.lock
 python scripts/quote_pilot.py data/eval/quote_pilot_examples.jsonl
 ```
 
-For the regression tests, install `requirements-dev.txt` in a separate environment and run `python -m pytest -q tests/test_quote_pilot.py tests/test_eval_quote_reader.py`. [Installation choices](CONTRIBUTING.md)
+[Plan a private pilot](docs/OFFLINE_PILOT.md) · [Local app setup](docs/REFERENCE.md#quick-start-docker) · [Install the development tools](CONTRIBUTING.md)
 
-[Local app setup](docs/REFERENCE.md#quick-start-docker) · [Private offline pilot](docs/OFFLINE_PILOT.md) · [Architecture](ARCHITECTURE.md) · [Hackathon submission](docs/DEVPOST_FINAL.md)
+After installing `requirements-dev.txt`, run `python -m pytest -q tests/test_quote_pilot.py tests/test_eval_quote_reader.py` to check the scoring.
 
-## Ownership and limits
+## About the project
 
-Hao En Fu built this solo Nebius × NVIDIA hackathon entry with AI coding assistance. The [decision notes](docs/ENGINEERING_DECISIONS.md) cover price extraction, review and send controls. The hosted walkthrough uses fictional suppliers and has email delivery disabled. No realised savings or supplier adoption are claimed. For the local audit log, tail truncation is detectable only with an anchor. See the [operating limits](docs/REFERENCE.md#honest-limits) and [MIT licence](LICENSE).
+I developed TradeFlow AI solo with AI coding tools. For the Nebius × NVIDIA hackathon, I added the Nemotron quote reader, landed cost comparison and buyer controls for choosing a counteroffer.
+
+[Architecture](ARCHITECTURE.md) · [Deployment and audit log requirements](docs/REFERENCE.md#honest-limits) · [Hackathon submission](docs/DEVPOST_FINAL.md) · [MIT licence](LICENSE)
