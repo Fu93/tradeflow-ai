@@ -1,4 +1,4 @@
-"""Every environment variable the desk reads is named in the README."""
+"""Every environment variable the desk reads is named in the technical reference."""
 from __future__ import annotations
 
 import ast
@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DESK = ROOT / "src" / "desk"
-README = ROOT / "README.md"
+REFERENCE = ROOT / "docs" / "REFERENCE.md"
 
 
 def _is_environ(node: ast.AST) -> bool:
@@ -81,8 +81,8 @@ def desk_env_names() -> set[str]:
     return found
 
 
-def test_readme_names_every_desk_env_var():
-    readme = README.read_text(encoding="utf-8")
+def test_reference_names_every_desk_env_var():
+    readme = REFERENCE.read_text(encoding="utf-8")
     missing = sorted(name for name in desk_env_names() if name not in readme)
     assert missing == []
     assert "TRADEFLOW_LEGACY" in readme

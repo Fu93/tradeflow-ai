@@ -171,6 +171,17 @@ def readme_result_paths(readme: str) -> list[str]:
     return ordered
 
 
+def documentation_paths() -> list[str]:
+    """Check both the landing page and the relocated submission links."""
+    paths = readme_result_paths((ROOT / "README.md").read_text(encoding="utf-8"))
+    reference = (ROOT / "docs" / "REFERENCE.md").read_text(encoding="utf-8")
+    for target in re.findall(r"\]\(([^)]+)\)", reference):
+        path = target.partition("#")[0].strip()
+        if path and not path.startswith(("http://", "https://", "mailto:")):
+            paths.append(os.path.normpath("docs/" + path))
+    return list(dict.fromkeys(paths))
+
+
 def check_files(root: Path, relative_paths: list[str]) -> list[str]:
     missing = [rel for rel in relative_paths if not (root / rel).is_file()]
     if not missing:
@@ -193,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
         ("Dependencies", check_imports()),
         ("Environment", check_env(ROOT / ".env")),
         ("Server", check_server(int(os.environ.get("TRADEFLOW_PREFLIGHT_PORT", "8000")))),
-        ("Files", check_files(ROOT, readme_result_paths((ROOT / "README.md").read_text(encoding="utf-8")))),
+        ("Files", check_files(ROOT, documentation_paths())),
     ]
     failed = False
     print("TradeFlow preflight")

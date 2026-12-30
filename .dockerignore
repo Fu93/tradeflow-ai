@@ -62,3 +62,7 @@ results/pitch_preview/
 # ---- Local scratch / documentation noise ----
 _s4.py
 *.log
+
+# Local supplier pilots stay out of Git and image contexts.
+**/private-pilot/
+**/*.private.jsonl

@@ -87,3 +87,7 @@ confirmed_spans.*.jsonl
 approval_keypair.json
 approval_keypair*.json
 **/approval_keypair*.json
+
+# Local supplier pilots stay out of Git and image contexts.
+**/private-pilot/
+**/*.private.jsonl
