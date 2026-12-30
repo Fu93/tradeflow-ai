@@ -38,10 +38,11 @@ The first three rows come from [one recorded comparison](results/quote_reader_ev
 From a Python 3.12 virtual environment at the repository root, run the fictional examples. No mailbox or API key is needed.
 
 ```sh
-python -m pip install -r requirements-dev.txt
+python -m pip install --require-hashes -r requirements.lock
 python scripts/quote_pilot.py data/eval/quote_pilot_examples.jsonl
-python -m pytest -q tests/test_quote_pilot.py tests/test_eval_quote_reader.py
 ```
+
+For the regression tests, install `requirements-dev.txt` in a separate environment and run `python -m pytest -q tests/test_quote_pilot.py tests/test_eval_quote_reader.py`. [Installation choices](CONTRIBUTING.md)
 
 [Local app setup](docs/REFERENCE.md#quick-start-docker) · [Private offline pilot](docs/OFFLINE_PILOT.md) · [Architecture](ARCHITECTURE.md) · [Hackathon submission](docs/DEVPOST_FINAL.md)
 
