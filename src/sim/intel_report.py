@@ -23,20 +23,20 @@ def interval(xs, critical=1.96):
     return [round(x, 5) for x in (avg, avg - width, avg + width)]
 
 
-def cost(arm):
-    return arm["cents"] + round(100 * FEE) * arm["questions"]
+def cost(arm, fee=FEE):
+    return arm["cents"] + round(100 * fee) * arm["questions"]
 
 
-def paired(rows, ref="slack", arm="active"):
+def paired(rows, ref="slack", arm="active", *, fee=FEE):
     pairs = [(r["arms"][ref], r["arms"][arm]) for r in rows]
-    delta = [(cost(b) - cost(a)) / 100 for b, a in pairs]
+    delta = [(cost(b, fee) - cost(a, fee)) / 100 for b, a in pairs]
     risk = [d + EXIT_COST * (b["walks"] - a["walks"]) for d, (b, a) in zip(delta, pairs, strict=True)]
     queries = fmean(a["questions"] - b["questions"] for b, a in pairs)
     return dict(
         net=interval(delta),
         adjusted=interval(risk),
         gross=interval([(b["cents"] - a["cents"]) / 100 for b, a in pairs]),
-        breakeven=round(FEE + fmean(delta) / queries, 5) if queries > 0 else None,
+        breakeven=round(fee + fmean(delta) / queries, 5) if queries > 0 else None,
         median=median(delta),
         worst5=round(fmean(sorted(delta)[: ceil(len(rows) * 0.05)]), 5),
         wins=sum(d > 0 for d in delta),

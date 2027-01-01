@@ -29,6 +29,9 @@ NAIVE = replace(RULES, exaggerate=0, random_reply=0, min_confidence=0, single_li
 
 def respond(q, private, rng, mode):
     # Same visible choice protocol for both buyers. Preserve v3.5 draws unless testing a new channel.
+    if mode == "camouflage" and not q.right:
+        weak = getattr(private, q.left) < q.discount_bps
+        return "left" if weak and rng.random() < 0.45 else "right"
     if mode in ("promise", "reverse"):
         if q.right:
             return answer(q, private, rng, "standard")

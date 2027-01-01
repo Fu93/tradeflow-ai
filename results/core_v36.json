@@ -1,0 +1,3418 @@
+{
+  "simulation": true,
+  "stress_seed": 3620,
+  "groups": {
+    "standard": {
+      "n": 4800,
+      "arms": {
+        "slack": {
+          "net": 933.6894083333334,
+          "questions": 0.0,
+          "walk": 0.17166666666666666,
+          "exits": 0.18770833333333334,
+          "late": 0.44875,
+          "prepaid": 0.48041666666666666,
+          "cover": 0.07166666666666667,
+          "awards": {
+            "original": 3780,
+            "delivery": 1020
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 4800
+        },
+        "active": {
+          "net": 928.6521166666666,
+          "questions": 5.042291666666666,
+          "walk": 0.17083333333333334,
+          "exits": 0.18645833333333334,
+          "late": 0.5045833333333334,
+          "prepaid": 0.49395833333333333,
+          "cover": 0.07166666666666667,
+          "awards": {
+            "original": 2842,
+            "delivery": 1516,
+            "volume": 442
+          },
+          "worst_cost5": 1200.953125,
+          "skipped": 106
+        },
+        "new": {
+          "net": 929.7368291666667,
+          "questions": 1.0847916666666666,
+          "walk": 0.17354166666666668,
+          "exits": 0.18958333333333333,
+          "late": 0.5222916666666667,
+          "prepaid": 0.49666666666666665,
+          "cover": 0.07270833333333333,
+          "awards": {
+            "original": 3085,
+            "delivery": 1646,
+            "payment": 34,
+            "volume": 35
+          },
+          "worst_cost5": 1200.278125,
+          "skipped": 1273
+        },
+        "naive": {
+          "net": 928.7990270833334,
+          "questions": 1.1345833333333333,
+          "walk": 0.17583333333333334,
+          "exits": 0.19104166666666667,
+          "late": 0.5333333333333333,
+          "prepaid": 0.49916666666666665,
+          "cover": 0.073125,
+          "awards": {
+            "original": 2922,
+            "delivery": 1727,
+            "payment": 18,
+            "volume": 133
+          },
+          "worst_cost5": 1200.2864583333333,
+          "skipped": 778
+        },
+        "protected35": {
+          "net": 931.7899604166665,
+          "questions": 4.333125,
+          "walk": 0.17,
+          "exits": 0.18604166666666666,
+          "late": 0.44875,
+          "prepaid": 0.480625,
+          "cover": 0.07395833333333333,
+          "awards": {
+            "original": 3256,
+            "delivery": 1002,
+            "volume": 542
+          },
+          "worst_cost5": 1200.8625,
+          "skipped": 106
+        },
+        "protected36": {
+          "net": 933.0304041666667,
+          "questions": 0.7129166666666666,
+          "walk": 0.17145833333333332,
+          "exits": 0.18770833333333334,
+          "late": 0.44916666666666666,
+          "prepaid": 0.486875,
+          "cover": 0.0725,
+          "awards": {
+            "original": 3485,
+            "delivery": 1017,
+            "payment": 143,
+            "volume": 155
+          },
+          "worst_cost5": 1200.196875,
+          "skipped": 2201
+        },
+        "pricey": {
+          "net": 931.5263270833334,
+          "questions": 0.685,
+          "walk": 0.173125,
+          "exits": 0.18895833333333334,
+          "late": 0.5141666666666667,
+          "prepaid": 0.49416666666666664,
+          "cover": 0.07166666666666667,
+          "awards": {
+            "original": 3282,
+            "delivery": 1518
+          },
+          "worst_cost5": 1201.35,
+          "skipped": 2337
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            3.95258,
+            3.13196,
+            4.7732
+          ],
+          "adjusted": [
+            3.81195,
+            2.78929,
+            4.83462
+          ],
+          "gross": [
+            4.22378,
+            3.40231,
+            5.04524
+          ],
+          "breakeven": 3.89363,
+          "median": -0.25,
+          "worst5": -46.23163,
+          "wins": 579,
+          "ties": 1273,
+          "losses": 2948,
+          "fee_only_losses": 2712,
+          "gross_losses": 235,
+          "walk_pp": [
+            0.1875,
+            -0.23489,
+            0.60989
+          ],
+          "late_pp": [
+            7.35417,
+            6.58468,
+            8.12365
+          ],
+          "prepaid_pp": [
+            1.625,
+            1.10726,
+            2.14274
+          ]
+        },
+        "vs35": {
+          "net": [
+            -1.08471,
+            -2.22079,
+            0.05137
+          ],
+          "adjusted": [
+            -1.31909,
+            -2.71208,
+            0.07391
+          ],
+          "gross": [
+            -2.07409,
+            -3.21059,
+            -0.93758
+          ],
+          "breakeven": null,
+          "median": 1.0,
+          "worst5": -107.63275,
+          "wins": 3788,
+          "ties": 226,
+          "losses": 786,
+          "fee_only_losses": 0,
+          "gross_losses": 789,
+          "walk_pp": [
+            0.27083,
+            -0.24405,
+            0.78572
+          ],
+          "late_pp": [
+            1.77083,
+            1.06884,
+            2.47283
+          ],
+          "prepaid_pp": [
+            0.27083,
+            -0.29645,
+            0.83812
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            -0.9378,
+            -1.49158,
+            -0.38403
+          ],
+          "adjusted": [
+            -0.82843,
+            -1.49984,
+            -0.15702
+          ],
+          "gross": [
+            -0.95025,
+            -1.50435,
+            -0.39615
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": -44.72071,
+          "wins": 840,
+          "ties": 3064,
+          "losses": 896,
+          "fee_only_losses": 675,
+          "gross_losses": 221,
+          "walk_pp": [
+            -0.22917,
+            -0.47068,
+            0.01234
+          ],
+          "late_pp": [
+            -1.10417,
+            -1.45168,
+            -0.75665
+          ],
+          "prepaid_pp": [
+            -0.25,
+            -0.53284,
+            0.03284
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            5.03729,
+            3.86209,
+            6.2125
+          ],
+          "adjusted": [
+            5.13104,
+            3.6925,
+            6.56958
+          ],
+          "gross": [
+            6.29786,
+            5.12189,
+            7.47384
+          ],
+          "breakeven": 1.24901,
+          "median": -1.0,
+          "worst5": -91.30817,
+          "wins": 1081,
+          "ties": 106,
+          "losses": 3613,
+          "fee_only_losses": 3126,
+          "gross_losses": 482,
+          "walk_pp": [
+            -0.08333,
+            -0.61891,
+            0.45224
+          ],
+          "late_pp": [
+            5.58333,
+            4.79248,
+            6.37419
+          ],
+          "prepaid_pp": [
+            1.35417,
+            0.73467,
+            1.97366
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            4.89038,
+            3.90916,
+            5.8716
+          ],
+          "adjusted": [
+            4.64038,
+            3.43113,
+            5.84963
+          ],
+          "gross": [
+            5.17403,
+            4.19261,
+            6.15544
+          ],
+          "breakeven": 4.56029,
+          "median": -0.25,
+          "worst5": -66.28496,
+          "wins": 754,
+          "ties": 778,
+          "losses": 3268,
+          "fee_only_losses": 2969,
+          "gross_losses": 298,
+          "walk_pp": [
+            0.41667,
+            -0.05943,
+            0.89276
+          ],
+          "late_pp": [
+            8.45833,
+            7.62775,
+            9.28891
+          ],
+          "prepaid_pp": [
+            1.875,
+            1.28559,
+            2.46441
+          ]
+        },
+        "protected": {
+          "net": [
+            -1.24044,
+            -2.21761,
+            -0.26328
+          ],
+          "adjusted": [
+            -1.36544,
+            -2.57435,
+            -0.15653
+          ],
+          "gross": [
+            -2.1455,
+            -3.12309,
+            -1.1679
+          ],
+          "breakeven": null,
+          "median": 0.75,
+          "worst5": -91.71696,
+          "wins": 3894,
+          "ties": 212,
+          "losses": 694,
+          "fee_only_losses": 0,
+          "gross_losses": 698,
+          "walk_pp": [
+            0.14583,
+            -0.31797,
+            0.60964
+          ],
+          "late_pp": [
+            0.04167,
+            -0.39436,
+            0.47769
+          ],
+          "prepaid_pp": [
+            0.625,
+            0.1526,
+            1.0974
+          ]
+        },
+        "protected_vs34": {
+          "net": [
+            0.659,
+            0.19766,
+            1.12034
+          ],
+          "adjusted": [
+            0.659,
+            0.09245,
+            1.22555
+          ],
+          "gross": [
+            0.83723,
+            0.37551,
+            1.29896
+          ],
+          "breakeven": 1.17438,
+          "median": -0.11,
+          "worst5": -18.77188,
+          "wins": 198,
+          "ties": 2201,
+          "losses": 2401,
+          "fee_only_losses": 2271,
+          "gross_losses": 123,
+          "walk_pp": [
+            -0.02083,
+            -0.24075,
+            0.19908
+          ],
+          "late_pp": [
+            0.04167,
+            -0.15839,
+            0.24173
+          ],
+          "prepaid_pp": [
+            0.64583,
+            0.35477,
+            0.9369
+          ]
+        },
+        "high_fee_vs34": {
+          "net": [
+            2.16308,
+            1.44662,
+            2.87954
+          ],
+          "adjusted": [
+            2.06933,
+            1.17766,
+            2.96101
+          ],
+          "gross": [
+            3.53308,
+            2.809,
+            4.25716
+          ],
+          "breakeven": 5.15778,
+          "median": 0.0,
+          "worst5": -33.72446,
+          "wins": 425,
+          "ties": 2338,
+          "losses": 2037,
+          "fee_only_losses": 1886,
+          "gross_losses": 149,
+          "walk_pp": [
+            0.14583,
+            -0.20781,
+            0.49947
+          ],
+          "late_pp": [
+            6.54167,
+            5.8256,
+            7.25773
+          ],
+          "prepaid_pp": [
+            1.375,
+            0.92934,
+            1.82066
+          ]
+        },
+        "unchanged_high_fee_vs34": {
+          "net": [
+            2.05419,
+            1.23829,
+            2.8701
+          ],
+          "adjusted": [
+            1.91357,
+            0.8945,
+            2.93263
+          ],
+          "gross": [
+            4.22378,
+            3.40231,
+            5.04524
+          ],
+          "breakeven": 3.89363,
+          "median": -2.0,
+          "worst5": -49.89246,
+          "wins": 570,
+          "ties": 1274,
+          "losses": 2956,
+          "fee_only_losses": 2712,
+          "gross_losses": 235,
+          "walk_pp": [
+            0.1875,
+            -0.23489,
+            0.60989
+          ],
+          "late_pp": [
+            7.35417,
+            6.58468,
+            8.12365
+          ],
+          "prepaid_pp": [
+            1.625,
+            1.10726,
+            2.14274
+          ]
+        }
+      },
+      "reasons": {
+        "declined": 2546,
+        "no-value": 1273,
+        "exchange": 974,
+        "budget": 7
+      },
+      "proposed": {
+        "delivery": 873,
+        "payment": 44,
+        "volume": 57
+      },
+      "contradictions": 120,
+      "with_contradiction": 118,
+      "question_delta": [
+        3.9575,
+        3.89939,
+        4.01561
+      ]
+    },
+    "half": {
+      "n": 800,
+      "arms": {
+        "slack": {
+          "net": 937.3473124999999,
+          "questions": 0.0,
+          "walk": 0.185,
+          "exits": 0.1975,
+          "late": 0.45875,
+          "prepaid": 0.4925,
+          "cover": 0.0775,
+          "awards": {
+            "original": 643,
+            "delivery": 157
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "active": {
+          "net": 939.21525,
+          "questions": 4.9675,
+          "walk": 0.18125,
+          "exits": 0.19625,
+          "late": 0.465,
+          "prepaid": 0.49,
+          "cover": 0.08125,
+          "awards": {
+            "original": 627,
+            "delivery": 158,
+            "volume": 15
+          },
+          "worst_cost5": 1201.1375,
+          "skipped": 17
+        },
+        "new": {
+          "net": 937.8615249999999,
+          "questions": 0.9875,
+          "walk": 0.18625,
+          "exits": 0.19875,
+          "late": 0.47,
+          "prepaid": 0.495,
+          "cover": 0.0775,
+          "awards": {
+            "original": 630,
+            "delivery": 167,
+            "payment": 3
+          },
+          "worst_cost5": 1200.26875,
+          "skipped": 202
+        },
+        "naive": {
+          "net": 938.2643499999999,
+          "questions": 1.15875,
+          "walk": 0.185,
+          "exits": 0.1975,
+          "late": 0.475,
+          "prepaid": 0.49375,
+          "cover": 0.07875,
+          "awards": {
+            "original": 620,
+            "delivery": 178,
+            "payment": 2
+          },
+          "worst_cost5": 1200.3125,
+          "skipped": 127
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            -0.51421,
+            -1.13867,
+            0.11024
+          ],
+          "adjusted": [
+            -0.60796,
+            -1.37866,
+            0.16273
+          ],
+          "gross": [
+            -0.26734,
+            -0.89125,
+            0.35657
+          ],
+          "breakeven": -0.27072,
+          "median": -0.25,
+          "worst5": -12.264,
+          "wins": 6,
+          "ties": 202,
+          "losses": 592,
+          "fee_only_losses": 582,
+          "gross_losses": 10,
+          "walk_pp": [
+            0.125,
+            -0.12,
+            0.37
+          ],
+          "late_pp": [
+            1.125,
+            0.31567,
+            1.93433
+          ],
+          "prepaid_pp": [
+            0.25,
+            -0.35025,
+            0.85025
+          ]
+        },
+        "vs35": {
+          "net": [
+            1.35373,
+            -0.74783,
+            3.45528
+          ],
+          "adjusted": [
+            1.16623,
+            -1.23281,
+            3.56526
+          ],
+          "gross": [
+            0.35873,
+            -1.74448,
+            2.46193
+          ],
+          "breakeven": null,
+          "median": 1.0,
+          "worst5": -57.6925,
+          "wins": 708,
+          "ties": 28,
+          "losses": 64,
+          "fee_only_losses": 0,
+          "gross_losses": 65,
+          "walk_pp": [
+            0.5,
+            -0.27447,
+            1.27447
+          ],
+          "late_pp": [
+            0.5,
+            -0.48,
+            1.48
+          ],
+          "prepaid_pp": [
+            0.5,
+            -0.27447,
+            1.27447
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            0.40282,
+            -0.7402,
+            1.54585
+          ],
+          "adjusted": [
+            0.30907,
+            -0.88277,
+            1.50092
+          ],
+          "gross": [
+            0.36001,
+            -0.78337,
+            1.50339
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": -15.07675,
+          "wins": 166,
+          "ties": 601,
+          "losses": 33,
+          "fee_only_losses": 19,
+          "gross_losses": 14,
+          "walk_pp": [
+            0.125,
+            -0.42311,
+            0.67311
+          ],
+          "late_pp": [
+            -0.5,
+            -1.27447,
+            0.27447
+          ],
+          "prepaid_pp": [
+            0.125,
+            -0.61041,
+            0.86041
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            -1.86794,
+            -3.93046,
+            0.19459
+          ],
+          "adjusted": [
+            -1.77419,
+            -4.09551,
+            0.54714
+          ],
+          "gross": [
+            -0.62606,
+            -2.68976,
+            1.43764
+          ],
+          "breakeven": -0.12603,
+          "median": -1.25,
+          "worst5": -74.12225,
+          "wins": 58,
+          "ties": 18,
+          "losses": 724,
+          "fee_only_losses": 678,
+          "gross_losses": 46,
+          "walk_pp": [
+            -0.375,
+            -1.11,
+            0.36
+          ],
+          "late_pp": [
+            0.625,
+            -0.10918,
+            1.35918
+          ],
+          "prepaid_pp": [
+            -0.25,
+            -1.02505,
+            0.52505
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            -0.91704,
+            -2.19271,
+            0.35863
+          ],
+          "adjusted": [
+            -0.91704,
+            -2.31153,
+            0.47746
+          ],
+          "gross": [
+            -0.62735,
+            -1.90328,
+            0.64858
+          ],
+          "breakeven": -0.5414,
+          "median": -0.25,
+          "worst5": -32.0795,
+          "wins": 18,
+          "ties": 127,
+          "losses": 655,
+          "fee_only_losses": 639,
+          "gross_losses": 16,
+          "walk_pp": [
+            0.0,
+            -0.6005,
+            0.6005
+          ],
+          "late_pp": [
+            1.625,
+            0.56236,
+            2.68764
+          ],
+          "prepaid_pp": [
+            0.125,
+            -0.75887,
+            1.00887
+          ]
+        }
+      },
+      "reasons": {
+        "declined": 578,
+        "no-value": 202,
+        "exchange": 20
+      },
+      "proposed": {
+        "delivery": 16,
+        "payment": 4
+      },
+      "contradictions": 29,
+      "with_contradiction": 29,
+      "question_delta": [
+        3.98,
+        3.83867,
+        4.12133
+      ]
+    },
+    "costs": {
+      "n": 800,
+      "arms": {
+        "slack": {
+          "net": 936.5078500000001,
+          "questions": 0.0,
+          "walk": 0.18125,
+          "exits": 0.195,
+          "late": 0.4575,
+          "prepaid": 0.4925,
+          "cover": 0.07625,
+          "awards": {
+            "original": 640,
+            "delivery": 160
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "active": {
+          "net": 938.5915875000001,
+          "questions": 4.9675,
+          "walk": 0.18,
+          "exits": 0.195,
+          "late": 0.4625,
+          "prepaid": 0.4925,
+          "cover": 0.0775,
+          "awards": {
+            "original": 635,
+            "delivery": 161,
+            "volume": 4
+          },
+          "worst_cost5": 1201.05625,
+          "skipped": 17
+        },
+        "new": {
+          "net": 936.7742625000001,
+          "questions": 0.96875,
+          "walk": 0.1825,
+          "exits": 0.19625,
+          "late": 0.45875,
+          "prepaid": 0.4925,
+          "cover": 0.07625,
+          "awards": {
+            "original": 637,
+            "delivery": 161,
+            "payment": 2
+          },
+          "worst_cost5": 1200.2625,
+          "skipped": 202
+        },
+        "naive": {
+          "net": 936.9505875,
+          "questions": 1.1675,
+          "walk": 0.17875,
+          "exits": 0.1925,
+          "late": 0.465,
+          "prepaid": 0.49125,
+          "cover": 0.0775,
+          "awards": {
+            "original": 629,
+            "delivery": 169,
+            "payment": 2
+          },
+          "worst_cost5": 1200.30625,
+          "skipped": 127
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            -0.26641,
+            -0.43373,
+            -0.09909
+          ],
+          "adjusted": [
+            -0.36016,
+            -0.69043,
+            -0.0299
+          ],
+          "gross": [
+            -0.02423,
+            -0.1905,
+            0.14205
+          ],
+          "breakeven": -0.02501,
+          "median": -0.25,
+          "worst5": -2.156,
+          "wins": 1,
+          "ties": 202,
+          "losses": 597,
+          "fee_only_losses": 594,
+          "gross_losses": 3,
+          "walk_pp": [
+            0.125,
+            -0.12,
+            0.37
+          ],
+          "late_pp": [
+            0.125,
+            -0.12,
+            0.37
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "vs35": {
+          "net": [
+            1.81732,
+            -0.18915,
+            3.8238
+          ],
+          "adjusted": [
+            1.72357,
+            -0.71234,
+            4.15949
+          ],
+          "gross": [
+            0.81764,
+            -1.18866,
+            2.82393
+          ],
+          "breakeven": null,
+          "median": 1.0,
+          "worst5": -52.5965,
+          "wins": 734,
+          "ties": 26,
+          "losses": 40,
+          "fee_only_losses": 0,
+          "gross_losses": 41,
+          "walk_pp": [
+            0.25,
+            -0.59906,
+            1.09906
+          ],
+          "late_pp": [
+            -0.375,
+            -1.11,
+            0.36
+          ],
+          "prepaid_pp": [
+            0.0,
+            -0.77524,
+            0.77524
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            0.17633,
+            -0.76783,
+            1.12048
+          ],
+          "adjusted": [
+            -0.10493,
+            -1.07011,
+            0.86026
+          ],
+          "gross": [
+            0.12664,
+            -0.81771,
+            1.07099
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": -11.379,
+          "wins": 163,
+          "ties": 618,
+          "losses": 19,
+          "fee_only_losses": 8,
+          "gross_losses": 11,
+          "walk_pp": [
+            0.375,
+            -0.04882,
+            0.79882
+          ],
+          "late_pp": [
+            -0.625,
+            -1.35918,
+            0.10918
+          ],
+          "prepaid_pp": [
+            0.125,
+            -0.42311,
+            0.67311
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            -2.08374,
+            -4.08285,
+            -0.08463
+          ],
+          "adjusted": [
+            -2.08374,
+            -4.4966,
+            0.32913
+          ],
+          "gross": [
+            -0.84186,
+            -2.84121,
+            1.15748
+          ],
+          "breakeven": -0.16947,
+          "median": -1.25,
+          "worst5": -69.865,
+          "wins": 37,
+          "ties": 17,
+          "losses": 746,
+          "fee_only_losses": 699,
+          "gross_losses": 46,
+          "walk_pp": [
+            -0.125,
+            -0.93804,
+            0.68804
+          ],
+          "late_pp": [
+            0.5,
+            -0.19253,
+            1.19253
+          ],
+          "prepaid_pp": [
+            0.0,
+            -0.77524,
+            0.77524
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            -0.44274,
+            -1.38992,
+            0.50445
+          ],
+          "adjusted": [
+            -0.25524,
+            -1.26378,
+            0.75331
+          ],
+          "gross": [
+            -0.15086,
+            -1.09814,
+            0.79641
+          ],
+          "breakeven": -0.12922,
+          "median": -0.25,
+          "worst5": -14.90875,
+          "wins": 11,
+          "ties": 127,
+          "losses": 662,
+          "fee_only_losses": 655,
+          "gross_losses": 7,
+          "walk_pp": [
+            -0.25,
+            -0.74,
+            0.24
+          ],
+          "late_pp": [
+            0.75,
+            -0.0235,
+            1.5235
+          ],
+          "prepaid_pp": [
+            -0.125,
+            -0.67311,
+            0.42311
+          ]
+        }
+      },
+      "reasons": {
+        "declined": 594,
+        "no-value": 202,
+        "exchange": 4
+      },
+      "proposed": {
+        "payment": 2,
+        "delivery": 2
+      },
+      "contradictions": 23,
+      "with_contradiction": 23,
+      "question_delta": [
+        3.99875,
+        3.85798,
+        4.13952
+      ]
+    },
+    "indifferent": {
+      "n": 800,
+      "arms": {
+        "slack": {
+          "net": 939.0444500000001,
+          "questions": 0.0,
+          "walk": 0.18625,
+          "exits": 0.2,
+          "late": 0.46,
+          "prepaid": 0.49125,
+          "cover": 0.08,
+          "awards": {
+            "original": 649,
+            "delivery": 151
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "active": {
+          "net": 940.937575,
+          "questions": 4.9675,
+          "walk": 0.185,
+          "exits": 0.2,
+          "late": 0.4625,
+          "prepaid": 0.495,
+          "cover": 0.08,
+          "awards": {
+            "original": 649,
+            "delivery": 148,
+            "volume": 3
+          },
+          "worst_cost5": 1201.13125,
+          "skipped": 17
+        },
+        "new": {
+          "net": 939.29975,
+          "questions": 0.965,
+          "walk": 0.18625,
+          "exits": 0.2,
+          "late": 0.46125,
+          "prepaid": 0.49125,
+          "cover": 0.08,
+          "awards": {
+            "original": 647,
+            "delivery": 152,
+            "payment": 1
+          },
+          "worst_cost5": 1200.2625,
+          "skipped": 202
+        },
+        "naive": {
+          "net": 939.4783749999999,
+          "questions": 1.16625,
+          "walk": 0.1825,
+          "exits": 0.19625,
+          "late": 0.46625,
+          "prepaid": 0.49125,
+          "cover": 0.08125,
+          "awards": {
+            "original": 639,
+            "delivery": 160,
+            "payment": 1
+          },
+          "worst_cost5": 1200.30625,
+          "skipped": 127
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            -0.2553,
+            -0.27914,
+            -0.23146
+          ],
+          "adjusted": [
+            -0.2553,
+            -0.27914,
+            -0.23146
+          ],
+          "gross": [
+            -0.01405,
+            -0.03409,
+            0.00599
+          ],
+          "breakeven": -0.01456,
+          "median": -0.25,
+          "worst5": -0.87475,
+          "wins": 0,
+          "ties": 202,
+          "losses": 598,
+          "fee_only_losses": 596,
+          "gross_losses": 2,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.125,
+            -0.12,
+            0.37
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "vs35": {
+          "net": [
+            1.63783,
+            0.0722,
+            3.20345
+          ],
+          "adjusted": [
+            1.63783,
+            -0.22549,
+            3.50114
+          ],
+          "gross": [
+            0.6372,
+            -0.927,
+            2.2014
+          ],
+          "breakeven": null,
+          "median": 1.0,
+          "worst5": -36.98325,
+          "wins": 739,
+          "ties": 27,
+          "losses": 34,
+          "fee_only_losses": 0,
+          "gross_losses": 35,
+          "walk_pp": [
+            0.125,
+            -0.52356,
+            0.77356
+          ],
+          "late_pp": [
+            -0.125,
+            -0.67311,
+            0.42311
+          ],
+          "prepaid_pp": [
+            -0.375,
+            -1.02309,
+            0.27309
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            0.17862,
+            -0.73211,
+            1.08936
+          ],
+          "adjusted": [
+            -0.10263,
+            -1.01072,
+            0.80547
+          ],
+          "gross": [
+            0.12831,
+            -0.78255,
+            1.03917
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": -9.035,
+          "wins": 163,
+          "ties": 620,
+          "losses": 17,
+          "fee_only_losses": 7,
+          "gross_losses": 10,
+          "walk_pp": [
+            0.375,
+            -0.04882,
+            0.79882
+          ],
+          "late_pp": [
+            -0.5,
+            -1.19253,
+            0.19253
+          ],
+          "prepaid_pp": [
+            0.0,
+            -0.49031,
+            0.49031
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            -1.89312,
+            -3.45843,
+            -0.32782
+          ],
+          "adjusted": [
+            -1.89312,
+            -3.75593,
+            -0.03032
+          ],
+          "gross": [
+            -0.65125,
+            -2.21529,
+            0.91279
+          ],
+          "breakeven": -0.1311,
+          "median": -1.25,
+          "worst5": -52.4585,
+          "wins": 32,
+          "ties": 18,
+          "losses": 750,
+          "fee_only_losses": 713,
+          "gross_losses": 37,
+          "walk_pp": [
+            -0.125,
+            -0.77356,
+            0.52356
+          ],
+          "late_pp": [
+            0.25,
+            -0.24,
+            0.74
+          ],
+          "prepaid_pp": [
+            0.375,
+            -0.27309,
+            1.02309
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            -0.43393,
+            -1.3449,
+            0.47705
+          ],
+          "adjusted": [
+            -0.15267,
+            -1.06039,
+            0.75504
+          ],
+          "gross": [
+            -0.14236,
+            -1.05343,
+            0.76871
+          ],
+          "breakeven": -0.12207,
+          "median": -0.25,
+          "worst5": -12.39475,
+          "wins": 10,
+          "ties": 127,
+          "losses": 663,
+          "fee_only_losses": 658,
+          "gross_losses": 5,
+          "walk_pp": [
+            -0.375,
+            -0.79882,
+            0.04882
+          ],
+          "late_pp": [
+            0.625,
+            -0.10918,
+            1.35918
+          ],
+          "prepaid_pp": [
+            0.0,
+            -0.49031,
+            0.49031
+          ]
+        }
+      },
+      "reasons": {
+        "declined": 596,
+        "no-value": 202,
+        "exchange": 2
+      },
+      "proposed": {
+        "payment": 1,
+        "delivery": 1
+      },
+      "contradictions": 22,
+      "with_contradiction": 22,
+      "question_delta": [
+        4.0025,
+        3.86176,
+        4.14324
+      ]
+    },
+    "bluff": {
+      "n": 800,
+      "arms": {
+        "slack": {
+          "net": 935.4221249999999,
+          "questions": 0.0,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "active": {
+          "net": 937.5344,
+          "questions": 4.9675,
+          "walk": 0.1775,
+          "exits": 0.19375,
+          "late": 0.48375,
+          "prepaid": 0.48875,
+          "cover": 0.08375,
+          "awards": {
+            "original": 538,
+            "volume": 46,
+            "delivery": 216
+          },
+          "worst_cost5": 1201.18125,
+          "skipped": 17
+        },
+        "new": {
+          "net": 936.1910375,
+          "questions": 1.19875,
+          "walk": 0.185,
+          "exits": 0.19875,
+          "late": 0.52,
+          "prepaid": 0.4975,
+          "cover": 0.07875,
+          "awards": {
+            "original": 551,
+            "delivery": 231,
+            "payment": 11,
+            "volume": 7
+          },
+          "worst_cost5": 1200.36875,
+          "skipped": 202
+        },
+        "naive": {
+          "net": 938.6652,
+          "questions": 1.18625,
+          "walk": 0.20375,
+          "exits": 0.21875,
+          "late": 0.54125,
+          "prepaid": 0.5025,
+          "cover": 0.0875,
+          "awards": {
+            "original": 489,
+            "delivery": 277,
+            "volume": 24,
+            "payment": 10
+          },
+          "worst_cost5": 1200.325,
+          "skipped": 127
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            -0.76891,
+            -3.08208,
+            1.54426
+          ],
+          "adjusted": [
+            -1.23766,
+            -4.12172,
+            1.64639
+          ],
+          "gross": [
+            -0.46923,
+            -2.78168,
+            1.84323
+          ],
+          "breakeven": -0.39143,
+          "median": -0.25,
+          "worst5": -87.3495,
+          "wins": 58,
+          "ties": 202,
+          "losses": 540,
+          "fee_only_losses": 480,
+          "gross_losses": 60,
+          "walk_pp": [
+            0.5,
+            -0.7005,
+            1.7005
+          ],
+          "late_pp": [
+            6.375,
+            4.51202,
+            8.23798
+          ],
+          "prepaid_pp": [
+            0.75,
+            -0.34512,
+            1.84512
+          ]
+        },
+        "vs35": {
+          "net": [
+            1.34336,
+            -1.91159,
+            4.59831
+          ],
+          "adjusted": [
+            0.96836,
+            -2.79288,
+            4.7296
+          ],
+          "gross": [
+            0.40118,
+            -2.85395,
+            3.6563
+          ],
+          "breakeven": null,
+          "median": 0.75,
+          "worst5": -102.0,
+          "wins": 632,
+          "ties": 45,
+          "losses": 123,
+          "fee_only_losses": 0,
+          "gross_losses": 125,
+          "walk_pp": [
+            0.75,
+            -0.72,
+            2.22
+          ],
+          "late_pp": [
+            3.625,
+            1.82435,
+            5.42565
+          ],
+          "prepaid_pp": [
+            0.875,
+            -0.34926,
+            2.09926
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            2.47416,
+            0.20954,
+            4.73878
+          ],
+          "adjusted": [
+            3.97416,
+            1.3146,
+            6.63373
+          ],
+          "gross": [
+            2.47729,
+            0.21236,
+            4.74221
+          ],
+          "breakeven": 198.183,
+          "median": 0.0,
+          "worst5": -54.97575,
+          "wins": 176,
+          "ties": 454,
+          "losses": 170,
+          "fee_only_losses": 111,
+          "gross_losses": 59,
+          "walk_pp": [
+            -1.875,
+            -2.8774,
+            -0.8726
+          ],
+          "late_pp": [
+            -2.125,
+            -3.56784,
+            -0.68216
+          ],
+          "prepaid_pp": [
+            -0.5,
+            -1.64935,
+            0.64935
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            -2.11227,
+            -5.0187,
+            0.79415
+          ],
+          "adjusted": [
+            -2.20602,
+            -5.35156,
+            0.93951
+          ],
+          "gross": [
+            -0.8704,
+            -3.77664,
+            2.03584
+          ],
+          "breakeven": -0.17522,
+          "median": -1.25,
+          "worst5": -119.853,
+          "wins": 112,
+          "ties": 18,
+          "losses": 670,
+          "fee_only_losses": 585,
+          "gross_losses": 84,
+          "walk_pp": [
+            -0.25,
+            -1.34622,
+            0.84622
+          ],
+          "late_pp": [
+            2.75,
+            1.09826,
+            4.40174
+          ],
+          "prepaid_pp": [
+            -0.125,
+            -1.44516,
+            1.19516
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            -3.24308,
+            -6.30538,
+            -0.18077
+          ],
+          "adjusted": [
+            -5.21183,
+            -8.90356,
+            -1.52009
+          ],
+          "gross": [
+            -2.94651,
+            -6.00821,
+            0.11519
+          ],
+          "breakeven": -2.48389,
+          "median": -0.25,
+          "worst5": -145.4965,
+          "wins": 107,
+          "ties": 127,
+          "losses": 566,
+          "fee_only_losses": 460,
+          "gross_losses": 106,
+          "walk_pp": [
+            2.375,
+            0.89291,
+            3.85709
+          ],
+          "late_pp": [
+            8.5,
+            6.25019,
+            10.74981
+          ],
+          "prepaid_pp": [
+            1.25,
+            -0.29806,
+            2.79806
+          ]
+        }
+      },
+      "reasons": {
+        "declined": 446,
+        "no-value": 202,
+        "exchange": 146,
+        "budget": 6
+      },
+      "proposed": {
+        "payment": 12,
+        "delivery": 124,
+        "volume": 10
+      },
+      "contradictions": 105,
+      "with_contradiction": 100,
+      "question_delta": [
+        3.76875,
+        3.62288,
+        3.91462
+      ]
+    },
+    "promise": {
+      "n": 800,
+      "arms": {
+        "slack": {
+          "net": 935.4221249999999,
+          "questions": 0.0,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "active": {
+          "net": 933.0530624999999,
+          "questions": 4.975,
+          "walk": 0.2025,
+          "exits": 0.225,
+          "late": 0.545,
+          "prepaid": 0.48,
+          "cover": 0.095,
+          "awards": {
+            "original": 337,
+            "volume": 155,
+            "delivery": 308
+          },
+          "worst_cost5": 1201.30625,
+          "skipped": 17
+        },
+        "new": {
+          "net": 944.12045,
+          "questions": 1.375,
+          "walk": 0.22875,
+          "exits": 0.24875,
+          "late": 0.65125,
+          "prepaid": 0.4975,
+          "cover": 0.11875,
+          "awards": {
+            "delivery": 465,
+            "original": 265,
+            "volume": 28,
+            "payment": 42
+          },
+          "worst_cost5": 1200.5,
+          "skipped": 202
+        },
+        "naive": {
+          "net": 945.0598625,
+          "questions": 1.0575,
+          "walk": 0.24625,
+          "exits": 0.26625,
+          "late": 0.64625,
+          "prepaid": 0.48375,
+          "cover": 0.1275,
+          "awards": {
+            "delivery": 449,
+            "original": 247,
+            "volume": 87,
+            "payment": 17
+          },
+          "worst_cost5": 1200.39375,
+          "skipped": 127
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            -8.69833,
+            -13.61882,
+            -3.77783
+          ],
+          "adjusted": [
+            -12.91708,
+            -18.74217,
+            -7.09198
+          ],
+          "gross": [
+            -8.35458,
+            -13.27388,
+            -3.43527
+          ],
+          "breakeven": -6.07605,
+          "median": 0.0,
+          "worst5": -246.62325,
+          "wins": 257,
+          "ties": 203,
+          "losses": 340,
+          "fee_only_losses": 111,
+          "gross_losses": 229,
+          "walk_pp": [
+            4.875,
+            2.80787,
+            6.94213
+          ],
+          "late_pp": [
+            19.5,
+            16.05405,
+            22.94595
+          ],
+          "prepaid_pp": [
+            0.75,
+            -1.65144,
+            3.15144
+          ]
+        },
+        "vs35": {
+          "net": [
+            -11.06739,
+            -16.12238,
+            -6.0124
+          ],
+          "adjusted": [
+            -12.84864,
+            -18.80084,
+            -6.89644
+          ],
+          "gross": [
+            -11.96739,
+            -17.02148,
+            -6.9133
+          ],
+          "breakeven": null,
+          "median": 0.75,
+          "worst5": -244.6795,
+          "wins": 509,
+          "ties": 36,
+          "losses": 255,
+          "fee_only_losses": 0,
+          "gross_losses": 257,
+          "walk_pp": [
+            2.625,
+            0.71896,
+            4.53104
+          ],
+          "late_pp": [
+            10.625,
+            7.62281,
+            13.62719
+          ],
+          "prepaid_pp": [
+            1.75,
+            -0.57256,
+            4.07256
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            0.93941,
+            -1.32022,
+            3.19905
+          ],
+          "adjusted": [
+            2.25191,
+            -0.38391,
+            4.88774
+          ],
+          "gross": [
+            1.01879,
+            -1.23983,
+            3.2774
+          ],
+          "breakeven": 3.20878,
+          "median": -0.25,
+          "worst5": -65.43625,
+          "wins": 58,
+          "ties": 283,
+          "losses": 459,
+          "fee_only_losses": 399,
+          "gross_losses": 60,
+          "walk_pp": [
+            -1.75,
+            -2.72308,
+            -0.77692
+          ],
+          "late_pp": [
+            0.5,
+            -0.41662,
+            1.41662
+          ],
+          "prepaid_pp": [
+            1.375,
+            0.36871,
+            2.38129
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            2.36906,
+            -1.29108,
+            6.02921
+          ],
+          "adjusted": [
+            -0.06844,
+            -4.47954,
+            4.34267
+          ],
+          "gross": [
+            3.61281,
+            -0.04768,
+            7.27331
+          ],
+          "breakeven": 0.72619,
+          "median": -0.75,
+          "worst5": -152.98675,
+          "wins": 280,
+          "ties": 17,
+          "losses": 503,
+          "fee_only_losses": 358,
+          "gross_losses": 143,
+          "walk_pp": [
+            2.25,
+            0.55871,
+            3.94129
+          ],
+          "late_pp": [
+            8.875,
+            6.31906,
+            11.43094
+          ],
+          "prepaid_pp": [
+            -1.0,
+            -2.76646,
+            0.76646
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            -9.63774,
+            -14.99219,
+            -4.28329
+          ],
+          "adjusted": [
+            -15.16899,
+            -21.50219,
+            -8.83578
+          ],
+          "gross": [
+            -9.37336,
+            -14.72733,
+            -4.01939
+          ],
+          "breakeven": -8.8637,
+          "median": 0.0,
+          "worst5": -254.5195,
+          "wins": 300,
+          "ties": 127,
+          "losses": 373,
+          "fee_only_losses": 128,
+          "gross_losses": 245,
+          "walk_pp": [
+            6.625,
+            4.38498,
+            8.86502
+          ],
+          "late_pp": [
+            19.0,
+            15.47184,
+            22.52816
+          ],
+          "prepaid_pp": [
+            -0.625,
+            -3.16051,
+            1.91051
+          ]
+        }
+      },
+      "reasons": {
+        "exchange": 598,
+        "no-value": 202
+      },
+      "proposed": {
+        "delivery": 501,
+        "payment": 50,
+        "volume": 47
+      },
+      "contradictions": 0,
+      "with_contradiction": 0,
+      "question_delta": [
+        3.6,
+        3.44991,
+        3.75009
+      ]
+    },
+    "reverse": {
+      "n": 800,
+      "arms": {
+        "slack": {
+          "net": 935.4221249999999,
+          "questions": 0.0,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "active": {
+          "net": 939.6201625,
+          "questions": 4.975,
+          "walk": 0.1875,
+          "exits": 0.20875,
+          "late": 0.48625,
+          "prepaid": 0.47375,
+          "cover": 0.09375,
+          "awards": {
+            "original": 512,
+            "delivery": 223,
+            "volume": 65
+          },
+          "worst_cost5": 1201.30625,
+          "skipped": 17
+        },
+        "new": {
+          "net": 948.47825,
+          "questions": 1.28875,
+          "walk": 0.22625,
+          "exits": 0.245,
+          "late": 0.57,
+          "prepaid": 0.47375,
+          "cover": 0.11875,
+          "awards": {
+            "delivery": 361,
+            "original": 387,
+            "volume": 16,
+            "payment": 36
+          },
+          "worst_cost5": 1200.51875,
+          "skipped": 202
+        },
+        "naive": {
+          "net": 953.4780625,
+          "questions": 1.18,
+          "walk": 0.2475,
+          "exits": 0.26625,
+          "late": 0.56375,
+          "prepaid": 0.46125,
+          "cover": 0.13625,
+          "awards": {
+            "delivery": 349,
+            "original": 386,
+            "volume": 51,
+            "payment": 14
+          },
+          "worst_cost5": 1200.50625,
+          "skipped": 127
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            -13.05612,
+            -17.75356,
+            -8.35869
+          ],
+          "adjusted": [
+            -16.99362,
+            -22.55762,
+            -11.42963
+          ],
+          "gross": [
+            -12.73394,
+            -17.429,
+            -8.03887
+          ],
+          "breakeven": -9.88084,
+          "median": -0.25,
+          "worst5": -250.96425,
+          "wins": 157,
+          "ties": 203,
+          "losses": 440,
+          "fee_only_losses": 247,
+          "gross_losses": 193,
+          "walk_pp": [
+            4.625,
+            2.64413,
+            6.60587
+          ],
+          "late_pp": [
+            11.375,
+            8.36601,
+            14.38399
+          ],
+          "prepaid_pp": [
+            -1.625,
+            -3.7451,
+            0.4951
+          ]
+        },
+        "vs35": {
+          "net": [
+            -8.85809,
+            -13.71714,
+            -3.99903
+          ],
+          "adjusted": [
+            -11.57684,
+            -17.33579,
+            -5.81789
+          ],
+          "gross": [
+            -9.77965,
+            -14.63652,
+            -4.92278
+          ],
+          "breakeven": null,
+          "median": 0.875,
+          "worst5": -244.41525,
+          "wins": 563,
+          "ties": 37,
+          "losses": 200,
+          "fee_only_losses": 0,
+          "gross_losses": 201,
+          "walk_pp": [
+            3.875,
+            1.9478,
+            5.8022
+          ],
+          "late_pp": [
+            8.375,
+            5.56493,
+            11.18507
+          ],
+          "prepaid_pp": [
+            0.0,
+            -2.19272,
+            2.19272
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            4.99981,
+            2.54558,
+            7.45404
+          ],
+          "adjusted": [
+            6.59356,
+            3.73944,
+            9.44768
+          ],
+          "gross": [
+            5.027,
+            2.57676,
+            7.47724
+          ],
+          "breakeven": 46.22529,
+          "median": 0.0,
+          "worst5": -37.26575,
+          "wins": 104,
+          "ties": 377,
+          "losses": 319,
+          "fee_only_losses": 281,
+          "gross_losses": 38,
+          "walk_pp": [
+            -2.125,
+            -3.18339,
+            -1.06661
+          ],
+          "late_pp": [
+            0.625,
+            -0.44272,
+            1.69272
+          ],
+          "prepaid_pp": [
+            1.25,
+            0.27322,
+            2.22678
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            -4.19804,
+            -7.3532,
+            -1.04288
+          ],
+          "adjusted": [
+            -5.41679,
+            -9.19448,
+            -1.6391
+          ],
+          "gross": [
+            -2.95429,
+            -6.10836,
+            0.19978
+          ],
+          "breakeven": -0.59383,
+          "median": -1.25,
+          "worst5": -149.091,
+          "wins": 127,
+          "ties": 17,
+          "losses": 656,
+          "fee_only_losses": 545,
+          "gross_losses": 111,
+          "walk_pp": [
+            0.75,
+            -0.63582,
+            2.13582
+          ],
+          "late_pp": [
+            3.0,
+            1.24446,
+            4.75554
+          ],
+          "prepaid_pp": [
+            -1.625,
+            -3.07096,
+            -0.17904
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            -18.05594,
+            -23.21678,
+            -12.89509
+          ],
+          "adjusted": [
+            -23.58719,
+            -29.67753,
+            -17.49685
+          ],
+          "gross": [
+            -17.76094,
+            -22.91989,
+            -12.60198
+          ],
+          "breakeven": -15.05164,
+          "median": -0.25,
+          "worst5": -261.143,
+          "wins": 176,
+          "ties": 127,
+          "losses": 497,
+          "fee_only_losses": 271,
+          "gross_losses": 226,
+          "walk_pp": [
+            6.75,
+            4.52524,
+            8.97476
+          ],
+          "late_pp": [
+            10.75,
+            7.58425,
+            13.91575
+          ],
+          "prepaid_pp": [
+            -2.875,
+            -5.17916,
+            -0.57084
+          ]
+        }
+      },
+      "reasons": {
+        "exchange": 431,
+        "no-value": 202,
+        "declined": 167
+      },
+      "proposed": {
+        "delivery": 353,
+        "payment": 43,
+        "volume": 35
+      },
+      "contradictions": 19,
+      "with_contradiction": 19,
+      "question_delta": [
+        3.68625,
+        3.53688,
+        3.83562
+      ]
+    },
+    "silent": {
+      "n": 800,
+      "arms": {
+        "slack": {
+          "net": 935.4221249999999,
+          "questions": 0.0,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "active": {
+          "net": 935.9568125,
+          "questions": 2.13875,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.45625,
+          "skipped": 17
+        },
+        "new": {
+          "net": 935.6561875,
+          "questions": 0.93625,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.2625,
+          "skipped": 202
+        },
+        "naive": {
+          "net": 935.7124375,
+          "questions": 1.16125,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.30625,
+          "skipped": 127
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            -0.23406,
+            -0.24578,
+            -0.22234
+          ],
+          "adjusted": [
+            -0.23406,
+            -0.24578,
+            -0.22234
+          ],
+          "gross": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "breakeven": 0.0,
+          "median": -0.25,
+          "worst5": -0.55,
+          "wins": 0,
+          "ties": 202,
+          "losses": 598,
+          "fee_only_losses": 598,
+          "gross_losses": 0,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "vs35": {
+          "net": [
+            0.30062,
+            0.28442,
+            0.31683
+          ],
+          "adjusted": [
+            0.30062,
+            0.28442,
+            0.31683
+          ],
+          "gross": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "breakeven": null,
+          "median": 0.25,
+          "worst5": 0.0,
+          "wins": 587,
+          "ties": 213,
+          "losses": 0,
+          "fee_only_losses": 0,
+          "gross_losses": 0,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            0.05625,
+            0.04813,
+            0.06437
+          ],
+          "adjusted": [
+            0.05625,
+            0.04813,
+            0.06437
+          ],
+          "gross": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": 0.0,
+          "wins": 163,
+          "ties": 637,
+          "losses": 0,
+          "fee_only_losses": 0,
+          "gross_losses": 0,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            -0.53469,
+            -0.54805,
+            -0.52132
+          ],
+          "adjusted": [
+            -0.53469,
+            -0.54805,
+            -0.52132
+          ],
+          "gross": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "breakeven": 0.0,
+          "median": -0.5,
+          "worst5": -0.75,
+          "wins": 0,
+          "ties": 17,
+          "losses": 783,
+          "fee_only_losses": 783,
+          "gross_losses": 0,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            -0.29031,
+            -0.3026,
+            -0.27802
+          ],
+          "adjusted": [
+            -0.29031,
+            -0.3026,
+            -0.27802
+          ],
+          "gross": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "breakeven": 0.0,
+          "median": -0.25,
+          "worst5": -0.625,
+          "wins": 0,
+          "ties": 127,
+          "losses": 673,
+          "fee_only_losses": 673,
+          "gross_losses": 0,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "reasons": {
+        "declined": 598,
+        "no-value": 202
+      },
+      "proposed": {},
+      "contradictions": 0,
+      "with_contradiction": 0,
+      "question_delta": [
+        1.2025,
+        1.13768,
+        1.26732
+      ]
+    },
+    "timed": {
+      "n": 800,
+      "arms": {
+        "slack": {
+          "net": 935.4221249999999,
+          "questions": 0.0,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "active": {
+          "net": 935.4221249999999,
+          "questions": 0.0,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "new": {
+          "net": 935.4221249999999,
+          "questions": 0.0,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "naive": {
+          "net": 935.4221249999999,
+          "questions": 0.0,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "adjusted": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gross": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": 0.0,
+          "wins": 0,
+          "ties": 800,
+          "losses": 0,
+          "fee_only_losses": 0,
+          "gross_losses": 0,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "vs35": {
+          "net": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "adjusted": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gross": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": 0.0,
+          "wins": 0,
+          "ties": 800,
+          "losses": 0,
+          "fee_only_losses": 0,
+          "gross_losses": 0,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "adjusted": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gross": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": 0.0,
+          "wins": 0,
+          "ties": 800,
+          "losses": 0,
+          "fee_only_losses": 0,
+          "gross_losses": 0,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "adjusted": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gross": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": 0.0,
+          "wins": 0,
+          "ties": 800,
+          "losses": 0,
+          "fee_only_losses": 0,
+          "gross_losses": 0,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "adjusted": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "gross": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": 0.0,
+          "wins": 0,
+          "ties": 800,
+          "losses": 0,
+          "fee_only_losses": 0,
+          "gross_losses": 0,
+          "walk_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "late_pp": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "prepaid_pp": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "reasons": {
+        "timing": 800
+      },
+      "proposed": {},
+      "contradictions": 0,
+      "with_contradiction": 0,
+      "question_delta": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "noisy": {
+      "n": 800,
+      "arms": {
+        "slack": {
+          "net": 935.4221249999999,
+          "questions": 0.0,
+          "walk": 0.18,
+          "exits": 0.1925,
+          "late": 0.45625,
+          "prepaid": 0.49,
+          "cover": 0.07625,
+          "awards": {
+            "original": 638,
+            "delivery": 162
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "active": {
+          "net": 932.0533624999999,
+          "questions": 4.9675,
+          "walk": 0.1825,
+          "exits": 0.1975,
+          "late": 0.505,
+          "prepaid": 0.49,
+          "cover": 0.07875,
+          "awards": {
+            "original": 509,
+            "volume": 68,
+            "delivery": 223
+          },
+          "worst_cost5": 1201.0875,
+          "skipped": 17
+        },
+        "new": {
+          "net": 933.9440374999999,
+          "questions": 1.10875,
+          "walk": 0.18375,
+          "exits": 0.19625,
+          "late": 0.50875,
+          "prepaid": 0.49625,
+          "cover": 0.0775,
+          "awards": {
+            "original": 560,
+            "delivery": 224,
+            "payment": 11,
+            "volume": 5
+          },
+          "worst_cost5": 1200.3375,
+          "skipped": 202
+        },
+        "naive": {
+          "net": 933.7900999999999,
+          "questions": 1.1375,
+          "walk": 0.19,
+          "exits": 0.20375,
+          "late": 0.52625,
+          "prepaid": 0.49625,
+          "cover": 0.08125,
+          "awards": {
+            "original": 524,
+            "delivery": 253,
+            "volume": 19,
+            "payment": 4
+          },
+          "worst_cost5": 1200.31875,
+          "skipped": 127
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            1.47809,
+            -0.19402,
+            3.1502
+          ],
+          "adjusted": [
+            1.19684,
+            -0.94609,
+            3.33977
+          ],
+          "gross": [
+            1.75528,
+            0.08236,
+            3.42819
+          ],
+          "breakeven": 1.58311,
+          "median": -0.25,
+          "worst5": -44.574,
+          "wins": 65,
+          "ties": 202,
+          "losses": 533,
+          "fee_only_losses": 498,
+          "gross_losses": 35,
+          "walk_pp": [
+            0.375,
+            -0.57412,
+            1.32412
+          ],
+          "late_pp": [
+            5.25,
+            3.62763,
+            6.87237
+          ],
+          "prepaid_pp": [
+            0.625,
+            -0.44272,
+            1.69272
+          ]
+        },
+        "vs35": {
+          "net": [
+            -1.89067,
+            -4.52237,
+            0.74102
+          ],
+          "adjusted": [
+            -1.79692,
+            -4.98406,
+            1.39021
+          ],
+          "gross": [
+            -2.85536,
+            -5.48836,
+            -0.22237
+          ],
+          "breakeven": null,
+          "median": 0.75,
+          "worst5": -94.1135,
+          "wins": 617,
+          "ties": 38,
+          "losses": 145,
+          "fee_only_losses": 0,
+          "gross_losses": 147,
+          "walk_pp": [
+            0.125,
+            -1.14882,
+            1.39882
+          ],
+          "late_pp": [
+            0.375,
+            -1.47568,
+            2.22568
+          ],
+          "prepaid_pp": [
+            0.625,
+            -0.54991,
+            1.79991
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            -0.15394,
+            -1.83148,
+            1.5236
+          ],
+          "adjusted": [
+            0.40856,
+            -1.50119,
+            2.31831
+          ],
+          "gross": [
+            -0.16113,
+            -1.83876,
+            1.51651
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": -51.5885,
+          "wins": 146,
+          "ties": 517,
+          "losses": 137,
+          "fee_only_losses": 90,
+          "gross_losses": 47,
+          "walk_pp": [
+            -0.625,
+            -1.43693,
+            0.18693
+          ],
+          "late_pp": [
+            -1.75,
+            -2.94486,
+            -0.55514
+          ],
+          "prepaid_pp": [
+            0.0,
+            -0.98061,
+            0.98061
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            3.36876,
+            1.04808,
+            5.68944
+          ],
+          "adjusted": [
+            2.99376,
+            0.24584,
+            5.74169
+          ],
+          "gross": [
+            4.61064,
+            2.2882,
+            6.93308
+          ],
+          "breakeven": 0.92816,
+          "median": -1.0,
+          "worst5": -74.11125,
+          "wins": 153,
+          "ties": 18,
+          "losses": 629,
+          "fee_only_losses": 556,
+          "gross_losses": 71,
+          "walk_pp": [
+            0.25,
+            -0.89974,
+            1.39974
+          ],
+          "late_pp": [
+            4.875,
+            3.19255,
+            6.55745
+          ],
+          "prepaid_pp": [
+            0.0,
+            -1.201,
+            1.201
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            1.63202,
+            -0.72621,
+            3.99026
+          ],
+          "adjusted": [
+            0.78828,
+            -2.05912,
+            3.63567
+          ],
+          "gross": [
+            1.9164,
+            -0.44185,
+            4.27465
+          ],
+          "breakeven": 1.68475,
+          "median": -0.25,
+          "worst5": -85.621,
+          "wins": 103,
+          "ties": 127,
+          "losses": 570,
+          "fee_only_losses": 516,
+          "gross_losses": 54,
+          "walk_pp": [
+            1.0,
+            -0.199,
+            2.199
+          ],
+          "late_pp": [
+            7.0,
+            5.06842,
+            8.93158
+          ],
+          "prepaid_pp": [
+            0.625,
+            -0.78263,
+            2.03263
+          ]
+        }
+      },
+      "reasons": {
+        "declined": 471,
+        "no-value": 202,
+        "exchange": 125,
+        "budget": 2
+      },
+      "proposed": {
+        "delivery": 106,
+        "volume": 7,
+        "payment": 12
+      },
+      "contradictions": 53,
+      "with_contradiction": 52,
+      "question_delta": [
+        3.85875,
+        3.7157,
+        4.0018
+      ]
+    },
+    "rotated": {
+      "n": 800,
+      "arms": {
+        "slack": {
+          "net": 934.689675,
+          "questions": 0.0,
+          "walk": 0.17625,
+          "exits": 0.18875,
+          "late": 0.455,
+          "prepaid": 0.49125,
+          "cover": 0.07375,
+          "awards": {
+            "original": 637,
+            "delivery": 163
+          },
+          "worst_cost5": 1200.0,
+          "skipped": 800
+        },
+        "active": {
+          "net": 932.3135625,
+          "questions": 4.9675,
+          "walk": 0.17875,
+          "exits": 0.1925,
+          "late": 0.515,
+          "prepaid": 0.49875,
+          "cover": 0.0725,
+          "awards": {
+            "original": 547,
+            "delivery": 251,
+            "volume": 2
+          },
+          "worst_cost5": 1200.99375,
+          "skipped": 17
+        },
+        "new": {
+          "net": 929.8623124999999,
+          "questions": 1.085,
+          "walk": 0.17375,
+          "exits": 0.1875,
+          "late": 0.5175,
+          "prepaid": 0.49875,
+          "cover": 0.0725,
+          "awards": {
+            "original": 530,
+            "payment": 16,
+            "delivery": 254
+          },
+          "worst_cost5": 1200.31875,
+          "skipped": 202
+        },
+        "naive": {
+          "net": 929.9725500000001,
+          "questions": 1.12375,
+          "walk": 0.175,
+          "exits": 0.19,
+          "late": 0.52875,
+          "prepaid": 0.50375,
+          "cover": 0.075,
+          "awards": {
+            "original": 521,
+            "delivery": 271,
+            "payment": 8
+          },
+          "worst_cost5": 1200.325,
+          "skipped": 127
+        }
+      },
+      "comparisons": {
+        "vs34": {
+          "net": [
+            4.82736,
+            2.80237,
+            6.85236
+          ],
+          "adjusted": [
+            4.92111,
+            2.53108,
+            7.31114
+          ],
+          "gross": [
+            5.09861,
+            3.07105,
+            7.12618
+          ],
+          "breakeven": 4.69918,
+          "median": -0.25,
+          "worst5": -31.08725,
+          "wins": 79,
+          "ties": 202,
+          "losses": 519,
+          "fee_only_losses": 482,
+          "gross_losses": 37,
+          "walk_pp": [
+            -0.25,
+            -1.02505,
+            0.52505
+          ],
+          "late_pp": [
+            6.25,
+            4.40116,
+            8.09884
+          ],
+          "prepaid_pp": [
+            0.75,
+            -0.44987,
+            1.94987
+          ]
+        },
+        "vs35": {
+          "net": [
+            2.45125,
+            -0.16726,
+            5.06976
+          ],
+          "adjusted": [
+            2.82625,
+            -0.2121,
+            5.8646
+          ],
+          "gross": [
+            1.48063,
+            -1.13705,
+            4.0983
+          ],
+          "breakeven": null,
+          "median": 1.0,
+          "worst5": -81.14075,
+          "wins": 682,
+          "ties": 36,
+          "losses": 82,
+          "fee_only_losses": 0,
+          "gross_losses": 83,
+          "walk_pp": [
+            -0.5,
+            -1.41662,
+            0.41662
+          ],
+          "late_pp": [
+            0.25,
+            -1.30039,
+            1.80039
+          ],
+          "prepaid_pp": [
+            0.0,
+            -1.34276,
+            1.34276
+          ]
+        },
+        "vs_naive": {
+          "net": [
+            0.11024,
+            -0.99419,
+            1.21467
+          ],
+          "adjusted": [
+            0.29774,
+            -0.92836,
+            1.52383
+          ],
+          "gross": [
+            0.10055,
+            -1.00458,
+            1.20568
+          ],
+          "breakeven": null,
+          "median": 0.0,
+          "worst5": -25.42625,
+          "wins": 153,
+          "ties": 519,
+          "losses": 128,
+          "fee_only_losses": 101,
+          "gross_losses": 27,
+          "walk_pp": [
+            -0.125,
+            -0.54953,
+            0.29953
+          ],
+          "late_pp": [
+            -1.125,
+            -1.93433,
+            -0.31567
+          ],
+          "prepaid_pp": [
+            -0.5,
+            -1.19253,
+            0.19253
+          ]
+        },
+        "v35_vs34": {
+          "net": [
+            2.37611,
+            -0.10864,
+            4.86086
+          ],
+          "adjusted": [
+            2.09486,
+            -0.82871,
+            5.01843
+          ],
+          "gross": [
+            3.61799,
+            1.13271,
+            6.10326
+          ],
+          "breakeven": 0.72833,
+          "median": -1.25,
+          "worst5": -80.125,
+          "wins": 110,
+          "ties": 18,
+          "losses": 672,
+          "fee_only_losses": 604,
+          "gross_losses": 68,
+          "walk_pp": [
+            0.25,
+            -0.78995,
+            1.28995
+          ],
+          "late_pp": [
+            6.0,
+            4.21324,
+            7.78676
+          ],
+          "prepaid_pp": [
+            0.75,
+            -0.59175,
+            2.09175
+          ]
+        },
+        "naive_vs34": {
+          "net": [
+            4.71713,
+            2.47914,
+            6.95511
+          ],
+          "adjusted": [
+            4.62338,
+            1.99404,
+            7.25271
+          ],
+          "gross": [
+            4.99806,
+            2.76003,
+            7.23609
+          ],
+          "breakeven": 4.44766,
+          "median": -0.25,
+          "worst5": -48.018,
+          "wins": 97,
+          "ties": 127,
+          "losses": 576,
+          "fee_only_losses": 538,
+          "gross_losses": 38,
+          "walk_pp": [
+            -0.125,
+            -1.00887,
+            0.75887
+          ],
+          "late_pp": [
+            7.375,
+            5.3736,
+            9.3764
+          ],
+          "prepaid_pp": [
+            1.25,
+            -0.08996,
+            2.58996
+          ]
+        }
+      },
+      "reasons": {
+        "declined": 461,
+        "no-value": 202,
+        "exchange": 137
+      },
+      "proposed": {
+        "payment": 18,
+        "delivery": 119
+      },
+      "contradictions": 13,
+      "with_contradiction": 13,
+      "question_delta": [
+        3.8825,
+        3.73778,
+        4.02722
+      ]
+    }
+  },
+  "seeds": {
+    "3611": {
+      "slack": 2.96008,
+      "active": -2.25995
+    },
+    "3612": {
+      "slack": 4.87002,
+      "active": 0.66163
+    },
+    "3613": {
+      "slack": 5.20887,
+      "active": 0.56002
+    },
+    "3614": {
+      "slack": 1.54425,
+      "active": -1.55487
+    },
+    "3615": {
+      "slack": 2.79577,
+      "active": -2.72625
+    },
+    "3616": {
+      "slack": 5.60945,
+      "active": -0.51062
+    },
+    "3617": {
+      "slack": 4.0645,
+      "active": -1.1936
+    },
+    "3618": {
+      "slack": 4.5677,
+      "active": -1.65407
+    }
+  },
+  "seed_ci": {
+    "slack": [
+      3.95258,
+      2.78388,
+      5.12128
+    ],
+    "active": [
+      -1.08471,
+      -2.11917,
+      -0.05026
+    ]
+  },
+  "gates": {
+    "economic": true,
+    "beats35": false,
+    "seed_count": true,
+    "adjusted": true,
+    "exposure": false,
+    "stress": false,
+    "fewer": true,
+    "tail": true
+  }
+}
