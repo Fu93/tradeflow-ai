@@ -123,32 +123,38 @@ def play(case: Case, policy: Negotiator, allowed: Bundle = ISSUES, *, protect_ta
     return settle(case, policy, position)
 
 
+def resolve_step(case: Case, position: Position, action: Proposal) -> tuple[Step, Cost]:
+    """Resolve one authorized proposal. Cost is conditional on purchase at this price."""
+    contract = position.check(action)
+    move = action.move
+    q = position.board.check(move)
+    if contract is None or q is None:
+        units = case.packages.order.quantity
+        return Step(action, "cover", None), Cost(units, units * move.price, 0, 0, units)
+    cost = contract.cost(move.price)
+    if not move.bid:
+        return Step(action, "accept", None), cost
+    vendor = case.benefits[q.seller].vendor(case.vendors[q.seller], q.local.opening, action.bundle)
+    outcome, value = vendor.reply(q.local, move.price)
+    return Step(action, outcome, value if outcome == "counter" else None), cost
+
+
 def settle(case: Case, policy: Negotiator, position: Position) -> Result:
     trace = []
     walks = 0
     order = case.packages.order
     while True:
         action = policy(position)
-        contract = position.check(action)
-        move = action.move
-        q = position.board.check(move)
-        if contract is None or q is None:
-            trace.append(Step(action, "cover", None))
-            cost = Cost(order.quantity, order.quantity * move.price, 0, 0, order.quantity)
+        step, cost = resolve_step(case, position, action)
+        trace.append(step)
+        outcome, reply = step.outcome, step.reply
+        if outcome == "cover":
             return Result(cost, walks, tuple(trace), order.target_days, order.target_days, False)
-        outcome = "accept"
-        reply = None
-        if move.bid:
-            vendor = case.benefits[q.seller].vendor(case.vendors[q.seller], q.local.opening, action.bundle)
-            outcome, value = vendor.reply(q.local, move.price)
-            if outcome == "counter":
-                reply = value
-        trace.append(Step(action, outcome, reply))
         if outcome in ("deal", "accept"):
-            t = contract.terms
-            return Result(
-                contract.cost(move.price), walks, tuple(trace), t.lead_days, t.pay_day, t.lead_days > order.target_days
-            )
+            seller = action.move.seller
+            assert seller is not None
+            t = position.book.contracts[seller][action.bundle].terms
+            return Result(cost, walks, tuple(trace), t.lead_days, t.pay_day, t.lead_days > order.target_days)
         walks += int(outcome == "walk")
         position = position.advance(action, reply)
 

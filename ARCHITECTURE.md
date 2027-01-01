@@ -1,9 +1,25 @@
 # Architecture of the live desk and negotiation experiments
 
-Read this before touching `src/`. It explains a naming situation that
-otherwise looks wrong.
+## Start with Core v3
 
-## The naming inversion (read twice)
+The [negotiation lab](docs/NEGOTIATION_LAB.md) and [review pilot](docs/CORE_V38.md) share a constrained policy. Each buyer decision depends on a public position. Private seller floors, simulated responses and outcomes live on the experiment side of that boundary.
+
+```mermaid
+flowchart LR
+    Desk[Confirmed desk snapshot] -->|read only| Pilot[Local review adapter]
+    Pilot --> Position[Public quotes and mandates]
+    Arena[Simulated market] -->|public data| Position
+    Position --> Policy[Contract checks and bid ranking]
+    Policy -->|proposal| Arena
+    Policy -->|recommendation| Review[Buyer review and local journal]
+    Arena -->|resolved branches| Lab[Offline negotiation lab]
+```
+
+- The offline lab bundles selected branches computed by [research/lab.py](research/lab.py). The browser selects a route through the tree. The live desk never imports this demonstration.
+- The [pilot](src/pilot/) opens a SQLite snapshot read-only and records predictions in its own database. It has no execution adapter. The [v2 desk](src/desk/) retains its own approval and delivery flow.
+- The [engine](src/engine/exchange.py) evaluates discrete bids with a short look-ahead. [Synthetic response models](src/engine/response_table.py) drive planning. [Historical acceptance estimates](src/engine/acceptance.py) remain a separate reference for evaluation.
+
+## Legacy import compatibility
 
 **`src/legacy/` is the active v1 implementation, not dead code.**
 **`src/engine/` re-exports it.** Ten modules in `src/engine/` are
@@ -23,9 +39,8 @@ renamed back and v1 kept receiving fixes inside `src/legacy/`.
 
 **Decision (2026-10-21): freeze, do not rename.** Physically moving
 ~4,900 lines back to `src/engine/` would be a large diff with zero
-behavioral value, and this repository is in maintenance mode — the next
-competition entry is a fresh repo. Instead, this file is the authority
-that resolves the confusion.
+behavioral value, so the legacy API remains stable while new multi-round work lives
+in the v3 modules.
 
 **Correction (2026-10-23): the shims are no longer part of v1's own graph.**
 The freeze decision had a defect the first version of this file did not

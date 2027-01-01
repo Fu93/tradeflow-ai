@@ -15,6 +15,14 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      - name: Rebuild the offline negotiation lab without third-party packages
+        run: |
+          python -S -m research.lab --check
+          python -S -m src.pilot demo > /tmp/decision.json
+          diff -u results/core_v38_demo.json /tmp/decision.json
+          python -S -m research.release_v38 > /tmp/release.json
+          diff -u results/core_v38_release.json /tmp/release.json
+
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -43,6 +51,11 @@ jobs:
           src/app/routes_negotiate.py src/app/routes_command.py
           src/app/routes_sessions.py src/app/routes_round.py
           src/app/routes_analysis.py src/app/routes_auction.py
+
+      - name: Check Core pilot and simulation modules
+        run: |
+          python -m ruff check src/pilot research/lab.py tests/test_negotiation_lab.py src/sim/exchange.py
+          python -m mypy src/pilot research/lab.py src/sim/exchange.py
 
       - name: Ruff frozen legacy surface (F, E9)
         run: python -m ruff check src/legacy --select F,E9

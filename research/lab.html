@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TradeFlow · Negotiation Lab</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e36;--green:#006e62;--lime:#c1fa87;--sky:#8bd4ed;--line:#dae2df;--muted:#51676e;--pale:#ebf7ee}
+body{margin:0;background:#f3f5f1;color:var(--ink);font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,select{font:inherit;font-weight:600;color:inherit;background:none;border:0;cursor:pointer;border-radius:9px}
+button:hover,select:hover{box-shadow:0 0 0 2px #48a48e}
+:focus-visible{outline:3px solid #db7933;outline-offset:3px}
+.wrap{width:min(1160px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,.row,.brand,.links,.step,.key{display:flex;align-items:center;gap:12px}
+nav,.row{justify-content:space-between}
+nav{min-height:70px}
+.brand{font-size:23px;font-weight:760;letter-spacing:-1px;gap:8px}
+.brand span{font-weight:500;font-size:15px;letter-spacing:0;color:var(--muted);margin-left:9px;border-left:1px solid var(--line);padding-left:16px}
+select,.sub{background:white;border:1px solid #ccd6d3;padding:8px 12px;font-size:14px}
+main{padding:32px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,3.15vw,44px);letter-spacing:-.045em;line-height:1.2;font-weight:680}
+h2{font-size:19px;letter-spacing:-.03em;font-weight:670}
+h3{font-size:16px}
+p{color:var(--muted)}
+.intro{margin:0 0 25px}
+.intro p{margin-top:9px;font-size:16px}
+.tag,th,.tiny{font-size:11px;letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+.tag{color:var(--green);margin-bottom:8px}
+.tag:before{content:'';display:inline-block;width:8px;height:8px;background:#009379;border-radius:50%;margin-right:8px}
+.step{gap:6px;font-size:14px;font-weight:650;justify-content:flex-end}
+.step i{width:32px;height:6px;border-radius:3px;background:#d7dfda}
+.step .on{background:var(--green)}
+.layout{display:grid;grid-template-columns:minmax(0,1.84fr) minmax(336px,1fr);gap:20px;align-items:start}
+.stack{display:grid;gap:17px;min-width:0}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px 23px}
+small,.muted{color:var(--muted);font-size:13px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+td,th{padding:10px 6px;text-align:right;border-bottom:1px solid #e6ebe9}
+th{font-size:10.5px;color:var(--muted);font-weight:650;padding-top:4px;padding-bottom:8px}
+td:first-child,th:first-child{padding-left:0;text-align:left}
+td:last-child,th:last-child{padding-right:0;font-weight:680}
+tr:last-child td{border:0;padding-bottom:1px}
+.badge{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#e8edfc;color:#405796;font-weight:720;margin-right:7px}
+.badge.B{background:#d9f3e9;color:#006550}.badge.C{background:#fce6d4;color:#8a4f29}
+.off{color:#964213}
+.options{display:grid;gap:7px;margin-top:14px}
+.choice{display:grid;grid-template-columns:20px 1.3fr 1fr .8fr;align-items:center;padding:11px 13px;gap:10px;text-align:left;min-height:48px;border:1px solid var(--line);font-size:14px}
+.choice[aria-pressed=true]{background:var(--pale);border-color:var(--green);box-shadow:inset 0 0 0 .4px var(--green)}
+.dot{width:16px;height:16px;border-radius:100%;border:1px solid #9daead;background:white}
+.choice[aria-pressed=true] .dot{border:5px solid var(--green)}
+.choice small{font-weight:450}
+.choice em,.pill{font-style:normal;background:#d4f4e8;color:#00584c;border-radius:6px;font-size:12px;font-weight:690;justify-self:end;padding:3px 8px}
+.choice em{background:#13695e;color:white}
+.choice .plain{background:#edf0f3;color:#47606b}
+aside{border-radius:17px;background:linear-gradient(145deg,#10393c,#102833 65%);color:white;padding:25px 25px 21px}
+aside p,aside small,aside .tiny,aside summary{color:#c0d3d4}
+aside .row{gap:8px}
+aside .tiny{font-size:11.5px}
+aside h2{margin-top:15px;font-size:24px}
+.price{font-size:44px;line-height:1.35;font-weight:640;letter-spacing:-.045em}
+.price small{font-weight:400;margin-left:8px;letter-spacing:0;font-size:15px}
+hr{border:0;border-top:1px solid #ffffff32;margin:17px 0}
+.line{margin-top:9px;font-size:14px}
+.line span{color:#cfe0e1}
+.line b{font-weight:600}
+.bar{display:flex;gap:3px;margin:12px 0 9px;overflow:hidden;border-radius:4px;height:10px}
+.bar i{background:var(--lime)}.bar i:nth-child(2){background:var(--sky)}.bar i:last-child{background:#ffab7d}
+.key{font-size:12px;justify-content:space-between;gap:3px}
+.key span:before{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:5px;content:''}
+.key span:nth-child(2):before{background:var(--sky)}.key span:last-child:before{background:#ffab7d}
+.cta{width:100%;padding:14px 10px;background:var(--lime);color:#123335;font-size:16px;font-weight:700;margin:18px 0 10px}
+.help{font-size:12px;text-align:center;display:block}
+summary{font-weight:600;cursor:pointer;font-size:14px}
+details{margin-top:14px;font-size:14px}
+details p{margin-top:10px;font-size:14px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;margin-top:20px}
+footer details{margin:0;max-width:780px}
+.history{border-left:3px solid var(--green);padding:10px 15px;background:#e3eee8;border-radius:0 9px 9px 0}
+.log{font-size:14px;display:flex;justify-content:space-between;gap:10px;padding:9px 0}
+.log+.log{border-top:1px solid var(--line)}
+.log span:last-child{font-weight:620;text-align:right}
+.explain{font-size:14px;line-height:1.55;margin-top:10px}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.result section>p{margin-top:12px}
+.result .price{font-size:34px}
+.banner{margin-bottom:20px;font-size:18px;background:var(--ink);color:white}
+.banner .sub{color:var(--ink)}
+.notice{margin-top:11px;font-size:13px;color:#ffcea7}
+.panel .notice{color:#8d421a}
+.foot{font-size:13px;margin-top:12px}
+.brand svg{flex:none}
+:lang(zh-Hant) h1,:lang(zh-Hant) h2{letter-spacing:0}
+@media(max-width:975px){
+ .layout{grid-template-columns:1fr}.result{grid-template-columns:1fr}
+ .price{font-size:36px}.brand span{display:none}.panel,aside{padding:18px}
+}
+@media(max-width:650px){
+ nav{padding:12px 0;flex-wrap:wrap;gap:8px}.links{gap:6px}.brand{font-size:19px}
+ .brand svg{width:26px}.links select,.links button{padding:7px;font-size:12px;max-width:46vw}
+ .intro{display:block;margin-bottom:15px}.intro p{font-size:14px}main{padding:22px 0}
+ .step{justify-content:start;margin-top:15px}.panel{padding:14px}
+ .name,.optional{display:none}td,th{font-size:12px;padding:9px 2px}th{font-size:10px;letter-spacing:0}
+ h2{font-size:17px}.choice{grid-template-columns:17px 1fr auto;gap:3px 9px;padding:9px}
+ .choice small{grid-column:2;font-size:12px}.choice em,.choice .pill{grid-area:1/3/3/4;font-size:11px}
+ .choice .dot{grid-row:span 2}.layout,.stack{gap:12px}.badge{margin:0}
+ .banner,.log{flex-wrap:wrap}.key{font-size:11.5px}.row>small{text-align:right}
+ .panel .row{gap:5px}.panel .row small{font-size:11px}
+ .log span:last-child{text-align:left}.history{padding:7px 12px}
+}
+@media(max-width:370px){
+ td{font-size:11px}th{font-size:9px;letter-spacing:-.04em}.badge{width:21px}
+ .choice{padding:7px;gap:3px 5px;font-size:13px}.choice em{font-size:10px}
+ .panel,aside{padding:10px}.key{flex-wrap:wrap}
+}
+</style>
+<header><nav class="wrap">
+<div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+<rect width="32" height="32" rx="9" fill="#075b50"/><path d="M6 12h19l-6-6M26 20H7l6 6" stroke="#c1fa87" stroke-width="3" stroke-linejoin="round" fill="none"/></svg>TradeFlow<span id="title"></span></div>
+<div class="links"><select id="case"></select><button class="sub" id="lang"></button></div>
+</nav></header>
+<main class="wrap" id="main"><noscript>Enable JavaScript to play this offline negotiation.</noscript></main>
+<script>
+const lab=/*SCENARIOS*/;
+const $=id=>document.getElementById(id), money=n=>'$'+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let zh=false, game=0, at=0, choice=0, historyLog=[], done=false;
+const t=(en,z)=>zh?z:en;
+function action(a){
+  if(!a.seller)return t('Use backup','採用備援');
+  return t(a.bid?'Bid':'Buy',a.bid?'出價':'接受')+' '+a.seller+' · '+money(a.price);
+}
+function response(a){
+  return {accept:t('Purchased','現價採購'),cover:t('Backup purchase','備援採購'),walk:t('Supplier left','供應商退出'),
+    deadline:t('Time ran out','議價期結束'),deal:t('Bid accepted','對方接受'),
+    counter:t('Counter','還價')+' '+money(a.reply)}[a.outcome];
+}
+function path(c){
+  let i=0, moves=[];
+  while(i!==undefined){
+    const n=c.nodes[i], a=n.actions[n.pick];
+    moves.push(a);i=a.next;
+  }
+  return moves;
+}
+function log(moves){
+  return moves.map((a,i)=>`<div class="log"><span>${i+1}　${action(a)}${a.delivery?t(' · +7d',' · 延後 7 天'):''}</span>
+  <span>${response(a)}</span></div>`).join('');
+}
+function init(){
+  at=0;historyLog=[];done=false;choose(lab.cases[game].nodes[0].pick);
+}
+function choose(i){
+  choice=i;render();
+}
+function play(){
+  if(done)return;
+  const c=lab.cases[game],a=c.nodes[at].actions[choice];
+  historyLog.push(a);
+  if(a.next!==undefined){at=a.next;choice=c.nodes[at].pick}
+  else done=true;
+  render();window.scrollTo(0,0);
+  $('heading').focus({preventScroll:true});
+}
+function line(label, value){
+  return `<div class="row line"><span>${label}</span><b>${value}</b></div>`;
+}
+function components(a){
+  return line(t('Cash incl. freight','現金含運費'),money(a.cash))+line(t('Financing','資金成本'),money(a.funding))+
+    line(t('Late delivery','超過目標日成本'),money(a.delay));
+}
+function terms(a){
+  const text=t(`${a.units} units · Delivery day ${a.lead} · Pay day ${a.pay}`,`${a.units} 件 · 第 ${a.lead} 天交貨 · 第 ${a.pay} 天付款`);
+  return `<p class="explain">${text}</p>${a.pay<a.lead?`<div class="notice">${t('Payment required before delivery','收貨前須付款')}</div>`:''}`;
+}
+function results(c){
+  const agent=path(c), yours=historyLog.at(-1), rc=agent.at(-1), gap=rc.total-yours.total;
+  const title=gap===0?t('Same total cost','雙方總成本相同'):gap>0?t('You spent less by ','你少花了 ')+money(gap):t('TradeFlow spent less by ','TradeFlow 少花了 ')+money(-gap);
+  const side=(name,moves)=>{
+    const a=moves.at(-1);
+    return `<section class="panel"><h2>${name}</h2><div class="price">${money(a.total)}</div>${log(moves)}
+      ${terms(a)}<details open><summary>${t('Final cost','最終成本')}</summary>${components(a)}</details></section>`;
+  };
+  return `<div class="panel banner row"><b>${title}</b><button class="sub" id="again">${t('Try another path','重玩此案例')}</button></div>
+    <div class="result">${side(t('Your order','你的訂單'),historyLog)}${side('TradeFlow · RC2',agent)}</div>
+    <div class="panel" style="margin-top:18px"><h2>${t('What changed?','關鍵差異')}</h2>
+    <p class="explain">${[
+      t('The agent offered seven more delivery days to B. Two counters later, B accepted $7.83 per unit. The day-zero payment adds financing cost. Try the same supplier without the extension.',
+        '引擎給 B 額外七天交期，兩次還價後以每件 $7.83 成交。下單當天付款增加了資金成本。試試維持 B 的原交期。'),
+      t('A walked away. The agent switched to C, whose minimum of 110 units and day-25 delivery raise the cost above the quoted price.',
+        'A 退出後引擎改選 C。最低採購量 110 件，加上第 25 天才交貨，使總成本高於單純按單價估算的金額。'),
+      t('The agent waited too long. Both quotes expired and backup cost $1,200. Try buying before the third bid. This example was selected for the largest loss against v3.4 in the clearance trials.',
+        '引擎壓價過久，兩份報價都失效，備援花了 $1,200。試著在第三次出價前接受現價。這是清貨測試中相對 v3.4 損失最大的一單。')
+    ][game]}</p>
+    <p class="explain">${t('Both paths use identical simulated supplier draws. A single outcome cannot establish which policy is better.','雙方路徑採用相同的模擬供應商隨機抽樣。單筆結果無法證明哪個策略更優。')}</p>
+    <button id="next" class="sub" style="margin-top:14px">${t('Next case →','下個案例 →')}</button></div>`;
+}
+function quotes(c,n){
+  const names={A:'Atlas',B:'Beacon',C:'Cedar'};
+  const rows=n.quotes.map(q=>`<tr>
+    <td><b class="badge ${q.seller}">${q.seller}</b><span class="name">${names[q.seller]}</span></td>
+    <td>${money(q.ask)}</td><td>${q.moq}</td>
+    <td class="${q.lead_days>c.order.target_days?'off':''}">${q.lead_days}</td>
+    <td class="optional">${q.pay_day}</td><td class="${q.through===n.clock?'off':''}">${q.through===n.clock?t('Now','現在'):q.through+1}</td>
+    <td>${money(q.total)}</td></tr>`).join('');
+  const cols=zh?['供應商','單價','最少','交貨日','付款日','末輪','總成本']:['Supplier','Ask','MOQ','Lead · d','Pay day','Last turn','Total'];
+  return `<section class="panel"><div class="row"><h2>${t('Standing quotes','有效報價')}</h2><small>${t('USD · All costs included','美元 · 含附加成本')}</small></div>
+    ${rows?`<table><thead><tr>${cols.map((x,i)=>`<th class="${i===4?'optional':''}">${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`:
+    `<p class="explain">${t('No supplier quotes remain. Only the backup is available.','所有報價已失效，只能使用備援。')}</p>`}</section>`;
+}
+function actions(n){
+  const buttons=n.actions.map((a,i)=>{
+    const locked=historyLog.some(prev=>prev.seller===a.seller&&prev.delivery);
+    const terms=locked?t('7-day extension locked','已鎖定延後 7 天'):a.delivery?t('Delivery +7 days','交期延後 7 天'):a.bid?t('Price only','僅調價格'):t('Close now','立即結案');
+    const badge=i===n.pick?`<em>${t('Agent pick','引擎首選')}</em>`:!a.bid?`<span class="pill plain">${t('Buy now','立即購買')}</span>`:'';
+    return `<button type="button" class="choice" aria-pressed="${i===choice}" data-action="${i}">
+    <span class="dot"></span><span>${action(a)}</span><small>${terms}</small>${badge}</button>`;
+  }).join('');
+  return `<section class="panel"><div class="row"><h2>${t('Choose your move','選擇下一步')}</h2>
+    <small>${t(`${n.actions.length} of ${n.considered} evaluated moves`,`顯示 ${n.actions.length} / ${n.considered} 個方案`)}</small></div>
+    <div class="options">${buttons}</div></section>`;
+}
+function detail(n){
+  const a=n.actions[choice];
+  const pct=v=>(100*v).toFixed(1)+'%';
+  const forecast=a.bid?`<hr><div class="tiny">${t('Predicted response','預測回覆')}</div>
+    <div class="bar" aria-hidden="true"><i style="flex:${a.deal}"></i><i style="flex:${1-a.deal-a.walk}"></i><i style="flex:${a.walk}"></i></div>
+    <div class="key"><span>${t('Accept','接受')} ${pct(a.deal)}</span><span>${t('Other','其他')} ${pct(1-a.deal-a.walk)}</span><span>${t('Exit','退出')} ${pct(a.walk)}</span></div>`:'';
+  return `<aside id="preview" aria-live="polite"><div class="row"><span class="tiny">${t('Decision preview','動作預覽')}</span>
+    <span class="pill">${choice===n.pick?t('Agent pick','引擎首選'):t('Your selection','你的選擇')}</span></div>
+    <h2>${a.seller?t('Supplier ','供應商 ')+a.seller:t('Backup','備援採購')}</h2>
+    <div class="price">${money(a.price)}<small>${t('per unit','每件')}</small></div>
+    ${terms(a)}${forecast}<hr>
+    ${line(a.bid?t('Cost if accepted','若成交的成本'):t('Purchase cost','採購成本'),money(a.total))}
+    ${a.bid?line(t('Expected final cost','預估最終成本'),money(a.expected)):''}
+    ${line(t('Risk-adjusted cost','風險調整後成本'),money(a.score))}
+    <details><summary>${t('How is this priced?','計算方式')}</summary>${components(a)}
+    <p>${a.bid?t(`The estimate uses ${a.samples.toLocaleString('en-US')} simulated bids. Other responses include counters and deadlines. Expected cost includes continuation and backup. The score adds expected supplier exits at $75 each.`,
+    `估算基於 ${a.samples.toLocaleString('en-US')} 筆模擬出價。其他回覆包含還價或到期。預期成本計入後續議價與備援，風險調整另計每次退出 $75 的預期代價。`):
+    t('Immediate purchase ends the negotiation.','立即採購會結束議價。')}</p></details>
+    <button class="cta" id="play">${a.bid?t('Simulate bid','模擬出價'):t('Simulate purchase','模擬購買')}　→</button>
+    <small class="help">${t('Offline simulation · No orders sent','離線模擬 · 不會送出訂單')}</small></aside>`;
+}
+function render(){
+  const c=lab.cases[game], n=c.nodes[at],o=c.order;
+  $('title').textContent=t('Negotiation lab','議價實驗室');
+  $('case').setAttribute('aria-label',t('Scenario','情境'));
+  $('case').innerHTML=(zh?['01　交期交換','02　供應商退出','03　清貨風險']:['01　Delivery trade','02　Supplier exit','03　Clearance risk'])
+    .map((name,i)=>`<option value="${i}" ${i===game?'selected':''}>${name}</option>`).join('');
+  $('lang').textContent=t('繁中','EN');
+  document.documentElement.lang=t('en','zh-Hant');
+  const heading=done?t('Compare the two orders','比較兩筆訂單'):t('Can you beat the agent?','你能比引擎省更多嗎？');
+  const step=n.clock<3?t(`Bid ${n.clock+1} of 3`,`第 ${n.clock+1} / 3 次出價`):t('Purchase only','僅可購買');
+  $('main').innerHTML=`<div class="row intro"><div><div class="tag">${t('Procurement simulation','採購模擬')}　/　CORE ${lab.version.toUpperCase()}</div>
+  <h1 tabindex="-1" id="heading">${heading}</h1>
+  <p>${t(`Buy ${o.quantity} units · Target day ${o.target_days} · Cash limit ${money(o.budget)}`,`採購 ${o.quantity} 件 · 交期目標 ${o.target_days} 天 · 現金上限 ${money(o.budget)}`)}</p></div>
+  ${done?'':`<div class="step">${step}　${[0,1,2].map(i=>`<i class="${i<=n.clock?'on':''}"></i>`).join('')}　<button class="sub" id="reset">${t('Reset','重設')}</button></div>`}</div>
+  ${done?results(c):`<div class="layout"><div class="stack">
+    ${historyLog.length?`<section class="history" aria-live="polite">${log(historyLog)}</section>`:''}
+    ${quotes(c,n)}${actions(n)}</div>${detail(n)}</div>`}
+  <footer><details><summary>${t('Rules & model assumptions','規則與模型假設')}</summary>
+  <p>${t(`Try to minimize total cost. Each bid spends one turn. A counter locks the offered terms. A quote on its last turn may be lost even if the seller counters. After three bids buy a valid quote or use the ${money(c.cover)} backup. A fourth turn allows purchase only.`,
+  `目標是最低總成本。每次出價消耗一輪，對方還價後條件鎖定。在報價最後一輪還價可能失去該報價。三次出價後只能購買有效報價或使用 ${money(c.cover)} 的備援。`)}</p>
+  <p>${t(`Minimum order quantities (MOQ) apply. Cash includes freight. Prepayment costs ${o.annual_bps/100}% annually. Delivery after day ${o.target_days} costs ${money(o.late_per_day)} per extra day. The agent minimizes risk-adjusted cost. The final comparison uses total cost before the exit penalty.`,
+  `實際採購量須符合最低數量。現金含運費，預付年成本 ${o.annual_bps/100}%。交期超過 ${o.target_days} 天每天增加 ${money(o.late_per_day)}。引擎按風險調整後成本排序，最終比較不含退出懲罰。`)}</p>
+  <p>${t('Precomputed with the Python engine. The shortlist includes the top bid per supplier, the best immediate purchase and sometimes a variation on the preferred bid. These three selected examples illustrate trade-offs. They do not measure average performance.',
+  '案例由 Python 引擎預先運算，每家供應商保留首選出價，另列最佳立即採購及可選變化。三筆案例只示範決策取捨，無法衡量平均表現。')}</p></details>
+  <span>${t('Seed','種子')} ${c.seed}　/　${t('Order','訂單')} #${c.index}　/　${t('Synthetic quotes','模擬報價')}</span></footer>`;
+  if(done){
+    $('again').onclick=init;
+    $('next').onclick=()=>{game=(game+1)%lab.cases.length;init();window.scrollTo(0,0)};
+  }else{
+    $('play').onclick=play;
+    $('reset').onclick=init;
+    document.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=()=>{
+      choose(+btn.dataset.action);
+      document.querySelectorAll('[data-action]')[choice].focus({preventScroll:true});
+      if(matchMedia('(max-width:975px)').matches)$('preview').scrollIntoView({block:'nearest'});
+    });
+  }
+}
+$('lang').onclick=()=>{zh=!zh;render()};
+$('case').onchange=e=>{game=+e.target.value;init()};
+init();
+</script></html>

@@ -1,0 +1,116 @@
+"""Check every selectable path against the same arena used for held-out costs."""
+
+import json
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+import pytest
+
+from research.lab import EXAMPLES, OUTPUT, build, render, scenario
+from src.engine.closing import ClosingMenus
+from src.engine.exchange import Book, Negotiator
+from src.engine.inquiry import conservative
+from src.engine.response_table import LIMITS
+from src.sim.exchange import settle
+from src.sim.market import EXIT_COST
+
+
+def test_bundled_lab_is_reproducible():
+    html = OUTPUT.read_text(encoding="utf-8")
+    assert html == render()
+    assert "/*SCENARIOS*/" not in html
+    assert "default-src 'none'" in html
+    assert '"floor":' not in html and '"draws":' not in html
+
+
+@pytest.mark.parametrize("example", EXAMPLES)
+def test_every_path_replays_in_the_arena(example):
+    c = scenario(*example)
+    initial = conservative(Book(c.board, c.packages, LIMITS)).start()
+    agent = Negotiator(ClosingMenus(), EXIT_COST)
+    tree = build(*example)
+    nodes = tree["nodes"]
+    seen = set()
+
+    def verify(key, pos, path):
+        assert key not in seen
+        seen.add(key)
+        node = nodes[key]
+        assert node["clock"] == pos.board.clock == len(path)
+        ranked = agent.rank(pos)
+        assert node["considered"] == len(ranked)
+        for i, action in enumerate(node["actions"]):
+            [decision] = [
+                d
+                for d in ranked
+                if (d.proposal.move.seller, d.proposal.move.bid, d.proposal.move.price, bool(d.proposal.bundle))
+                == (action["seller"], action["bid"], action["price"], action["delivery"])
+            ]
+            assert (decision == ranked[0]) == (i == node["pick"])
+            assert action["score"] == round(decision.score * c.packages.order.quantity)
+            assert action["total"] == action["cash"] + action["funding"] + action["delay"]
+            moves = path + [(decision.proposal, action["outcome"], action["reply"])]
+            if "next" in action:
+                verify(action["next"], pos.advance(decision.proposal, action["reply"]), moves)
+            else:
+                outcome = settle(c, lambda state, seq=moves: seq[state.board.clock][0], initial)
+                assert moves == [(s.action, s.outcome, s.reply) for s in outcome.trace]
+                assert action["total"] == outcome.cost.cash + outcome.cost.funding + outcome.cost.delay
+
+    verify(0, initial, [])
+    assert seen == set(range(len(nodes)))
+
+
+def test_readme_claims_follow_reports():
+    def report(name):
+        return json.loads(Path(f"results/core_v38_{name}.json").read_text())["groups"]
+
+    test = report("replication")["all"]
+    market = report("closing")
+    improvement = 1 - test["brier"]["personal"] / test["brier"]["history"]
+    readme = Path("README.md").read_text(encoding="utf-8")
+    assert f"{test['n']:,}" in readme and f"{improvement:.2%}" in readme
+    for mode in ("original", "clearance"):
+        mean, low, high = market[mode]["net"]
+        assert f"| {mean:+.2f} | {low:+.2f} to {high:+.2f} |" in readme
+    assert f"{sum(v['wins'] + v['ties'] + v['losses'] for v in market.values()):,}" in readme
+
+
+def test_local_ui_and_language_switch():
+    with sync_playwright() as driver:
+        browser = driver.chromium.launch()
+        page = browser.new_page(viewport={"width": 1280, "height": 920}, offline=True)
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+        page.goto(OUTPUT.as_uri())
+        assert "$7.12" in page.inner_text("#preview")
+        page.click("#play")
+        assert "$8.85" in page.inner_text(".history")
+        page.click("#lang")
+        assert "已鎖定" in page.inner_text(".options")
+        page.click("#play")
+        page.click("#play")
+        assert page.locator(".result .price").all_inner_texts() == ["$827.12", "$827.12"]
+        page.click("#next")
+        page.click("#play")
+        assert "供應商退出" in page.inner_text(".history")
+        page.click("#reset")
+        assert not page.locator(".history").count()
+        page.click("#lang")
+        for width in (320, 390, 768, 1280):
+            page.set_viewport_size({"width": width, "height": 930})
+            for _ in range(2):
+                for case in range(3):
+                    page.select_option("#case", str(case))
+                    assert page.evaluate("document.body.scrollWidth<=innerWidth"), (width, case)
+                page.click("#lang")
+        page.click(".choice:has(.plain)")
+        page.click("#play")
+        assert "$1,200.00" in page.inner_text(".result")
+        assert "You spent less" in page.inner_text(".banner")
+        page.click("#again")
+        for _ in range(4):
+            page.click("#play")
+        assert page.locator(".result .price").all_inner_texts() == ["$1,200.00", "$1,200.00"]
+        assert not errors
+        browser.close()
