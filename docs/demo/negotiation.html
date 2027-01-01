@@ -239,6 +239,19 @@ function actions(n){
     <small>${t(`${n.actions.length} of ${n.considered} evaluated moves`,`顯示 ${n.actions.length} / ${n.considered} 個方案`)}</small></div>
     <div class="options">${buttons}</div></section>`;
 }
+function lastBidRisk(n,a){
+  if(n.clock!==2 || !a.bid)return '';
+  const cover=lab.cases[game].cover;
+  const now=Math.min(cover,...n.quotes.map(q=>q.total));
+  const other=Math.min(cover,...n.quotes.filter(q=>q.seller!==a.seller && q.through>n.clock).map(q=>q.total));
+  const condition=n.quotes.find(q=>q.seller===a.seller).through===n.clock;
+  const gap=now-a.score;
+  const risk=t(condition?'If this bid fails':'If this seller exits',condition?'若這次沒談成':'若這家供應商退出');
+  const warning=Math.abs(gap)<100?t(' The two scores are less than $1 apart.',' 兩個方案的評分差距不到 1 美元。'):'';
+  return `<div id="lastRisk" class="notice">${risk}${t(
+    `, the next purchase costs ${money(other)}, up ${money(other-now)} from buying now.`,
+    `，下一輪採購要 ${money(other)}，比現在直接買多 ${money(other-now)}。`)}${warning}</div>`;
+}
 function detail(n){
   const a=n.actions[choice];
   const pct=v=>(100*v).toFixed(1)+'%';
@@ -249,7 +262,7 @@ function detail(n){
     <span class="pill">${choice===n.pick?t('Suggested','建議方案'):t('Selected','你的選擇')}</span></div>
     <h2>${a.seller?t('Supplier ','供應商 ')+a.seller:t('Backup','備援採購')}</h2>
     <div class="price">${money(a.price)}<small>${t('per unit','每件')}</small></div>
-    ${terms(a)}${forecast}<hr>
+    ${terms(a)}${lastBidRisk(n,a)}${forecast}<hr>
     ${line(a.bid?t('Cost if accepted','若成交的成本'):t('Purchase cost','採購成本'),money(a.total))}
     ${a.bid?line(t('Average across possible replies','考慮各種回覆後的平均成本'),money(a.expected)):''}
     <details><summary>${t('Cost breakdown and risks','成本明細與風險')}</summary>${components(a)}

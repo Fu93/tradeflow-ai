@@ -44,6 +44,13 @@ def render(data):
     if forecast:
         note = f"""<p>模型預測接受率 {forecast["deal"]:.1%}，退出率 {forecast["walk"]:.1%}。
         估算依據為 {forecast["samples"]:,} 筆相似的模擬出價。</p>"""
+        if risk := forecast.get("last_bid"):
+            condition = "未成交且報價到期" if risk["expires_now"] else "這家供應商退出"
+            note += f"""<aside><b style="float:none">最後一次出價</b>　若{condition}，
+            下一輪最低可用採購成本為 {money(risk["fallback_total"])}，
+            比現在直接買多 {money(risk["extra_if_lost"])}。
+            計入退出風險後，再出價的估計優勢為 {money(risk["score_margin"])}。
+            請先確認備用方案與可承受的損失。</aside>"""
     local = d.get("local_estimate")
     if local:
         if local["status"] == "reference_only":

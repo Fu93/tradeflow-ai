@@ -81,8 +81,13 @@ def scenario(mode, seed, index):
 
 
 def measure(result):
-    return (cash_from_result(result), result.walks, int(result.winner.move.seller is None),
-            int(result.late), sum(s.action.move.bid for s in result.trace))
+    return (
+        cash_from_result(result),
+        result.walks,
+        int(result.winner.move.seller is None),
+        int(result.late),
+        sum(s.action.move.bid for s in result.trace),
+    )
 
 
 def batch(job):
@@ -95,8 +100,9 @@ def batch(job):
             raise ValueError("This experiment assumes orders of 100")
         start = conservative(Book(case.board, case.packages, LIMITS)).start()
         for arm in ARMS:
-            planner = Negotiator(Pooled() if arm.startswith("pooled") else ClosingMenus(),
-                                 0 if arm == "no_exit" else EXIT_USD)
+            planner = Negotiator(
+                Pooled() if arm.startswith("pooled") else ClosingMenus(), 0 if arm == "no_exit" else EXIT_USD
+            )
             changed = False
 
             def decide(pos, arm=arm, planner=planner):

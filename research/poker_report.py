@@ -10,11 +10,12 @@ from pathlib import Path
 from statistics import fmean, median
 
 from research.poker_llm import replay, sample
-from research.poker_study import ARMS, EXIT_USD, FIELDS, MODES, N, SEEDS, measure
+from research.poker_study import ARMS, EXIT_USD, FIELDS, MODES, N, REPEAT, SEEDS, measure
 from src.sim.intel_report import interval
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
 PANEL = RESULTS / "poker_orders.csv.gz"
+SECOND = RESULTS / "poker_repeat.csv.gz"
 MODEL = RESULTS / "poker_qwen.jsonl"
 REPORT = RESULTS / "poker_study.json"
 T15 = 2.13144954556
@@ -30,15 +31,18 @@ class Row:
     intervened: int = 0
 
     def __post_init__(self):
-        if (self.cents <= 0 or not 0 <= self.walks <= self.bids <= 3
-                or any(x not in (0, 1) for x in (self.cover, self.late, self.intervened))):
+        if (
+            self.cents <= 0
+            or not 0 <= self.walks <= self.bids <= 3
+            or any(x not in (0, 1) for x in (self.cover, self.late, self.intervened))
+        ):
             raise ValueError("Invalid order")
 
-    def cost(self, adjusted):
-        return self.cents / 100 + (EXIT_USD * self.walks if adjusted else 0)
+    def cost_cents(self, adjusted):
+        return self.cents + (100 * EXIT_USD * self.walks if adjusted else 0)
 
 
-def read_panel(path):
+def read_panel(path, seeds=SEEDS):
     panels = {mode: {} for mode in MODES}
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt") as f:
@@ -52,30 +56,47 @@ def read_panel(path):
                 raise ValueError("Duplicate or malformed arm")
             group[arm] = Row(*map(int, values))
     for panel in panels.values():
-        if set(panel) != {(s, i) for s in SEEDS for i in range(N)}:
+        if set(panel) != {(s, i) for s in seeds for i in range(N)}:
             raise ValueError("Order set is incomplete")
         if any(set(group) != set(ARMS) for group in panel.values()):
             raise ValueError("Unpaired order")
     return panels
 
 
+def seed_means(delta):
+    seeds = sorted({s for s, _ in delta})
+    if len(seeds) != 16:
+        raise ValueError("Intervals require exactly 16 streams")
+    return [fmean(v for (s, _), v in delta.items() if s == seed) for seed in seeds]
+
+
 def by_seed(delta):
-    return interval([fmean(v for (s, _), v in delta.items() if s == seed) for seed in SEEDS], T15)
+    return interval(seed_means(delta), T15)
 
 
 def compare(panel, baseline, candidate):
     def diff(adjust):
-        return {key: pair[baseline].cost(adjust) - pair[candidate].cost(adjust) for key, pair in panel.items()}
+        return {
+            key: (pair[baseline].cost_cents(adjust) - pair[candidate].cost_cents(adjust)) / 100
+            for key, pair in panel.items()
+        }
 
     net = diff(False)
     values = list(net.values())
     tail = ceil(len(net) * 0.05)
-    return dict(baseline=baseline, candidate=candidate, mean_ci=by_seed(net),
-                adjusted_ci=by_seed(diff(True)), wins=sum(x > 0 for x in values),
-                ties=values.count(0), losses=sum(x < 0 for x in values),
-                worst5_added=round(-fmean(sorted(values)[:tail]), 5), tail_n=tail,
-                max_added=round(-min(values), 2), seed_positive=sum(
-                    sum(v for (s, _), v in net.items() if s == seed) > 0 for seed in SEEDS))
+    return dict(
+        baseline=baseline,
+        candidate=candidate,
+        mean_ci=by_seed(net),
+        adjusted_ci=by_seed(diff(True)),
+        wins=sum(x > 0 for x in values),
+        ties=values.count(0),
+        losses=sum(x < 0 for x in values),
+        worst5_added=round(-fmean(sorted(values)[:tail]), 5),
+        tail_n=tail,
+        max_added=round(-min(values), 2),
+        seed_positive=sum(v > 0 for v in seed_means(net)),
+    )
 
 
 def describe(panel):
@@ -84,9 +105,12 @@ def describe(panel):
         rows = [r[arm] for r in panel.values()]
         groups[arm] = dict(
             mean=round(fmean(r.cents for r in rows) / 100, 5),
-            exit_orders=sum(r.walks > 0 for r in rows), backup=sum(r.cover for r in rows),
-            late=sum(r.late for r in rows), bids=round(fmean(r.bids for r in rows), 4),
-            interventions=sum(r.intervened for r in rows))
+            exit_orders=sum(r.walks > 0 for r in rows),
+            backup=sum(r.cover for r in rows),
+            late=sum(r.late for r in rows),
+            bids=round(fmean(r.bids for r in rows), 4),
+            interventions=sum(r.intervened for r in rows),
+        )
     return dict(orders=len(panel), arms=groups)
 
 
@@ -107,8 +131,9 @@ def summarize(panel):
 
 
 def stats(values):
-    return dict(n=len(values), median_ms=round(median(values), 4),
-                p95_ms=round(sorted(values)[ceil(len(values) * 0.95) - 1], 4))
+    return dict(
+        n=len(values), median_ms=round(median(values), 4), p95_ms=round(sorted(values)[ceil(len(values) * 0.95) - 1], 4)
+    )
 
 
 def timings(path):
@@ -119,30 +144,56 @@ def timings(path):
     return {k: stats(v) for k, v in samples.items()}
 
 
-def report(path=PANEL, model=MODEL):
+def replication(path):
+    panels = read_panel(path, REPEAT)
+    checks = {}
+    for mode, panel in panels.items():
+        contrasts = {"planning": "history_now"}
+        if mode in ("standard", "clearance"):
+            contrasts["history"] = "pooled"
+        for effect, ref in contrasts.items():
+            delta = {k: (g[ref].cents - g["full"].cents) / 100 for k, g in panel.items()}
+            # t.ppf(1 - .05 / (2 * 6), df=15), six simultaneous intervals.
+            corrected = interval(seed_means(delta), 3.0362832228211665)
+            negative = mode == "clearance" and effect == "history"
+            checks[f"{mode}.{effect}"] = dict(
+                simultaneous=corrected, confirmed=corrected[2] < 0 if negative else corrected[1] > 0
+            )
+    return dict(
+        markets={k: summarize(p) for k, p in panels.items()},
+        checks=checks,
+        all_confirmed=all(c["confirmed"] for c in checks.values()),
+    )
+
+
+def report(path=PANEL, model=MODEL, repeat=SECOND):
     panels = read_panel(path)
     groups = {k: summarize(p) for k, p in panels.items()}
     llm = replay(model)
     small = {key: dict(panels["standard"][key], qwen=Row(*measure(llm[key]))) for key in sample()}
     pilot = describe(small)
     pilot["vs_qwen"] = compare(small, "qwen", "full")
-    pilot["decisions"] = stats([c["ms"] for line in model.read_text().splitlines()
-                                for c in json.loads(line)["calls"]])
-    return dict(markets=groups, qwen_pilot=pilot,
-                primary_positive=groups["standard"]["effects"]["history"]["mean_ci"][1] > 0,
-                robust=all(g["effects"]["history"]["mean_ci"][1] > 0 for g in groups.values()))
+    pilot["decisions"] = stats([c["ms"] for line in model.read_text().splitlines() for c in json.loads(line)["calls"]])
+    return dict(
+        markets=groups,
+        qwen_pilot=pilot,
+        replication=replication(repeat),
+        primary_positive=groups["standard"]["effects"]["history"]["mean_ci"][1] > 0,
+        robust=all(g["effects"]["history"]["mean_ci"][1] > 0 for g in groups.values()),
+    )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--panel", type=Path, default=PANEL)
+    parser.add_argument("--repeat", type=Path, default=SECOND)
     parser.add_argument("--timings", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     if args.timings:
         print(json.dumps(timings(args.timings), indent=2))
     else:
-        results = report(args.panel)
+        results = report(args.panel, repeat=args.repeat)
         if args.check:
             if results != json.loads(REPORT.read_text()):
                 raise SystemExit("Report drift")

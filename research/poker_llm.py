@@ -27,6 +27,7 @@ Return only seller+price to buy or bid. For a listed bid only, append D to grant
 7 more days when available, potentially earning a discount. A counter locks the terms.
 Example B800D. The current price buys now. No other fees."""
 
+
 def cash(pos, p):
     contract = pos.check(p)
     if contract is None:
@@ -63,8 +64,10 @@ def prompt(pos):
             for b in choices:
                 suffix = "D" if extra == "Y" and b else ""
                 menu[f"{name}{price}{suffix}"] = Proposal(Move(name, price, True), b)
-        lines.append(f"{name} {q.through} {s.ask} {cash(pos,p)/100:.2f} {max(100,t.moq)} "
-                     f"{t.lead_days} {t.pay_day} {extra} [{history}] {','.join(map(str,bids))}")
+        lines.append(
+            f"{name} {q.through} {s.ask} {cash(pos, p) / 100:.2f} {max(100, t.moq)} "
+            f"{t.lead_days} {t.pay_day} {extra} [{history}] {','.join(map(str, bids))}"
+        )
     return "\n".join(lines), menu
 
 
@@ -90,8 +93,7 @@ def session(seed, index, *, port=None, recorded=None):
         return menu[answer]
 
     result = settle(case, choose, start)
-    row = dict(seed=seed, index=index, model=MODEL, calls=calls, walks=result.walks,
-               cents=cash_from_result(result))
+    row = dict(seed=seed, index=index, model=MODEL, calls=calls, walks=result.walks, cents=cash_from_result(result))
     if recorded is not None and row != recorded:
         raise ValueError("Recorded prompt, action or outcome does not replay")
     return row, result

@@ -91,3 +91,4 @@ approval_keypair*.json
 # Local supplier pilots stay out of Git and image contexts.
 **/private-pilot/
 **/*.private.jsonl
+**/buyer-[1-8]*.json

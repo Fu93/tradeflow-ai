@@ -42,6 +42,27 @@ The planner first rules out options that break budget or contract limits. Earlie
 
 </details>
 
+## Which part of the poker idea helps?
+
+We gave eight strategies the same simulated orders. We changed one thing at a time while keeping budgets, suppliers and available bids the same for the four planning strategies. Each number below is the average saving in USD per 100-unit order. We repeated the test with fresh orders.
+
+| Change | Standard | Standard repeat | Clearance | Clearance repeat |
+|---|---:|---:|---:|---:|
+| Consider one more possible bid, using past concessions | +9.25 | +8.54 | +10.19 | +11.54 |
+| Use past concessions to estimate replies, keeping planning on | +4.93 | +5.17 | −3.03 | −1.88 |
+
+**Planning ahead helped in all four markets. Reading concessions backfired in clearance.** The two comparisons use different starting points, so their savings cannot be added. In the first 2,000 clearance orders, using concessions saved money 308 times and cost more 176 times. In the worst 100 cases it cost an extra $165.93 on average.
+
+On 32 standard orders, TradeFlow cost less than a local Qwen 7B buyer 25 times, tied four and cost more three times. Qwen had fewer late delivery commitments. [Study design](docs/POKER_PROTOCOL.md) · [Full analysis in Chinese](docs/POKER_STUDY.md) · [Results and replay](results/poker_study.json)
+
+## Would a buyer adopt it?
+
+Start with repeat purchases where several suppliers can deliver the same product. A buyer checks the quote, compares buying now with the cost of losing the offer, and approves or declines the bid. Finance checks the final invoice, delivery and staff time against the existing process.
+
+**A worked example.** At 100 orders per month, an extra minute of review at $24/hour costs $40. Add $10 in usage, $100 in fixed fees and $50 in setup allocation. The tool needs to save **$2 per order** to break even. Actual buyer time and savings still need to be measured.
+
+[Try the bilingual cost model and eight buyer decisions](docs/demo/buyer-pilot.html) · [Pilot plan in Chinese](docs/BUYER_PILOT.md)
+
 ## When is it worth stopping?
 
 On a different clearance order, taking the last offer would have cost **$978.41**. TradeFlow tried one more bid. Both offers expired and the buyer paid **$1,200** for backup. Stopping one turn earlier would have saved **$221.59**.

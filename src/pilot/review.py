@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from dataclasses import replace
+from src.config.heuristics import V3_DEPTH
 from src.engine.exchange import Book, Negotiator, Position
 from src.engine.inquiry import conservative
 from src.engine.response_table import LIMITS
@@ -136,6 +137,19 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
             raise ValueError("Missing quote")
         count, deal, walk, _ = menu.forecast(quote.local, move.price, best.proposal.bundle)
         forecast = dict(deal=deal, walk=walk, samples=count, source="synthetic")
+        if board.clock + 1 == V3_DEPTH:
+            # Losing the thread also expires other quotes on their last slot.
+            # Rank again with no bids left, preserving each surviving contract.
+            after = pos.advance(best.proposal, None)
+            fallback = Negotiator(menu, plan["exit_cost"]).rank(after)[0]
+            loss = round((fallback.expected - direct.expected) * order.quantity)
+            margin = (direct.score - best.score) * order.quantity
+            forecast["last_bid"] = {
+                "fallback_total": round(fallback.expected * order.quantity),
+                "extra_if_lost": loss,
+                "score_margin": round(margin),
+                "expires_now": quote.through == board.clock,
+            }
     if suggestion["lead"] > order.target_days:
         flags.append("beyond_target")
     if suggestion["pay"] < suggestion["lead"]:

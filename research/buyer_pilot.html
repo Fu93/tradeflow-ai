@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TradeFlow · Buyer pilot</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142f38;--green:#006b5a;--mint:#e3f3eb;--line:#d5e3dc;--muted:#47616b}
+body{margin:0;background:#f4f6f2;color:var(--ink);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1030px;margin:auto;padding:0 24px}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{padding-block:16px}strong{font-size:22px;letter-spacing:-.04em}
+strong span,em{color:var(--green);font-style:normal}
+button,select,input{font:inherit;color:inherit;border:1px solid #bacdc6;border-radius:9px;padding:8px 14px;background:white}
+input{width:100%;margin-top:5px;padding:9px 11px}
+button,select{cursor:pointer;font-weight:650}
+button:hover{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid #d57415;outline-offset:3px}
+nav{justify-content:start;gap:6px;margin:20px 0 25px;flex-wrap:wrap}
+nav button{background:none;border-color:transparent;font-size:15px}
+button[aria-pressed=true],.go{color:white;background:var(--green);border-color:var(--green)}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,40px);line-height:1.24;letter-spacing:-.025em;margin:7px 0 12px}
+h2{font-size:20px;line-height:1.4}p{margin-top:8px;color:var(--muted)}
+section,aside{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;min-width:0}
+aside{background:#11353d;color:white;border:0}aside p,aside small{color:#d6e4e1}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.fields,.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+label,small{font-size:14px;color:var(--muted)}label{display:block}
+.kicker{font-size:13px;letter-spacing:.08em;font-weight:750;color:var(--green)}
+.big{color:#c2fa8c;font-weight:720;font-size:clamp(25px,3.3vw,36px);line-height:1.35;margin:8px 0;overflow-wrap:anywhere}
+hr{border:0;border-top:1px solid #ffffff38;margin:18px 0}
+footer{padding:22px 0;margin:28px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.notice{background:#fff0d9;border-radius:9px;padding:12px;color:#7d410b;margin-top:14px}
+.green{background:var(--mint);padding:16px;border-radius:10px;margin-top:18px}
+meter,progress{accent-color:var(--green);width:100%;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:15px 0}
+th,td{padding:10px 3px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+td small{display:block;font-size:12px}
+.charts{margin-top:20px}
+.line{display:grid;grid-template-columns:135px 1fr 72px;gap:10px;align-items:center;font-size:14px;margin-top:14px}
+.track{height:18px;background:#ecf0ef;position:relative;border-radius:3px}
+.track:before{content:"";position:absolute;left:30%;width:1px;top:-3px;bottom:-3px;background:#839b95}
+.track i{position:absolute;top:1px;height:16px;background:#07806f}
+.line b{text-align:right}
+.line.neg b{color:#9c4515}
+.line.neg i{background:#c66a35}
+.choice{margin-top:16px}.choice button{padding:15px 6px}
+.pair button{min-width:0}
+#feedback{margin-top:20px}
+#feedback button,section>.go{margin-top:16px}
+#feedback select{max-width:100%;margin:8px 0;display:block}
+#invalid{color:#ffd09d}
+@media(max-width:760px){
+ .grid{grid-template-columns:1fr}main,header>div{padding-inline:15px}
+ section,aside{padding:17px}.row{flex-wrap:wrap}nav button{font-size:13px;padding:8px 9px}
+ .line{grid-template-columns:100px 1fr 57px;font-size:13px;gap:6px}
+ table{font-size:13px}label{font-size:13px}td small{font-size:11px}.fields{gap:9px}
+}
+@media(max-width:380px){.fields,.pair{grid-template-columns:1fr}.line{grid-template-columns:88px 1fr 52px}}
+</style>
+<header><div><strong>TradeFlow <span>AI</span></strong><button id="lang"></button></div></header>
+<main><nav id="tabs"></nav><div id="page"></div><footer id="foot"></footer></main>
+<script>
+const tasks=/*CASES*/, study=/*STUDY*/,highlights=/*COMPARE*/;
+const $=id=>document.getElementById(id);
+let en=location.hash==='#en',tab=0,active=false,slot=1,answers=[],started;
+const t=(z,e)=>en?e:z;
+const usd=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+const signed=n=>(n>0?'+':'')+n.toFixed(2);
+const markets=()=>[t('一般市場','Standard'),t('清貨','Clearance'),t('效期變短','Short expiry'),t('延後交貨換不到折扣','No delivery credit')];
+function comparison(){
+ const {risk:r,standard:s,qwen:q}=highlights,v=q.vs_qwen;
+ const names={buy:t('直接買','Buy now'),fixed:t('固定九折','Fixed 90%'),pooled:t('前瞻，未細分讓步','Plan without history'),full:'TradeFlow',qwen:'Qwen 7B'};
+ const rows=Object.entries(names).map(([k,l])=>`<tr><td>${l}</td><td>${s[k]?usd(s[k].mean):'—'}</td><td>${usd(q.arms[k].mean)}</td></tr>`).join('');
+ return `<div class="grid"><section><h2>${t('用其他方法，會花多少？','What would other buyers pay?')}</h2>
+ <table><thead><tr><th>${t('一般市場','Standard')}</th><th>${t('首批 2,000 單','First 2,000')}</th><th>${t('其中 32 單','Subset of 32')}</th></tr></thead><tbody>${rows}</tbody></table>
+ <small>${t('每單平均總成本，越低越好。請在同一欄內比較。','Mean total per order. Lower is better. Compare within each column.')}</small>
+ <p>${t(`與本機 Qwen 7B 相比，TradeFlow 有 ${v.wins} 筆較省、${v.ties} 筆相同、${v.losses} 筆較貴。Qwen 選到的交期超標訂單較少（${q.arms.qwen.late} 比 ${q.arms.full.late}）。只測了一個模型和一套提示詞。`,`Against local Qwen 7B, TradeFlow cost less on ${v.wins}, tied on ${v.ties} and cost more on ${v.losses}. Qwen had fewer late commitments (${q.arms.qwen.late} vs ${q.arms.full.late}). One model and prompt were tested.`)}</p>
+ </section><aside><small>${t('清貨 · 只改變是否看讓步紀錄','Clearance · Effect of history')}</small>
+ <h2>${t('省錢的次數較多，為什麼還是虧？','More wins, higher cost?')}</h2>
+ <p>${t(`${r.wins} 筆較省，${r.ties} 筆持平，${r.losses} 筆多花。少數幾次失去好報價，可能吃掉許多小折扣。`,`${r.wins} cheaper, ${r.ties} tied and ${r.losses} more expensive. Losing a good offer can wipe out many small discounts.`)}</p>
+ <hr><small>${t('最差 5% 的訂單平均多付','Average extra cost in the worst 5%')}</small>
+ <div class="big">${usd(r.worst5_added)}</div>
+ <p>${t('最後一次出價前，先確認其他報價是否還有效，以及改買需要多少錢。','Before bidding again, check which quotes will remain valid and what switching would cost.')}</p></aside></div>`;
+}
+function home(){
+ const labels=markets();
+ const rows=Object.values(study).map((a,i)=>`<tr><td>${labels[i]}</td>${a.slice(0,3).map(v=>`<td><b>${signed(v[0])}</b><small>${v[1].toFixed(2)} ~ ${v[2].toFixed(2)}</small></td>`).join('')}</tr>`).join('');
+ const bars=Object.values(study).map((a,i)=>{
+   const x=a[0][0],w=Math.abs(x)*7;
+   return `<div class="line ${x<0?'neg':''}"><span>${labels[i]}</span><div class="track"><i style="width:${w}%;left:${30-Math.max(0,-x*7)}%"></i></div><b>${signed(x)}</b></div>`
+ }).join('');
+ return `<div class="kicker">${t('01　對照實驗　／　模擬採購','01　CONTROLLED STUDY　/　SIMULATION')}</div>
+ <h1>${t('看對方怎麼還價，真的能省錢嗎？','Does reading a counteroffer pay off?')}</h1>
+ <p>${t('同一筆訂單，兩個買方都會推演下一輪。只有一方會根據對手之前的讓步調整成交機率。','Two buyers plan ahead on the same order. Only one uses past concessions to estimate the odds of a deal.')}</p>
+ <div class="grid"><section><h2>${t('加入還價紀錄後，每單省多少？','Savings from using counteroffers')}</h2>
+ <small>${t('首次測試 · 每筆 100 件 · 美元 · 負數代表多花','First panel · USD per 100 units · Negative means higher cost')}</small>${bars}</section>
+ <aside><small>${t('清貨市場 · 每組 2,000 單','Clearance · 2,000 orders per panel')}</small><div class="big">${t('多花','Extra')} ${usd(-study.clearance[0][0])}</div>
+ <p>${t('清貨時對方的還價方式改變。沿用過去的模式，容易錯估繼續壓價的代價。第二批訂單也出現相同方向。','In clearance, sellers respond differently. Relying on old patterns can misprice another bid. The effect repeated on fresh orders.')}</p></aside></div>
+ <section class="charts"><h2>${t('拆開來看，哪個方法有幫助？','Which decision changed the result?')}</h2>
+ <table><thead><tr><th>${t('市場','Market')}</th><th>${t('看還價','History')}</th><th>${t('多想一輪','Plan ahead')}</th><th>${t('看還價複驗','History repeat')}</th></tr></thead><tbody>${rows}</tbody></table>
+ <small>${t('每格是平均節省美元，下方是各自的 95% 區間。第二欄與第三欄的對照組不同，不能相加。複驗另用新訂單。','Mean savings in USD with individual 95% intervals. History and planning use different baselines. Do not add them. Repeat uses fresh orders.')}</small>
+ <p>${t('多想一輪的兩組都看還價。差別是收到新報價後，一組假設接著就買，另一組還會算再談一次的成本。','Both planning arms read counters. One values a reply as an immediate purchase. The other also considers another bid.')}</p>
+ <p>${t('換新訂單後，多想一輪仍在四種市場省錢。依表格順序，每單平均節省','On new orders, planning still saved money in all four markets. In table order, savings per order were')} ${Object.values(study).map(a=>usd(a[3][0])).join(' / ')}${t('。','.')}</p>
+ </section>${comparison()}<section class="charts"><h2>${t('下一步，算算公司要省多少才划算','How much would your team need to save?')}</h2>
+ <button class="go" id="goto">${t('試算每月導入成本 →','Check the business case →')}</button></section>`;
+}
+let inputs=[100,0,5,6,24,0.10,100,600,12];
+function finance(){
+ const labels=en?['Orders / month','Savings per order, USD','Current minutes / order','Pilot minutes / order','Labor cost / hour, USD','Usage cost / order, USD','Fixed monthly cost, USD','Setup cost, USD','Setup spread, months']:['每月適用訂單數','每單採購節省（美元）','原流程每單分鐘','試點每單分鐘','每小時人力成本（美元）','每單使用費（美元）','每月固定費（美元）','一次性導入費（美元）','導入費攤提月數'];
+ return `<div class="kicker">${t('02　財務試算　／　假設情境','02　BUSINESS CASE　/　ASSUMPTIONS')}</div>
+ <h1>${t('省下的錢，夠付覆核成本嗎？','Does the saving pay for review time?')}</h1>
+ <p>${t('預設採購節省為零。請用同類訂單的實測差額，或載入模擬假設測試敏感度。所有金額均為美元。','Savings start at zero. Enter a measured difference for comparable orders or explore a simulation. All amounts in USD.')}</p>
+ <div class="grid"><section><label for="preset">${t('採購節省假設','Savings assumption')}</label><select id="preset"><option value="">${t('自行輸入','Custom')}</option>${markets().map((l,i)=>`<option value="${i}">${l} · ${t('模擬','Model')}</option>`).join('')}</select>
+ <div class="fields">${labels.map((l,i)=>`<label>${l}<input type="number" id="f${i}" value="${inputs[i]}" step="${i===0||i===8?'1':'any'}" min="${i===1?-1000000:i===0||i===8?1:0}" max="1000000" required></label>`).join('')}</div>
+ <button id="reset" style="margin-top:18px">${t('重設假設','Reset assumptions')}</button></section>
+ <aside aria-live="polite" id="summary"></aside></div>
+ <section class="charts"><h2>${t('避免重複計算','Count each benefit once')}</h2><p>${t('模擬只估算使用還價紀錄相對於同一規劃器的增量。企業試行時請以現有流程為基準，同時計入額外核價、供應商往來和訓練時間。時間價值只有在人力能重新分配時才會實現。','Model values isolate history against the same planner. For a field case use the existing workflow as baseline. Count checks, follow-up and training. Saved time has value only if it can be redeployed.')}</p></section>`;
+}
+function recalc(){
+ const fields=inputs.map((_,i)=>$('f'+i));
+ if(fields.some(f=>!f.checkValidity())){$('summary').innerHTML='<b id="invalid">'+t('請填妥有效數字。訂單數及攤提月數需為正整數。','Complete all fields. Orders and months must be positive integers.')+'</b>';return}
+ inputs=fields.map(f=>f.valueAsNumber);
+ const [n,s,b,a,h,u,m,k,d]=inputs, time=(b-a)*h/60, overhead=m+k/d, need=overhead/n+u-time, net=n*(s-need);
+ $('summary').innerHTML=`<small>${t('每月淨效益 · 已攤提導入費','Monthly net after setup allocation')}</small>
+ <div class="big" id="net">${usd(net)}</div><hr>
+ ${[[t('每月採購差額','Purchasing'),n*s],[t('每月工時價值','Labor value'),n*time],[t('每月使用費','Usage'),-n*u],[t('固定費與攤提','Fixed and setup'),-overhead]].map(([l,v])=>`<p class="row"><span>${l}</span><b>${usd(v)}</b></p>`).join('')}<hr>
+ <small>${t('每單採購節省損益兩平點','Break-even saving per order')}</small><div class="big" id="need">${usd(need)}</div>
+ <p>${t('每單節省加上可運用的工時價值，扣除所有新增成本。負門檻表示工時效益已足以支付費用。','Savings plus redeployable time, less incremental costs. A negative threshold means time alone covers all costs.')}</p>`;
+}
+function trial(){
+ return `<div class="kicker">${t('03　買方試用　／　約 5 分鐘','03　BUYER STUDY　/　ABOUT 5 MINUTES')}</div>
+ <h1>${t('最後一輪，還要再壓價嗎？','One bid left. Take the offer?')}</h1>
+ <div class="grid"><section><h2>${t('請依主持人指示選擇編號','Choose the assigned slot')}</h2>
+ <p>${t('共有八筆不同的模擬訂單。每題要選擇直接買或再出價，以平均總成本最低為目標。其中四題附試算。每題都可以使用平常的計算工具。','Eight simulated orders. Pick the lower expected total cost. Four include decision support. You may use your usual tools throughout.')}</p>
+ <p>${t('報價本輪到期。接受現價就成交，壓價失敗則必須改買。請把提供的模擬比例當成假設。','Offers expire this turn. If your bid fails you must switch. Take the supplied simulated frequencies as assumptions.')}</p>
+ <p>${t('自願參加。逐題計時到做出選擇為止。只記錄編號、選項、秒數和理由類別。資料留在記憶體，關閉即清除，完成後自行決定是否匯出。','Participation is voluntary. Timing stops on choice. Slot, decisions, elapsed time and reason codes stay in memory until you close the page. Export is optional.')}</p>
+ <div class="row" style="margin-top:18px"><label>${t('編號','Slot')} <select id="slot">${tasks.map((_,i)=>'<option>'+(i+1)+'</option>').join('')}</select></label>
+ <button id="start" class="go">${t('同意並開始計時','Agree and start')}</button></div></section>
+ <aside><small>${t('主持人提示','Facilitator note')}</small><h2>${t('每個編號只用一次','Use each slot once')}</h2>
+ <p>${t('將 1 到 8 隨機分給八位試用者。開始前先選語言，請勿先展示研究結果。可直接用 #trial 開啟此頁。','Randomly assign slots 1–8 to eight buyers. Choose language first. Open directly with #trial-en and keep the results hidden until the end.')}</p>
+ <hr><p>${t('這項測試衡量試算輔助是否改變決策時間和選擇。沒有送出訂單，也沒有連線到供應商。','This measures the effect of showing the calculation on time and choice. No order or supplier contact occurs.')}</p></aside></div>`;
+}
+function question(){
+ const i=answers.length;
+ const c=tasks[(i+2*(slot-1))%8],aided=(i<4)===(slot<=4);
+ const cost=(c.won*c.deals+c.fallback*(c.n-c.deals))/c.n;
+ const low=Math.abs(cost-c.now)<100 || Math.abs(cost-c.now)<=(c.fallback-c.won)/c.n;
+ const high=c.fallback-c.now>10000;
+ const lines=[[t('直接買','Buy now'),c.now],[t('出價成功','Successful bid'),c.won],[t('出價失敗後改買','Fallback if unsuccessful'),c.fallback]];
+ $('page').innerHTML=`<div class="kicker">${t('模擬採購','SIMULATION')}　${i+1} / 8</div><progress max="8" value="${i+1}"></progress>
+ <h1>${t('現在買，還是再出一次價？','Buy now or bid again?')}</h1>
+ <div class="grid"><section><h2>${t('整筆訂單含全部成本','All-in cost of the order')}</h2>
+ ${lines.map(([l,v])=>`<p class="row"><span>${l}</span><b>${usd(v/100)}</b></p>`).join('')}
+ <div class="green">${t('相似模擬中，出價成功','Successful bids in similar simulations')}　<b>${c.deals} / ${c.n}</b></div>
+</section>
+ <aside>${aided?`<small>${t('試算輔助 · 再出價的平均成本','Decision aid · Expected bid cost')}</small><div class="big">${usd(cost/100)}</div>
+ <h2>${cost<c.now?t('再出價較省','Bidding costs less'):t('直接買較省','Buying now costs less')} · ${usd(Math.abs(cost-c.now)/100)}</h2>
+ <p>${t('壓價失敗會多花','Extra cost if the bid fails')} ${usd((c.fallback-c.now)/100)}</p>
+ ${low?'<div class="notice">'+t('兩種方案很接近。節省不到一美元，或成交次數差一筆就足以改變建議。','Close call. The gap is under $1 or one outcome could flip the recommendation.')+'</div>':''}
+ ${high?'<div class="notice">'+t('壓價失敗多花超過 100 美元，請確認備用方案。','Downside exceeds $100. Check the fallback.')+'</div>':''}`:
+ `<small>${t('自行判斷','Independent choice')}</small><h2>${t('可使用平常的計算工具','Use your usual tools')}</h2>
+ <p>${t('依照左側或上方提供的資訊，選擇平均成本較低的方案。','Use the supplied figures to select the lower expected cost.')}</p>`}</aside></div>
+ <div class="pair choice"><button data-bid="0">${t('直接買','Buy now')}</button><button data-bid="1">${t('再出價','Bid again')}</button></div>
+ <div id="feedback"></div>
+ <button id="stop" style="margin-top:18px">${t('退出並清除','Exit and discard')}</button>`;
+ $('stop').onclick=resetTrial;
+ window.scrollTo(0,0);
+ started=performance.now();
+ document.querySelectorAll('[data-bid]').forEach(b=>b.onclick=()=>{
+   const ms=Math.round(performance.now()-started);
+   if(ms>86400000){resetTrial();return}
+   document.querySelectorAll('[data-bid]').forEach(x=>{x.disabled=true;x.setAttribute('aria-pressed',x===b)});
+   $('feedback').innerHTML=`<label>${t('決定的主要理由','Main reason')}<select id="reason" required>
+   <option value="">${t('請選擇','Select')}</option><option value="cost">${t('平均成本','Expected cost')}</option>
+   <option value="expiry">${t('過期或改買風險','Expiry or fallback risk')}</option>
+   <option value="trust">${t('對機率估計有疑慮','Doubt about the estimate')}</option>
+   <option value="other">${t('其他','Other')}</option></select></label>
+   <button id="next" class="go">${i===7?t('完成','Finish'):t('下一題','Next')}</button>`;
+   $('reason').focus();
+   $('next').onclick=()=>{
+     if(!$('reason').reportValidity())return;
+     answers.push({index:c.index,assisted:aided,bid:b.dataset.bid==='1',ms,reason:$('reason').value});
+     if(answers.length===8)finish();else question();
+   };
+ });
+}
+function resetTrial(){active=false;answers=[];draw()}
+function finish(){
+ $('page').innerHTML=`<section><h2>${t('完成八筆模擬訂單','Eight decisions complete')}</h2>
+ <p>${t('尚未儲存。你可以匯出匿名結果交給主持人，或直接清除。','Nothing has been saved. Export the anonymous results for the facilitator or discard them.')}</p>
+ <div class="pair"><button id="save" class="go">${t('下載本機紀錄','Download locally')}</button>
+ <button id="discard">${t('清除並結束','Discard and exit')}</button></div></section>`;
+ $('discard').onclick=resetTrial;
+ $('save').onclick=()=>{
+   const link=document.createElement('a');
+   link.href=URL.createObjectURL(new Blob([JSON.stringify({version:'buyer-1',slot,choices:answers})],{type:'application/json'}));
+   link.download='buyer-'+slot+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+ };
+}
+function draw(){
+ $('tabs').style.display=location.hash.startsWith('#trial')?'none':'';
+ $('lang').textContent=en?'繁中':'English';$('lang').disabled=active;
+ document.documentElement.lang=en?'en':'zh-Hant';
+ $('tabs').innerHTML=[t('實驗結果','Evidence'),t('導入試算','Cost model'),t('買方試用','Buyer trial')].map((v,i)=>`<button data-tab="${i}" aria-pressed="${tab===i}" ${active?'disabled':''}>${v}</button>`).join('');
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=Number(b.dataset.tab);draw()});
+ $('foot').textContent=t('TradeFlow　／　離線研究工具 · 僅用模擬資料 · 無自動下單','TradeFlow　/　Offline research · Simulated cases · Buyer retains control');
+ if(active){question();return}
+ $('page').innerHTML=[home,finance,trial][tab]();
+ if(tab===0)$('goto').onclick=()=>{tab=1;draw();window.scrollTo(0,0)};
+ if(tab===1){
+  inputs.forEach((_,i)=>$('f'+i).oninput=()=>{if(i===1)$('preset').value='';recalc()});
+  $('preset').onchange=()=>{if($('preset').value!=='')$('f1').value=Object.values(study)[Number($('preset').value)][0][0].toFixed(2);recalc()};
+  $('reset').onclick=()=>{inputs=[100,0,5,6,24,0.10,100,600,12];draw()};recalc();
+ }
+ if(tab===2)$('start').onclick=()=>{slot=Number($('slot').value);active=true;answers=[];draw()};
+}
+$('lang').onclick=()=>{en=!en;draw()};
+if(location.hash.startsWith('#trial')){tab=2;en=location.hash==='#trial-en'}
+draw();
+</script>
+</html>
