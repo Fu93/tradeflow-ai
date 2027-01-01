@@ -70,12 +70,14 @@ compatibility surface only, not an internal dependency, which is what makes
 | `src/app/round/` | Extracted pure stages of the round handler. Currently `circuit_breaker`. |
 | `src/web/`, `extension/` | Dashboard and Chrome extension (v1 demo surface) |
 | `src/engine/v3.py` | Experimental public state, range updates and multi-round search. No I/O or simulator imports. See [Core v3](docs/CORE_V3.md). |
+| `src/engine/adaptive.py` | Public bid observations, response forecasts and risk-adjusted search. Shares the v3 state and legal actions. |
+| `src/sim/adaptive*.py`, `observed.py` | Offline synthetic experiments and an isolated historical prediction audit. The audit fits and scores separate episodes, without synthetic training rows. |
 | `src/sim/arena*.py` | Synthetic sellers, fixed policies, local LLM recording, paired replay and CLI demo. These modules may import the pure v3 engine. |
 | `src/sim/` | Labelled simulator (never imported by production decision paths) |
 
 ## Rules for future changes
 
-1. Keep live negotiation logic in the v2 core. Experimental multi-round logic belongs in `src/engine/v3.py`. Keep both independent of `src/sim/`.
+1. Keep live negotiation logic in the v2 core. Experimental multi-round logic belongs in `src/engine/v3.py` and `src/engine/adaptive.py`. Keep both independent of `src/sim/`.
 2. Bug fixes in v1 behavior stay in `src/legacy/` (the shim makes them
    visible through `src.engine` automatically).
 3. Do not "clean up" the shims by deleting `src/legacy/` — that deletes

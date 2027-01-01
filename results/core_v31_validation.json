@@ -1,0 +1,37 @@
+{
+  "simulation": true,
+  "seed": 3102,
+  "cases": 1000,
+  "settings": [
+    {
+      "weight": 0,
+      "mean_cents": 891.044,
+      "walks": 248
+    },
+    {
+      "weight": 0.025,
+      "mean_cents": 890.983,
+      "walks": 222
+    },
+    {
+      "weight": 0.05,
+      "mean_cents": 893.021,
+      "walks": 206
+    },
+    {
+      "weight": 0.075,
+      "mean_cents": 892.594,
+      "walks": 171
+    },
+    {
+      "weight": 0.1,
+      "mean_cents": 894.554,
+      "walks": 167
+    },
+    {
+      "weight": 0.15,
+      "mean_cents": 897.361,
+      "walks": 155
+    }
+  ]
+}

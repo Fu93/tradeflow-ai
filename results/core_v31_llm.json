@@ -1,0 +1,574 @@
+{
+  "simulation": true,
+  "seed": 2027,
+  "cases": 40,
+  "regime": "standard",
+  "styles": {
+    "inventory": 11,
+    "strategic": 4,
+    "balanced": 10,
+    "firm": 15
+  },
+  "policies": {
+    "adaptive": {
+      "mean_cents": 904.825,
+      "deals": 27,
+      "walks": 7,
+      "deadline": 0,
+      "backup": 6,
+      "adaptive_saves_cents": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "adaptive_walks_avoided_pp": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "adaptive_wins_ties_losses": [
+        0,
+        40,
+        0
+      ],
+      "adaptive_saves_by_style": {
+        "balanced": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "firm": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "inventory": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "strategic": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "v3": {
+      "mean_cents": 916.275,
+      "deals": 22,
+      "walks": 11,
+      "deadline": 1,
+      "backup": 6,
+      "adaptive_saves_cents": {
+        "mean": 11.45,
+        "ci95": [
+          -1.18635,
+          24.08635
+        ]
+      },
+      "adaptive_walks_avoided_pp": {
+        "mean": 10.0,
+        "ci95": [
+          0.58446,
+          19.41554
+        ]
+      },
+      "adaptive_wins_ties_losses": [
+        14,
+        21,
+        5
+      ],
+      "adaptive_saves_by_style": {
+        "balanced": {
+          "mean": 36.4,
+          "ci95": [
+            2.71663,
+            70.08337
+          ]
+        },
+        "firm": {
+          "mean": 18.06667,
+          "ci95": [
+            1.59526,
+            34.53807
+          ]
+        },
+        "inventory": {
+          "mean": -16.09091,
+          "ci95": [
+            -32.4691,
+            0.28729
+          ]
+        },
+        "strategic": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "best_now": {
+      "mean_cents": 966.825,
+      "deals": 16,
+      "walks": 0,
+      "deadline": 0,
+      "backup": 24,
+      "adaptive_saves_cents": {
+        "mean": 62.0,
+        "ci95": [
+          36.55114,
+          87.44886
+        ]
+      },
+      "adaptive_walks_avoided_pp": {
+        "mean": -17.5,
+        "ci95": [
+          -29.42531,
+          -5.57469
+        ]
+      },
+      "adaptive_wins_ties_losses": [
+        26,
+        9,
+        5
+      ],
+      "adaptive_saves_by_style": {
+        "balanced": {
+          "mean": 88.3,
+          "ci95": [
+            61.80163,
+            114.79837
+          ]
+        },
+        "firm": {
+          "mean": -4.4,
+          "ci95": [
+            -29.68237,
+            20.88237
+          ]
+        },
+        "inventory": {
+          "mean": 130.90909,
+          "ci95": [
+            86.81408,
+            175.00411
+          ]
+        },
+        "strategic": {
+          "mean": 55.75,
+          "ci95": [
+            -43.04507,
+            154.54507
+          ]
+        }
+      }
+    },
+    "fixed_15": {
+      "mean_cents": 966.725,
+      "deals": 18,
+      "walks": 11,
+      "deadline": 11,
+      "backup": 0,
+      "adaptive_saves_cents": {
+        "mean": 61.9,
+        "ci95": [
+          34.46828,
+          89.33172
+        ]
+      },
+      "adaptive_walks_avoided_pp": {
+        "mean": 10.0,
+        "ci95": [
+          -1.74324,
+          21.74324
+        ]
+      },
+      "adaptive_wins_ties_losses": [
+        27,
+        8,
+        5
+      ],
+      "adaptive_saves_by_style": {
+        "balanced": {
+          "mean": 76.4,
+          "ci95": [
+            21.52918,
+            131.27082
+          ]
+        },
+        "firm": {
+          "mean": 104.93333,
+          "ci95": [
+            55.83395,
+            154.03271
+          ]
+        },
+        "inventory": {
+          "mean": 18.45455,
+          "ci95": [
+            -6.96557,
+            43.87467
+          ]
+        },
+        "strategic": {
+          "mean": -16.25,
+          "ci95": [
+            -71.91984,
+            39.41984
+          ]
+        }
+      }
+    },
+    "fixed_10": {
+      "mean_cents": 945.475,
+      "deals": 26,
+      "walks": 5,
+      "deadline": 7,
+      "backup": 2,
+      "adaptive_saves_cents": {
+        "mean": 40.65,
+        "ci95": [
+          13.66203,
+          67.63797
+        ]
+      },
+      "adaptive_walks_avoided_pp": {
+        "mean": -5.0,
+        "ci95": [
+          -17.05368,
+          7.05368
+        ]
+      },
+      "adaptive_wins_ties_losses": [
+        24,
+        5,
+        11
+      ],
+      "adaptive_saves_by_style": {
+        "balanced": {
+          "mean": 73.1,
+          "ci95": [
+            23.37326,
+            122.82674
+          ]
+        },
+        "firm": {
+          "mean": 14.06667,
+          "ci95": [
+            -37.1813,
+            65.31464
+          ]
+        },
+        "inventory": {
+          "mean": 68.0,
+          "ci95": [
+            42.13232,
+            93.86768
+          ]
+        },
+        "strategic": {
+          "mean": -16.0,
+          "ci95": [
+            -118.64925,
+            86.64925
+          ]
+        }
+      }
+    },
+    "fixed_5": {
+      "mean_cents": 954.4,
+      "deals": 23,
+      "walks": 0,
+      "deadline": 4,
+      "backup": 13,
+      "adaptive_saves_cents": {
+        "mean": 49.575,
+        "ci95": [
+          25.1082,
+          74.0418
+        ]
+      },
+      "adaptive_walks_avoided_pp": {
+        "mean": -17.5,
+        "ci95": [
+          -29.42531,
+          -5.57469
+        ]
+      },
+      "adaptive_wins_ties_losses": [
+        27,
+        9,
+        4
+      ],
+      "adaptive_saves_by_style": {
+        "balanced": {
+          "mean": 60.7,
+          "ci95": [
+            33.477,
+            87.923
+          ]
+        },
+        "firm": {
+          "mean": 7.46667,
+          "ci95": [
+            -35.09647,
+            50.0298
+          ]
+        },
+        "inventory": {
+          "mean": 103.81818,
+          "ci95": [
+            70.69284,
+            136.94352
+          ]
+        },
+        "strategic": {
+          "mean": 30.5,
+          "ci95": [
+            -73.24586,
+            134.24586
+          ]
+        }
+      }
+    },
+    "ladder": {
+      "mean_cents": 933.025,
+      "deals": 21,
+      "walks": 14,
+      "deadline": 5,
+      "backup": 0,
+      "adaptive_saves_cents": {
+        "mean": 28.2,
+        "ci95": [
+          1.93268,
+          54.46732
+        ]
+      },
+      "adaptive_walks_avoided_pp": {
+        "mean": 17.5,
+        "ci95": [
+          5.57469,
+          29.42531
+        ]
+      },
+      "adaptive_wins_ties_losses": [
+        14,
+        16,
+        10
+      ],
+      "adaptive_saves_by_style": {
+        "balanced": {
+          "mean": 60.5,
+          "ci95": [
+            1.15356,
+            119.84644
+          ]
+        },
+        "firm": {
+          "mean": 58.0,
+          "ci95": [
+            12.44368,
+            103.55632
+          ]
+        },
+        "inventory": {
+          "mean": -30.45455,
+          "ci95": [
+            -55.95696,
+            -4.95213
+          ]
+        },
+        "strategic": {
+          "mean": -3.0,
+          "ci95": [
+            -8.88,
+            2.88
+          ]
+        }
+      }
+    },
+    "trained_ladder": {
+      "mean_cents": 925.375,
+      "deals": 28,
+      "walks": 12,
+      "deadline": 0,
+      "backup": 0,
+      "adaptive_saves_cents": {
+        "mean": 20.55,
+        "ci95": [
+          -3.15334,
+          44.25334
+        ]
+      },
+      "adaptive_walks_avoided_pp": {
+        "mean": 12.5,
+        "ci95": [
+          2.12035,
+          22.87965
+        ]
+      },
+      "adaptive_wins_ties_losses": [
+        11,
+        22,
+        7
+      ],
+      "adaptive_saves_by_style": {
+        "balanced": {
+          "mean": 52.2,
+          "ci95": [
+            -2.51549,
+            106.91549
+          ]
+        },
+        "firm": {
+          "mean": 38.53333,
+          "ci95": [
+            -3.2849,
+            80.35157
+          ]
+        },
+        "inventory": {
+          "mean": -28.63636,
+          "ci95": [
+            -54.6686,
+            -2.60413
+          ]
+        },
+        "strategic": {
+          "mean": 9.25,
+          "ci95": [
+            -8.88,
+            27.38
+          ]
+        }
+      }
+    },
+    "Qwen2.5-1.5B-Instruct-Q4_K_M": {
+      "mean_cents": 969.225,
+      "deals": 18,
+      "walks": 11,
+      "deadline": 11,
+      "backup": 0,
+      "adaptive_saves_cents": {
+        "mean": 64.4,
+        "ci95": [
+          36.63944,
+          92.16056
+        ]
+      },
+      "adaptive_walks_avoided_pp": {
+        "mean": 10.0,
+        "ci95": [
+          -1.74324,
+          21.74324
+        ]
+      },
+      "adaptive_wins_ties_losses": [
+        27,
+        8,
+        5
+      ],
+      "adaptive_saves_by_style": {
+        "balanced": {
+          "mean": 76.4,
+          "ci95": [
+            21.52918,
+            131.27082
+          ]
+        },
+        "firm": {
+          "mean": 104.93333,
+          "ci95": [
+            55.83395,
+            154.03271
+          ]
+        },
+        "inventory": {
+          "mean": 18.45455,
+          "ci95": [
+            -6.96557,
+            43.87467
+          ]
+        },
+        "strategic": {
+          "mean": 8.75,
+          "ci95": [
+            -89.95105,
+            107.45105
+          ]
+        }
+      }
+    },
+    "Qwen2.5-7B-Instruct-Q4_K_M": {
+      "mean_cents": 956.6,
+      "deals": 20,
+      "walks": 7,
+      "deadline": 0,
+      "backup": 13,
+      "adaptive_saves_cents": {
+        "mean": 51.775,
+        "ci95": [
+          27.09978,
+          76.45022
+        ]
+      },
+      "adaptive_walks_avoided_pp": {
+        "mean": 0.0,
+        "ci95": [
+          -9.92485,
+          9.92485
+        ]
+      },
+      "adaptive_wins_ties_losses": [
+        26,
+        9,
+        5
+      ],
+      "adaptive_saves_by_style": {
+        "balanced": {
+          "mean": 72.4,
+          "ci95": [
+            18.57374,
+            126.22626
+          ]
+        },
+        "firm": {
+          "mean": 69.06667,
+          "ci95": [
+            23.37063,
+            114.7627
+          ]
+        },
+        "inventory": {
+          "mean": 23.0,
+          "ci95": [
+            -5.90887,
+            51.90887
+          ]
+        },
+        "strategic": {
+          "mean": 14.5,
+          "ci95": [
+            -61.18028,
+            90.18028
+          ]
+        }
+      }
+    }
+  }
+}

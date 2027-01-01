@@ -8,6 +8,8 @@ Compare supplier quotes and draft a counteroffer in the supplier’s language. T
 
 ## Core v3 negotiation arena
 
+**New in v3.1** — Run `python -m src.sim.arena_demo --adaptive` to fit a synthetic response model and inspect a three-turn negotiation. [See the paired cost, walk and closure results](docs/CORE_V31.md). This is a research tool and sends no messages.
+
 Run `python -m src.sim.arena_demo` for an offline three-round negotiation. Inspect candidate bids, predicted costs and seller responses, then compare policies against the same seller. The experiment runs separately from the live desk. [Benchmark results, model traces and replay instructions](docs/CORE_V3.md).
 
 ## From supplier message to counteroffer

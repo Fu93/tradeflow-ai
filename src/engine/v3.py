@@ -191,3 +191,13 @@ def rank(state: State, *, depth: int = V3_DEPTH, max_walk: float = 1) -> tuple[E
 
 def decide(state: State) -> Action:
     return rank(state)[0].action
+
+
+def predict_bid(state: State, bid: int) -> tuple[float, float]:
+    """Score a historical bid, even between grid points. Return immediate agreement and exit."""
+    if type(bid) is not int or not 0 < bid < state.ask or bid > state.ceiling:
+        raise ValueError("Bid outside mandate")
+    if state.history and bid < state.history[-1][0]:
+        raise ValueError("Decreasing buyer bid")
+    yes, walk, _, _ = _branches(state.ask, bid, posterior(state))
+    return yes, walk
