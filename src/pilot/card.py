@@ -4,6 +4,114 @@ from datetime import datetime, timezone
 from html import escape
 
 
+def audit_panel(audit):
+    if not audit:
+        return "<aside>舊版紀錄缺少逐項計算，無法重新核對排名。</aside>"
+
+    def amount(value):
+        return f"{round(value) / 100:,.2f}"
+
+    def label(row):
+        name = escape(row["seller"] or "備援")
+        action = "出價" if row["bid"] else "購買"
+        return f"{action} {name} · {amount(row['price'])}" + (" · 延後 7 天" if row["delivery"] else "")
+
+    rows = audit["ranking"]
+    first = rows[0]
+    price = amount(audit["exit_fee"])
+    why = "只剩目前成本最低的採購方案，沒有可評分的出價。"
+    if len(rows) > 1:
+        delta = rows[1]["score"] - first["score"]
+        gap = "兩者同分。" if delta == 0 else "差額不到一分。" if delta < 1 else f"首選評分低 {amount(delta)}。"
+        why = f"第二名為 {label(rows[1])}，評分 {amount(rows[1]['score'])}。{gap}"
+
+    def cost(row):
+        if not row["seller"]:
+            return f"備援含全部費用 {amount(row['total'])}"
+        return (
+            f"貨款 {amount(row['price'] * row['units'])} ＋ 固定費 {amount(row['freight'])}"
+            f" ＋ 資金成本 {amount(row['funding'])} ＋ 延誤 {amount(row['delay'])} ＝ {amount(row['total'])}"
+        )
+
+    def breakdown(row):
+        html = f"<p>{cost(row)}</p>"
+        if not row["bid"]:
+            return html
+        source = "最後一次出價表" if row["table"] == "closing" else "一般回覆表"
+        match = f"改用較廣的分組，略過 {row['broader_by']} 層" if row["broader_by"] else "採用最細的分組"
+        fields = (
+            ("價差", "首次讓步", "第二次讓步", "出價進度", "初始價差", "上次出價變動")
+            if row["table"] == "closing"
+            else ("輪次", "價差", "累計讓步", "首次出價", "出價進度")
+        )
+        matched = "、".join(fields[: len(row["key"])])
+        html += (
+            f"<p>相似模擬 {row['samples']:,} 筆，接受 {row['accepted']:,} 筆，退出 {row['walked']:,} 筆。"
+            f"{source}依{matched}分組，{match}。查表位置 {escape(row['mode'])} / {escape(str(row['key']))}</p>"
+        )
+        for b in row["branches"]:
+            event = {
+                "accept": "接受",
+                "exit": "退出",
+                "expired": "還價時已到期",
+                "counter": "還價",
+                "no_deal": "未成交",
+            }[b["event"]]
+            if b["counter"] is not None:
+                event += " " + amount(b["counter"])
+            nxt = b.get("then")
+            if nxt:
+                event += " → " + label(nxt)
+            html += (
+                f"<p>{event}　{b['probability']:.3%} × {amount(b['cost'])} ≈ {amount(b['probability'] * b['cost'])}</p>"
+            )
+            if b["exits"]:
+                html += (
+                    f"<small>預期退出次數　{b['probability']:.3%} × {b['exits']:.6f}"
+                    f" ≈ {b['probability'] * b['exits']:.6f}</small>"
+                )
+            if nxt and nxt["bid"]:
+                html += f"<details><summary>推算下一次出價</summary>{breakdown(nxt)}</details>"
+        return (
+            html + f"<p>預期支出 {amount(row['expected'])} ＋ 退出風險成本 "
+            f"（{row['exits']:.6f} 次 × {price}）≈ {amount(row['score'])}</p>"
+        )
+
+    status = {
+        "available": "可延後 7 天",
+        "past_target": "延後會超過交期目標",
+        "locked_original": "已鎖定原交期",
+        "locked_extended": "已鎖定延後交期",
+        "limits": "超出限制",
+        "closed": "已無出價機會",
+        "disabled": "未授權延後",
+    }
+    current = "".join(
+        f"<p>{label(p)}　{status.get(p.get('extension'), '')}<br>{cost(p)}</p>" for p in audit["purchases"]
+    )
+    omitted = "、".join(label(dict(v, bid=True)) for v in audit["unsupported"]) or "無"
+    options = "".join(
+        f"<details><summary>{i}　{label(row)}　評分 {amount(row['score'])}</summary>{breakdown(row)}</details>"
+        for i, row in enumerate(rows, 1)
+    )
+    order = audit["inputs"]["order"]
+    grid = "、".join(str(x) + "%" for x in audit["grid"])
+    return f"""<section class="trace"><h2>為什麼選這個方案？</h2>
+    <p>預期支出 {amount(first["expected"])} ＋ 退出風險成本 {amount(first["risk"])}
+    ≈ 評分 {amount(first["score"])}。{why}</p>
+    <p>每次退出按 {price} 計算，用來排序，不計入貨款。預期退出次數包括最多再一次出價的風險。</p>
+    <details><summary>查看每家報價、出價限制與未評分方案</summary>
+    <p>數量上限 {order["max_units"]} 件，最晚第 {order["latest_days"]} 天交付。
+    資金成本按年利率 {order["annual_bps"] / 100}% 和預付天數除以 365 計算，進位到分。
+    超過目標日每天增加 {amount(order["late_per_day"])}。</p>
+    <p>按現價的 {grid} 試算，向下取到分。上次出價是下限，也列入比較。
+    單價上限 {amount(audit["inputs"]["ceiling"])}。現買只取總成本最低者參與排名。</p>
+    {current}<p>缺乏模擬資料而排除的方案　{omitted}</p></details>
+    <details><summary>展開全部 {len(rows)} 個方案的排名與計算</summary>
+    <p>逐條路徑以回應機率乘上預期成本，加總後再計退出風險。評分越低越好，排名用未四捨五入的數字。
+    平手時依序優先退出較少、直接買、少改條件、較低單價及供應商代號。</p>{options}</details></section>"""
+
+
 def render(data):
     def money(cents):
         return f"{cents // 100:,}.{cents % 100:02d}"
@@ -78,6 +186,7 @@ strong{{font-size:1.5rem}}b{{float:right}}article div{{padding:6px 0}}.total{{bo
 aside{{background:#fff0d6;color:#7c3b13;margin:12px 0}}details{{margin:17px 0}}
 summary{{cursor:pointer;font-weight:700}}table{{width:100%;text-align:right;border-collapse:collapse}}
 th,td{{padding:8px 4px;border-bottom:1px solid #d5e0dc}}th:first-child,td:first-child{{text-align:left}}
+.trace{{overflow-wrap:anywhere}}.trace details details{{padding:10px;margin:8px 0}}
 footer{{color:#475d68;font-size:.9rem}}@media(max-width:680px){{.grid{{grid-template-columns:1fr}}th,td{{font-size:14px}}}}
 </style><header><section><small>TRADEFLOW　/　CORE 3.8　 ·　{status}</small>
 <h1>採購覆核　·　{escape(d["currency"])}</h1>
@@ -87,7 +196,7 @@ footer{{color:#475d68;font-size:.9rem}}@media(max-width:680px){{.grid{{grid-temp
 <div class="grid">{panel(first, "建議動作")}{panel(now, "立即採購的比較基準")}</div>
 <h2>估計最終成本　{money(d["expected_cost"])}</h2>
 <p>預估值按各種回覆的機率計算，包含後續還價與備援採購成本。</p>
-{note}<details open><summary>報價與剩餘時段</summary><table><thead><tr>
+{note}{audit_panel(d.get("audit"))}<details open><summary>報價與剩餘時段</summary><table><thead><tr>
 <th>供應商</th><th>單價</th><th>還價次數</th><th>最後時段</th></tr></thead><tbody>{rows}</tbody></table></details>
 <footer>建立於 {stamp(d["recorded_at"])}<br>自 {stamp(d["valid_until_exclusive"])} 起或任一條件變動時失效。
 使用前請核對工作台最新報價、付款與交期。</footer></main></html>"""

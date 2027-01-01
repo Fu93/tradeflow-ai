@@ -4,6 +4,10 @@ Core 3.8 RC2 讀取已確認的報價，比較立即採購與繼續議價的預�
 
 [上一輪能力驗證](CORE_V37_VALIDATION.md) · [各輪事前設計](CORE_V38_PROTOCOL.md) · [發布判定 JSON](../results/core_v38_release.json) · [固定示範輸入](../data/eval/core_v38_demo.json)
 
+## 每一輪都可以核對
+
+覆核卡會顯示第一、二名差距、原始條件、未評分原因及各條回應的成本。展開任一候選方案，可以一路追到假設中的下一次出價或備援採購。JSON 的 audit 欄位保留計算用的完整精度，請與 HTML 一起保存在受保護的位置。[重算指令與資料範圍](DECISION_TRACE.md)
+
 ## 一分鐘試用
 
 在解壓縮的專案根目錄使用 Python 3.12，以下指令只用標準函式庫。HTML 路徑須尚未存在。

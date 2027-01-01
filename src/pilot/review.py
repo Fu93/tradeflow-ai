@@ -7,6 +7,8 @@ from src.engine.exchange import Book, Negotiator, Position
 from src.engine.inquiry import conservative
 from src.engine.response_table import LIMITS
 from src.engine.closing import ClosingMenus
+from src.engine.trace import audit
+from src.engine.packages import Order
 from src.pilot.confirmed import build
 
 VERSION = "3.8-rc2"
@@ -88,9 +90,25 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
     if any(bundle not in selected.contracts[name] for name, bundle in locks.items()):
         raise ValueError("Unauthorized or overdue extension")
     pos = Position(selected, board, locks)
+    # Invalidate when *any* seller's remaining usable slots change, even if
+    # the affected seller is only the fallback.
+    validity = []
+    for q in board.quotes:
+        expiry = plan["offers"][q.seller]["expires_at"]
+        validity.append(min(expiry, expiry - (q.through - board.clock) * plan["slot_seconds"] + 1))
+    return dict(
+        **decision_record(pos, packages.order, plan["exit_cost"], plan["currency"]),
+        demo=demo,
+        recorded_at=now,
+        valid_until_exclusive=min(validity),
+    )
+
+
+def decision_record(pos: Position, order: Order, exit_cost: int, currency: str) -> dict:
+    """Price the confirmed public position. Replay has no desk or wall clock dependency."""
     menu = ClosingMenus()
-    ranked = Negotiator(menu, plan["exit_cost"]).rank(pos)
-    order = packages.order
+    ranked = Negotiator(menu, exit_cost).rank(pos)
+    board = pos.board
 
     def explain(decision):
         proposal = decision.proposal
@@ -141,7 +159,7 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
             # Losing the thread also expires other quotes on their last slot.
             # Rank again with no bids left, preserving each surviving contract.
             after = pos.advance(best.proposal, None)
-            fallback = Negotiator(menu, plan["exit_cost"]).rank(after)[0]
+            fallback = Negotiator(menu, exit_cost).rank(after)[0]
             loss = round((fallback.expected - direct.expected) * order.quantity)
             margin = (direct.score - best.score) * order.quantity
             forecast["last_bid"] = {
@@ -156,40 +174,28 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
         flags.append("payment_before_receipt")
     if move.seller is None:
         flags.append("verify_cover")
-    if (
-        plan["currency"] != "USD"
-        or order.quantity != 100
-        or any(not 910 <= q.local.opening <= 1090 for q in board.quotes)
-    ):
+    if currency != "USD" or order.quantity != 100 or any(not 910 <= q.local.opening <= 1090 for q in board.quotes):
         flags.append("outside_benchmark_scale")
-    # Invalidate when *any* seller's remaining usable slots change, even if
-    # the affected seller is only the fallback.
-    validity = []
-    for q in board.quotes:
-        expiry = plan["offers"][q.seller]["expires_at"]
-        validity.append(min(expiry, expiry - (q.through - board.clock) * plan["slot_seconds"] + 1))
     return dict(
         version=VERSION,
-        demo=demo,
         review_required=True,
         automatic_execution=False,
-        recorded_at=now,
-        valid_until_exclusive=min(validity),
         clock=board.clock,
-        currency=plan["currency"],
+        currency=currency,
         target_days=order.target_days,
         budget=order.budget,
-        allowed=list(plan["allowed"]),
+        allowed=list(pos.book.limits.allowed),
         flags=flags,
         suggestion=suggestion,
         immediate=explain(direct),
         forecast=forecast,
+        audit=audit(pos, order, menu, exit_cost, ranked),
         expected_cost=round(best.expected * order.quantity),
         expected_exits=round(best.exits, 5),
         quotes={
             q.seller: dict(
                 price=q.local.ask,
-                locked=list(locks.get(q.seller, ())),
+                locked=list(pos.locked.get(q.seller, ())),
                 through=q.through,
                 turn=q.local.turn,
                 previous=q.local.history[-1][0] if q.local.turn else 1,

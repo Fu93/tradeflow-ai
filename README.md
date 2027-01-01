@@ -8,6 +8,12 @@ TradeFlow is a procurement assistant. It compares the full cost of each offer an
 
 ![You need 100 units. TradeFlow uses simulation, probability, a decision tree and expected value to compare choices. You bid $7.83 and the simulated order costs $827.12.](docs/diagrams/negotiation-en.svg)
 
+## Can I check the recommendation?
+
+**Every round shows what went into the decision.** In the [offline lab](docs/demo/negotiation.html), open **Why this move?** to compare all ranked options, follow the possible replies and see which terms were ruled out. You can revisit a previous turn or download its calculations.
+
+In the first round, bidding $7.12 has an expected cost of $859.32. Allowing $21.80 for the risk of suppliers walking away brings the score to **$881.12**. The next best bid scores $884.62. The exit allowance is a buyer assumption used for ranking. It stays off the invoice. [Recalculate a decision](docs/DECISION_TRACE.md)
+
 ## Buying 100 units in 21 days
 
 In the first simulation, three suppliers quote for the same order. Start with two of them. A has the lower unit price. B can deliver sooner but wants payment up front.

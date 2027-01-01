@@ -18,6 +18,10 @@ The agent evaluates 25 choices. Its preferred bid gives B seven extra delivery d
 
 B counters at $8.85, then $7.99 and accepts $7.83. This particular path costs $827.12. The buyer paid at order time, so financing is included. A different first bid produces a different path.
 
+## Check any turn
+
+Open **Why this move?** before bidding or after the order closes. Choose a turn, inspect the ranked options and open a continuation to see how another bid was priced. Selecting a row for inspection leaves your move unchanged. **Save record** downloads the rounds you have seen, including any pending choice. [How to replay a record](DECISION_TRACE.md)
+
 ## Implementation
 
 1. **Limit what the planner sees.** A [public position](../src/engine/exchange.py) contains live asks, prior bid/counter pairs, deadlines, term commitments and the buyer's mandate. The [arena](../src/sim/exchange.py) owns hidden floors and response draws. A supplier's draw is indexed by its local round to keep comparisons paired.

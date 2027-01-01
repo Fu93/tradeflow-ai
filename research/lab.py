@@ -9,6 +9,7 @@ from pathlib import Path
 
 from research.stress_v38 import Shift
 from src.engine.closing import ClosingMenus
+from src.engine.trace import audit
 from src.engine.exchange import Book, Negotiator, Position
 from src.engine.inquiry import conservative
 from src.engine.response_table import LIMITS
@@ -80,6 +81,7 @@ def build(seed: int, index: int, mode: str) -> dict:
                 pick=picks.index(ranking[0]),
                 actions=actions,
                 considered=len(ranking),
+                audit=audit(pos, order, menu, EXIT_COST, ranking),
             )
         )
         for d in picks:
@@ -91,6 +93,7 @@ def build(seed: int, index: int, mode: str) -> dict:
             step, cost = resolve_step(case, pos, p)
             a = dict(
                 **asdict(move),
+                rank=ranking.index(d),
                 delivery=bool(p.bundle),
                 units=cost.units,
                 cash=cost.cash,

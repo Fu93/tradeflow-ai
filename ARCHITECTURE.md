@@ -33,6 +33,10 @@ flowchart LR
 - The [pilot](src/pilot/) opens a SQLite snapshot read-only and records predictions in its own database. The [v2 desk](src/desk/) retains its own approval and delivery flow.
 - The [engine](src/engine/exchange.py) evaluates discrete bids with a short look-ahead. [Synthetic response models](src/engine/response_table.py) drive planning. [Historical acceptance estimates](src/engine/acceptance.py) remain a separate reference for evaluation.
 
+### Checking the decision
+
+The [round trace](src/engine/trace.py) uses the public position, the same frozen response tables and the selected policy. It reconstructs each candidate’s continuation through public state transitions before the simulated seller acts. A mismatch in branch weights, expected costs or exit charges blocks the record. The [offline verifier](src/pilot/verify.py) rebuilds the rankings and checks observed transitions using the saved inputs. [Worked example and data boundaries](docs/DECISION_TRACE.md)
+
 ## Legacy import compatibility
 
 The v1 engines live in `src/legacy/`. Ten modules in `src/engine/` preserve existing import paths for external callers. Internal v1 modules import their siblings directly. They also use the shared decision, hazard, reserve, backend and landed-cost modules in `src/engine/`.

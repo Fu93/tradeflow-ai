@@ -115,6 +115,19 @@ footer details{margin:0;max-width:780px}
  .choice{padding:7px;gap:3px 5px;font-size:13px}.choice em{font-size:10px}
  .panel,aside{padding:10px}.key{flex-wrap:wrap}
 }
+.auditlink{display:block;color:var(--lime);margin-top:12px;font-size:14px}
+.audit{margin-top:18px;overflow-wrap:anywhere}.audit .row{flex-wrap:wrap}
+.audit label{display:block;margin-top:12px}.audit p{margin:10px 0}
+.audit summary{font-size:16px;color:var(--green)}
+.proof,#math{margin-top:12px;background:var(--pale);border-radius:12px;padding:14px;line-height:1.65}
+.ranks{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+.rank{width:100%;display:grid;grid-template-columns:2fr repeat(3,1fr);gap:6px;padding:10px 14px;text-align:right;font-size:14px;font-weight:450;border-radius:0;border-bottom:1px solid var(--line)}
+.rank span:first-child{text-align:left}.rank[aria-pressed=true]{background:var(--pale);color:var(--green);font-weight:700}
+.rank.labels{position:sticky;top:0;background:#12383d;color:white;font-weight:650}
+.rank:focus-visible{outline-offset:-4px}.branch{padding:10px 0;border-bottom:1px solid #c6ded1}
+.branch details{margin:4px 0 0 10px;padding-left:12px;border-left:2px solid #a5c8bd}
+.branch summary{font-size:14px}.branch .row{gap:7px}
+@media(max-width:630px){.rank{grid-template-columns:repeat(3,1fr);padding:8px;font-size:13px}.rank span:first-child{grid-column:1/-1}.rank.labels span:first-child{display:none}.rank span:nth-child(2){text-align:left}.audit .sub{font-size:12px}.audit label{font-size:14px}}
 </style>
 <header><nav class="wrap">
 <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
@@ -270,8 +283,115 @@ function detail(n){
     <p>${a.bid?t(`The estimate uses ${a.samples.toLocaleString('en-US')} simulated bids. Other responses include counters and deadlines. Expected cost includes continuation and backup. The score adds expected supplier exits at $75 each.`,
     `估算基於 ${a.samples.toLocaleString('en-US')} 筆模擬出價。其他回覆包含還價或到期。預期成本計入後續議價與備援，風險調整另計每次退出 $75 的預期代價。`):
     t('Immediate purchase ends the negotiation.','立即採購會結束議價。')}</p></details>
+    <a class="auditlink" href="#audit">${t('Why this ranking? See all calculations ↓','為什麼這樣排名？查看完整計算 ↓')}</a>
     <button class="cta" id="play">${a.bid?t('Simulate bid','模擬出價'):t('Simulate purchase','模擬購買')}　→</button>
     <small class="help">${t('Offline simulation · No orders sent','離線模擬 · 不會送出訂單')}</small></aside>`;
+}
+function trail(){
+  let node=lab.cases[game].nodes[0];
+  const rounds=historyLog.map(a=>{
+    const row={audit:node.audit,chosen:a.rank,observed:{outcome:a.outcome,reply:a.reply}};
+    node=lab.cases[game].nodes[a.next];
+    return row;
+  });
+  if(!done)rounds.push({audit:node.audit,chosen:node.actions[choice].rank,observed:null});
+  return rounds;
+}
+function downloadTrail(){
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({rounds:trail()},null,2)],{type:'application/json'}));
+  link.download='tradeflow-rounds.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+}
+const planName=a=>action(a)+(a.delivery?t(' · +7 days',' · 延後 7 天'):'');
+const probability=p=>(p*100).toFixed(3).replace(/\.?0+$/,'')+'%';
+function why(audit){
+  const [best,alt]=audit.ranking;
+  if(!alt)return t('No bids available. The least expensive valid purchase is shown.','已無可評分的出價，建議採用目前總成本最低的可行方案。');
+  const diff=best.score===alt.score?t('Tie resolved by the ranking rules below.','同分，依下方規則排序。'):
+    alt.score-best.score<1?t('The gap is under one cent.','評分相差不到一美分。'):
+    t('The advantage over the next option is ','比第二名的評分低 ')+money(alt.score-best.score)+t('.','。');
+  const delta=(x,y)=>Math.abs(x-y)<0.5?t('about the same','約相同'):
+      (x>y?t('higher by ','多 '):t('lower by ','少 '))+money(Math.abs(x-y));
+  const trade=t('Compared with the runner-up, expected cost is ','與第二名相比，預期支出')+delta(best.expected,alt.expected)+
+    t(' and the exit allowance is ','，退出風險成本')+delta(best.risk,alt.risk)+t('. ','。');
+  return t('First','第一名')+'　'+planName(best)+'　·　'+money(best.score)+'<br>'+
+    t('Second','第二名')+'　'+planName(alt)+'　·　'+money(alt.score)+'<br>'+trade+diff;
+}
+function receipt(){
+  const rounds=trail();
+  return `<section class="panel audit" id="audit"><div class="row"><h2>${t('Why this move?','為什麼推薦這個方案？')}</h2>
+    <button class="sub" id="export">${t('Save record · JSON','下載紀錄 · JSON')}</button></div>
+    <label>${t('Review a turn','查看每輪決策')} <select id="trailRound">${rounds.map((v,i)=>`<option value="${i}" ${i===rounds.length-1?'selected':''}>${t('Turn ','第 ')+(i+1)+t('',' 輪')}</option>`).join('')}</select></label>
+    <div id="evidence"></div></section>`;
+}
+function responseName(b){
+  const labels={accept:t('Accepted','接受'),counter:t('Counter','還價'),expired:t('Counter expires','還價時已到期'),
+    exit:t('Supplier exits','對方退出'),no_deal:t('No deal','未成交')};
+  return labels[b.event]+(b.counter===null?'':' '+money(b.counter));
+}
+function groupDescription(a){
+  const fields=a.table==='base'?
+    t(['turn','price gap','total concession','first bid','bid movement'],
+      ['輪次','價差','累計讓步','首次出價','出價進度']):
+    t(['price gap','first concession','second concession','bid movement','opening gap','previous bid change'],
+      ['價差','首次讓步','第二次讓步','出價進度','初始價差','上次出價變動']);
+  const mode=a.delivery?t('Extended delivery','延後交貨'):t('Original terms','原條件');
+  return mode+' · '+fields.slice(0,a.key.length).join(t(', ','、'));
+}
+function breakdown(a,fee){
+  const cost=t('Goods + freight + financing + delay','貨款 ＋ 運費 ＋ 資金成本 ＋ 延誤成本');
+  const purchase=`<p>${a.seller?cost:t('Backup, all costs included','備援含全部成本')}<br>
+    ${a.seller?[a.units*a.price,a.freight,a.funding,a.delay].map(money).join(' + ')+' = ':''}<b>${money(a.total)}</b></p>`;
+  if(!a.bid)return purchase;
+  const lookup=a.table+' / '+a.mode+' / ['+a.key.join(', ')+']';
+  const how=a.broader_by?t(`Used a broader match after ${a.broader_by} more specific lookups had no data.`,
+    `較細的 ${a.broader_by} 層查不到資料，改用較廣的分組。`):t('Used the most specific group.','使用最細的可用分組。');
+  return purchase+`<p>${t('Simulated bids','相似模擬出價')} <b>${a.samples.toLocaleString('en-US')}${t('',' 筆')}</b> ·
+    ${t('Accepted','接受')} ${a.accepted.toLocaleString('en-US')} · ${t('Exits','退出')} ${a.walked.toLocaleString('en-US')}<br>
+    ${t('Matched on','比對條件')} · ${groupDescription(a)}<br>${how} <code>${lookup}</code></p>
+    <p><b>${t('Probability × cost of this path','回應機率 × 這條路的預期成本')}</b></p>
+    ${a.branches.map(b=>`<div class="branch"><div class="row"><span>${responseName(b)}${b.then?' → '+planName(b.then):''}</span>
+      <span>${probability(b.probability)} × ${money(b.cost)} ≈ <b>${money(b.probability*b.cost)}</b></span></div>
+      ${b.exits>0?`<small>${t('Exit contribution','預期退出次數')} · ${probability(b.probability)} × ${b.exits.toFixed(6)} ≈ ${(b.probability*b.exits).toFixed(6)}</small>`:''}
+      ${b.then?.bid?`<details><summary>${t('Trace the next bid','展開下一次出價')}</summary>${breakdown(b.then,fee)}</details>`:''}</div>`).join('')}
+    <p>${t('Expected cost','預期支出')} <b>${money(a.expected)}</b>　·　${t('Exit allowance','退出風險成本')} ${a.exits.toFixed(6)} × ${money(fee)} ≈ <b>${money(a.risk)}</b></p>
+    <p>${t('Score = expected cost + exit allowance','評分 ＝ 預期支出 ＋ 退出風險成本')} ≈ <b>${money(a.score)}</b></p>`;
+}
+function filters(a){
+  const status={closed:t('No turns left','已無出價機會'),locked_extended:t('Extension locked','已鎖定延後 7 天'),
+    locked_original:t('Original terms locked','已鎖定原交期'),disabled:t('Extension not authorized','未授權延後交期'),
+    past_target:t('Extra week would miss target','多給 7 天會超過目標交期'),available:t('Can offer 7 extra days','可多給 7 天'),
+    limits:t('Extension exceeds limits','延長交期超出限制')};
+  const i=a.inputs,o=i.order;
+  return `<details id="constraints"><summary>${t('Which prices and terms qualified?','哪些價格和條件能談？')}</summary>
+   <p>${t(`Budget ${money(o.budget)}, up to ${o.max_units} units, delivery by day ${o.latest_days}. After target day ${o.target_days}, add ${money(o.late_per_day)} per day. Financing uses ${o.annual_bps/100}% per year, days prepaid / 365, rounded up to cents.`,
+   `預算 ${money(o.budget)}，最多 ${o.max_units} 件，最晚第 ${o.latest_days} 天交貨。超過目標第 ${o.target_days} 天，每天計 ${money(o.late_per_day)}。資金成本按貨款 × 年利率 ${o.annual_bps/100}% × 預付天數 ÷ 365，無條件進位到分。`)}</p>
+   <p>${t('Bid grid as a share of each ask','按現價取以下比例試算')}　${a.grid.join('%, ')}%.
+   ${t('Round down to cents. Also consider the last bid. No lower bids or prices above the limit of ','向下取到分，也納入上次出價。不得低於上次出價，單價上限為 ')}${money(i.ceiling)}.
+   ${t('Only the cheapest immediate purchase enters the ranking.','立即採購只取最便宜的一個方案參與排名。')}</p>
+   ${a.purchases.map(b=>`<p><b>${planName(b)}</b> · ${b.seller?status[b.extension]:t('Always available in the simulation','模擬假設備援隨時可用')}</p>${breakdown(b,a.exit_fee)}`).join('')}
+   <p>${t('No forecast, excluded','缺乏模擬資料而排除')} · ${a.unsupported.map(v=>planName({...v,bid:true})).join(', ')||t('None','無')}</p></details>`;
+}
+function showRound(){
+  const row=trail()[Number($('trailRound').value)],a=row.audit,rows=a.ranking;
+  const selected=rows[row.chosen];
+  $('evidence').innerHTML=`<div class="proof">${why(a)}</div>
+    <p>${row.observed?t('Your move','你採取的行動'):t('Currently selected','目前選取')} · ${planName(selected)}
+    ${row.observed?' → '+response(row.observed):''}</p>
+    <p>${t('Lowest score wins. Expected cost includes up to one more bid. Each expected supplier exit adds ','評分越低越好。預期支出最多再推算一次出價，每次供應商退出另計 ')}${money(a.exit_fee)}${t(' as a planning assumption, outside the bill.','，這項管理假設不計入實付金額。')}</p>
+    <details id="allOptions"><summary>${t(`Compare all ${rows.length} ranked options`,`查看全部 ${rows.length} 個方案的排名與計算`)}</summary>
+    <p>${t('Inspect any option below. This does not change your move. Ties favor fewer exits, buying now, fewer changes, lower price, then seller ID.','點選任一列查看計算，不會改變你的選擇。同分先比退出次數，再依序優先現買、少改條件、低單價和供應商代號。')}</p>
+    <div class="ranks"><div class="rank labels">${(zh?['方案','預期支出','退出風險','評分']:['Action','Expected','Risk','Score']).map(s=>'<span>'+s+'</span>').join('')}</div>
+    ${rows.map((v,i)=>`<button class="rank" data-rank="${i}"><span>${i+1}. ${planName(v)}</span><span>${money(v.expected)}</span><span>${money(v.risk)}</span><b>${money(v.score)}</b></button>`).join('')}</div>
+    <div id="math"></div>
+    <p>${t('Scores use full precision. Displayed amounts are rounded. A counter on the last valid turn expires even if a new price is offered. New replies cause a fresh calculation.', '各項顯示值經四捨五入，排名使用完整精度。若還價時報價已過期，就得改買。收到新回覆後會重新計算。')}</p>
+    </details>${filters(a)}`;
+  const inspect=i=>{
+    document.querySelectorAll('[data-rank]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rank===i));
+    $('math').innerHTML='<h3>'+planName(rows[i])+'</h3>'+breakdown(rows[i],a.exit_fee);
+  };
+  document.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>inspect(+b.dataset.rank));
+  inspect(row.chosen);
 }
 function render(){
   const c=lab.cases[game], n=c.nodes[at],o=c.order;
@@ -290,6 +410,7 @@ function render(){
   ${done?results(c):`<div class="layout"><div class="stack">
     ${historyLog.length?`<section class="history" aria-live="polite">${log(historyLog)}</section>`:''}
     ${quotes(c,n)}${actions(n)}</div>${detail(n)}</div>`}
+  ${receipt()}
   <footer><details><summary>${t('How to play and compare costs','玩法與成本怎麼算')}</summary>
   <p>${t(`Try to minimize total cost. Each bid spends one turn. A counter locks the offered terms. A quote on its last turn may be lost even if the seller counters. After three bids buy a valid quote or use the ${money(c.cover)} backup. A fourth turn allows purchase only.`,
   `目標是最低總成本。每次出價消耗一輪，對方還價後條件鎖定。在報價最後一輪還價可能失去該報價。三次出價後只能購買有效報價或使用 ${money(c.cover)} 的備援。`)}</p>
@@ -298,6 +419,9 @@ function render(){
   <p>${t('Precomputed with the Python engine. The shortlist includes the top bid per supplier, the best immediate purchase and sometimes a variation on the preferred bid. Each replay uses the same supplier draws.',
   '案例由 Python 引擎預先運算，每家供應商保留首選出價，另列最佳立即採購及可選變化。每次重玩都使用相同的供應商抽樣。')}</p></details>
   <span>${t('Seed','種子')} ${c.seed}　/　${t('Order','訂單')} #${c.index}　/　${t('Synthetic quotes','模擬報價')}</span></footer>`;
+  $('trailRound').onchange=showRound;
+  $('export').onclick=downloadTrail;
+  showRound();
   if(done){
     $('again').onclick=init;
     $('next').onclick=()=>{game=(game+1)%lab.cases.length;init();window.scrollTo(0,0)};
