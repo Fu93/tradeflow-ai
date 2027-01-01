@@ -1,0 +1,329 @@
+{
+  "simulation": true,
+  "seed": 3207,
+  "regime": "standard",
+  "cases": 3000,
+  "reference": "conservative",
+  "policies": {
+    "trained_ladder": {
+      "mean_cents": 866.0186666666667,
+      "mean_score": 881.4436666666667,
+      "any_walk": 610,
+      "walks": 617,
+      "emergency": 53,
+      "multiple_contacts": 570,
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": 10.18908,
+          "ci95": [
+            5.32426,
+            15.0539
+          ]
+        },
+        "firm": {
+          "mean": 40.4607,
+          "ci95": [
+            34.95112,
+            45.97029
+          ]
+        },
+        "inventory": {
+          "mean": -29.96929,
+          "ci95": [
+            -32.97988,
+            -26.95871
+          ]
+        },
+        "strategic": {
+          "mean": 22.28084,
+          "ci95": [
+            16.96295,
+            27.59873
+          ]
+        }
+      },
+      "conservative_saves_cents": {
+        "mean": 10.681,
+        "ci95": [
+          8.1206,
+          13.2414
+        ]
+      },
+      "conservative_avoids_exits_pp": {
+        "mean": 4.5,
+        "ci95": [
+          3.42842,
+          5.57158
+        ]
+      },
+      "conservative_score_improvement": {
+        "mean": 13.181,
+        "ci95": [
+          10.15299,
+          16.20901
+        ]
+      },
+      "conservative_wins_ties_losses": [
+        1198,
+        549,
+        1253
+      ]
+    },
+    "joint": {
+      "mean_cents": 845.412,
+      "mean_score": 863.512,
+      "any_walk": 640,
+      "walks": 724,
+      "emergency": 34,
+      "multiple_contacts": 1012,
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": -4.58189,
+          "ci95": [
+            -8.22531,
+            -0.93847
+          ]
+        },
+        "firm": {
+          "mean": -4.23577,
+          "ci95": [
+            -7.5933,
+            -0.87824
+          ]
+        },
+        "inventory": {
+          "mean": -24.66622,
+          "ci95": [
+            -26.9064,
+            -22.42604
+          ]
+        },
+        "strategic": {
+          "mean": -6.21391,
+          "ci95": [
+            -9.78987,
+            -2.63795
+          ]
+        }
+      },
+      "conservative_saves_cents": {
+        "mean": -9.92567,
+        "ci95": [
+          -11.58173,
+          -8.2696
+        ]
+      },
+      "conservative_avoids_exits_pp": {
+        "mean": 5.5,
+        "ci95": [
+          4.62838,
+          6.37162
+        ]
+      },
+      "conservative_score_improvement": {
+        "mean": -4.75067,
+        "ci95": [
+          -6.92667,
+          -2.57466
+        ]
+      },
+      "conservative_wins_ties_losses": [
+        360,
+        1463,
+        1177
+      ]
+    },
+    "prior_only": {
+      "mean_cents": 847.5603333333333,
+      "mean_score": 864.9353333333333,
+      "any_walk": 621,
+      "walks": 695,
+      "emergency": 28,
+      "multiple_contacts": 1059,
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": -3.97603,
+          "ci95": [
+            -7.19072,
+            -0.76134
+          ]
+        },
+        "firm": {
+          "mean": -3.50542,
+          "ci95": [
+            -6.99776,
+            -0.01308
+          ]
+        },
+        "inventory": {
+          "mean": -19.02136,
+          "ci95": [
+            -21.03861,
+            -17.00411
+          ]
+        },
+        "strategic": {
+          "mean": -4.60892,
+          "ci95": [
+            -7.71198,
+            -1.50587
+          ]
+        }
+      },
+      "conservative_saves_cents": {
+        "mean": -7.77733,
+        "ci95": [
+          -9.29799,
+          -6.25668
+        ]
+      },
+      "conservative_avoids_exits_pp": {
+        "mean": 4.86667,
+        "ci95": [
+          4.04298,
+          5.69035
+        ]
+      },
+      "conservative_score_improvement": {
+        "mean": -3.32733,
+        "ci95": [
+          -5.28583,
+          -1.36883
+        ]
+      },
+      "conservative_wins_ties_losses": [
+        447,
+        1617,
+        936
+      ]
+    },
+    "filtered": {
+      "mean_cents": 845.462,
+      "mean_score": 863.562,
+      "any_walk": 640,
+      "walks": 724,
+      "emergency": 34,
+      "multiple_contacts": 1013,
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": -4.5526,
+          "ci95": [
+            -8.17618,
+            -0.92901
+          ]
+        },
+        "firm": {
+          "mean": -4.17751,
+          "ci95": [
+            -7.53763,
+            -0.81738
+          ]
+        },
+        "inventory": {
+          "mean": -24.66222,
+          "ci95": [
+            -26.90318,
+            -22.42126
+          ]
+        },
+        "strategic": {
+          "mean": -6.1063,
+          "ci95": [
+            -9.67939,
+            -2.53321
+          ]
+        }
+      },
+      "conservative_saves_cents": {
+        "mean": -9.87567,
+        "ci95": [
+          -11.52915,
+          -8.22218
+        ]
+      },
+      "conservative_avoids_exits_pp": {
+        "mean": 5.5,
+        "ci95": [
+          4.62838,
+          6.37162
+        ]
+      },
+      "conservative_score_improvement": {
+        "mean": -4.70067,
+        "ci95": [
+          -6.87429,
+          -2.52704
+        ]
+      },
+      "conservative_wins_ties_losses": [
+        362,
+        1466,
+        1172
+      ]
+    },
+    "conservative": {
+      "mean_cents": 855.3376666666667,
+      "mean_score": 868.2626666666666,
+      "any_walk": 475,
+      "walks": 517,
+      "emergency": 19,
+      "multiple_contacts": 741,
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "firm": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "inventory": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "strategic": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "conservative_saves_cents": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "conservative_avoids_exits_pp": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "conservative_score_improvement": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "conservative_wins_ties_losses": [
+        0,
+        3000,
+        0
+      ]
+    }
+  }
+}

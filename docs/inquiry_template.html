@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-Hant">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeFlow Core 3.6 ｜ 該問、出價，還是停手？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f4;color:#17344a;font:16px/1.68 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102f43;color:white;border-top:5px solid #2eceaa}header p{color:#bfd3de}main,.wrap{margin:auto;max-width:1080px;padding:26px}
+h1,h2,h3,p{margin:.4em 0}h1{font-size:clamp(26px,4vw,40px)}h2{font-size:21px}h3{font-size:17px}
+.brand{color:#94e9d4;letter-spacing:.08em;font:bold 14px monospace}
+section{background:white;padding:22px;border:1px solid #dce4e7;border-radius:15px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:12px;margin:15px 0}
+.row,.line,label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.line{justify-content:space-between}
+article{padding:14px;border:1px solid #dde5e8;background:#f7fafa;border-radius:10px;min-width:0}
+small,.note{font-size:14px;color:#4b6170}.big{font-size:29px;font-weight:720}.good,summary{color:#00725c}.bad{color:#b24425}
+select,button{cursor:pointer;color:inherit;font:inherit;background:white;border:1px solid #a2b4bb;max-width:100%;border-radius:8px;padding:6px 10px}
+summary{cursor:pointer;font-weight:bold}.rule{margin-top:10px;padding-top:8px;border-top:1px solid #e1e7e9}
+.warn{background:#fff4e2;border-left:4px solid #d3832d;padding:11px 14px;margin-top:14px}
+.track{background:#dbe6e7;height:9px;margin:8px 0;border-radius:12px;overflow:hidden}.track div{height:100%;background:#007e70}
+@media(max-width:600px){main,.wrap{padding:17px 11px}section{padding:14px}select{font-size:15px}.big{font-size:26px}}
+</style>
+<header><div class="wrap"><div class="brand">TRADEFLOW　/　CORE 3.6　•　OFFLINE</div>
+<h1>這一題，值得問嗎？</h1>
+<p>4,800 筆模擬採購，逐單比較三個版本。每單 100 件，金額以美元計。供應商的回答不具約束力，買方仍須正式出價。</p></div></header>
+<main>
+<section>
+<div class="line"><h2>01　比較詢問成本與議價結果</h2><label>情境<select id="price"><option value="base">每題 $0.25</option><option value="high">每題 $2.00</option><option value="safe">禁止新增逾期延期 · 每題 $0.25</option></select></label></div>
+<div id="arms" class="grid"></div><div id="comparison"></div>
+<p class="note">淨成本含進貨、運費、資金、延遲及詢問費。區間為 95% 配對常態近似。高費用時 v3.6 重新決定是否詢問，v3.5 的問法固定。限制延期仍允許原來已超過目標的報價。</p>
+<details><summary>主測八個種子</summary><div id="seeds"></div></details>
+</section>
+<section>
+<div class="line"><h2>02　壓力測試</h2><select aria-label="市場情境" id="market"></select></div>
+<div id="stress"></div><p class="note">每組 800 單，不啟用跨單監測。正值代表 v3.6 較省，負值代表多花。各組共用市場，不能視為獨立樣本。</p>
+</section>
+<section>
+<div class="line"><h2>03　跨訂單監測</h2><select aria-label="回答模式" id="stream"></select></div>
+<div id="monitor"></div>
+<p class="note">每種情境 20 組各 150 筆。達到門檻後從下一筆回到 v3.4。觸發前的損失仍計入。單一訊號觀察首次答應的比例，雙訊號另看答應較大折扣卻拒絕較小折扣的頻率。兩次實驗使用不同種子。異常不等於說謊。</p>
+</section>
+<section>
+<div class="line"><h2>04　檢視單筆詢問與結算</h2><select aria-label="回放類別" id="filter"><option value="all">全部</option><option value="exchange">改變出價</option><option value="conflict">出現矛盾</option><option value="skip">直接跳過</option><option value="loss">較 v3.4 多付</option></select></div>
+<p class="note">主測種子 3611 前 60 筆，固定每題 $0.25。例 #55 省錢、#8 虧損、#13 出現矛盾。推估金額為買方模型的風險調整值，沒有保證成交。</p>
+<div class="row"><button id="prev" aria-label="上一筆">←</button><select aria-label="訂單" id="case"></select><button id="next" aria-label="下一筆">→</button></div>
+<div id="conversation"></div><div id="paths" class="grid"></div>
+</section>
+<p class="note">離線合成資料，無自動下單或對外通訊。主測未通過交期、收貨前付款與壓力情境門檻。回放只顯示公開動作與事後成本。</p>
+</main>
+<script>
+const [study,first,dual,rows]=__DATA__,main=study.groups.standard;
+const $=id=>document.getElementById(id),num=x=>x.toFixed(2),usd=x=>(x<0?'−':'')+'$'+num(Math.abs(x)),pct=x=>num(100*x)+'%';
+const cash=x=>'<b class="'+(x>=0?'good':'bad')+'">'+usd(x)+'</b>',ci=a=>cash(a[0])+'（'+usd(a[1])+' 至 '+usd(a[2])+'）';
+const card=(k,x,detail)=>'<article>'+k+'<div class="big">'+x+'</div><small>'+detail+'</small></article>';
+function overview(){
+ const v=$('price').value,high=v==='high',safe=v==='safe',k=safe?'protected36':high?'pricey':'new',ref=safe?'protected35':'active',c=main.comparisons;
+ const vs34=c[safe?'protected_vs34':high?'high_fee_vs34':'vs34'],vs35=c[safe?'protected':high?'high_fee_vs35':'vs35'];
+ $('arms').innerHTML=['slack',ref,k].map((key,i)=>{
+  const a=main.arms[key],q=a.questions,cost=a.net+(high&&i===1?1.75*q:0);
+  return card(['v3.4　保守交換','v3.5　多輪辨識','v3.6　估值後提問'][i],usd(cost),'平均 '+num(q)+' 題 · 跳過 '+a.skipped+' 單<div class="track"><div style="width:'+Math.min(100,q/6*100)+'%"></div></div>超過目標交期 '+pct(a.late)+'<br>收貨前付款 '+pct(a.prepaid))
+ }).join('');
+ $('comparison').innerHTML='v3.6 相對 v3.4 淨省 '+ci(vs34.net)+'<br>相對 v3.5 淨省 '+ci(vs35.net)+'<br>相對 v3.5 的勝 / 平 / 負　'+[vs35.wins,vs35.ties,vs35.losses].join(' / ')+'<p class="warn">'+(high?'高詢問費下 v3.6 平均成本較低。這是費用敏感度測試。':safe?'只允許在目標內延期時，v3.5 的平均採購成本較低。':'每單問得更少，平均仍比 v3.5 多付。各自相對 v3.4 的最差 5% 平均損失，v3.5 為 '+usd(-c.v35_vs34.worst5)+'，v3.6 為 '+usd(-vs34.worst5)+'。')+'</p>';
+}
+$('price').onchange=overview;overview();
+$('seeds').innerHTML=Object.entries(study.seeds).map(([k,v])=>'<div class="line rule">'+k+'<span>相對 v3.4 '+cash(v.slack)+'</span><span>相對 v3.5 '+cash(v.active)+'</span></div>').join('');
+const titles={half:'讓利幅度減半',indifferent:'交換沒有價值',costs:'按供應商成本估算',bluff:'35% 隨機反向',promise:'總是答應折扣',reverse:'刻意反向回答',silent:'全部沉默',timed:'占用出價時間',noisy:'高雜訊',rotated:'輪換偏好',standard:'標準市場',shift:'第 76 筆改為總是答應',camouflage:'控制答應比例',coherent:'控制比例且前後一致'};
+for(const k in study.groups)if(k!=='standard')$('market').add(new Option(titles[k],k));
+for(const k in dual.results)$('stream').add(new Option(titles[k],k));
+function stress(){
+ const g=study.groups[$('market').value],d=g.comparisons;
+ $('stress').innerHTML='<p>相對 v3.4　'+ci(d.vs34.net)+'<br>相對 v3.5　'+ci(d.vs35.net)+'<br>相對移除可信度與風險限制的版本　'+ci(d.vs_naive.net)+'</p>每單 '+num(g.arms.new.questions)+' 題，'+g.contradictions+' 次矛盾。'
+}
+function stream(){
+ const k=$('stream').value,r=dual.results[k],a=first.results[k];
+ $('monitor').innerHTML='<div class="grid">'+card('單一訊號停問',a?a.alarms+' / 20':'未測試','第一次序列試驗')+card('雙訊號停問',r.alarms+' / 20',r.median_stop_after?'觸發中位數為第 '+r.median_stop_after+' 筆':'沒有觸發')+card('雙訊號的每單改善',cash(r.improvement[0]),'相對同批未監測策略')+'</div>雙訊號試驗對 v3.4 的淨節省，未監測 '+cash(r.raw[0])+'，啟用後 '+cash(r.guarded[0])+'。<br>改善幅度的 95% 序列區間為 '+usd(r.improvement[1])+' 至 '+usd(r.improvement[2])+'。'+(k==='coherent'?'<p class="warn">兩個指標都沒有辨認出這種偽裝。仍須核實承諾是否能兌現。</p>':'')
+}
+$('market').value='reverse';$('stream').value='camouflage';$('stream').onchange=stream;$('market').onchange=stress;stream();stress();
+const issue={delivery:'交期延長七天',volume:'增購五件',payment:'提前十四天付款'},reason={exchange:'採用新交換',declined:'沒有足夠支持',budget:'詢問預算不足','no-value':'沒有足夠預期收益'},answer={left:'願意',right:'不願意',silent:'未回覆'},outcomes={deal:'成交',walk:'退出',counter:'還價',cover:'緊急採購',accept:'接受報價',deadline:'到期'};
+const cost=a=>a.cents/100+a.questions*.25,delta=r=>cost(r.arms.slack)-cost(r.arms.new);
+function replay(){
+ const r=rows[+$('case').value];
+ $('conversation').innerHTML=r.answers.map((a,i)=>{
+  const p=r.trace[i].plan,q=a.observation.question;
+  return '<div class="rule"><b>問 '+a.seller+'　'+issue[q.left]+'，是否願意折讓 '+q.discount_bps/100+'%？　'+answer[a.observation.answer]+'</b><br>問前推估高度重視機率 '+pct(p.confidence)+'　新增提問預期價值 '+usd(p.value/100)+'</div>'
+ }).join('')+'<p class="rule">'+reason[r.reason]+' · 已花 '+usd(.25*r.answers.length)+' · 相對 v3.4 淨省 '+cash(delta(r))+'</p>';
+ $('paths').innerHTML=['slack','active','new'].map((k,i)=>{
+  const t=r.paths[k],a=r.arms[k];
+  return '<article><h3>'+['v3.4','v3.5','v3.6'][i]+'</h3><div class="big">'+usd(cost(a))+'</div>'+t.trace.map(v=>'<div class="rule">'+(v.seller||'備援')+'　'+usd(v.price/100)+' × '+v.units+' · '+outcomes[v.outcome]+(v.reply?' '+usd(v.reply/100):'')+'<br><small>'+(v.bundle.map(x=>issue[x]).join('、')||'原條件')+(v.lead===null?'':' · 第 '+v.lead+' 天交貨')+'</small></div>').join('')+'<div class="rule note">貨款含運 '+usd(t.cash/100)+'<br>資金 '+usd(t.funding/100)+' · 延遲 '+usd(t.delay/100)+'<br>詢問 '+a.questions+' 次 · '+usd(a.questions*.25)+'</div></article>'
+ }).join('')
+}
+function list(){
+ $('case').replaceChildren();
+ for(const r of rows)if(({all:true,skip:!r.answers.length,exchange:r.offered,conflict:r.contradictions,loss:delta(r)<0})[$('filter').value])
+ $('case').add(new Option('#'+r.index+'　'+reason[r.reason],r.index));
+ replay()
+}
+function step(d){const s=$('case');s.selectedIndex=(s.selectedIndex+d+s.length)%s.length;replay()}
+$('filter').onchange=list;$('case').onchange=replay;$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);list();$('case').value='55';replay()
+</script>
+</html>

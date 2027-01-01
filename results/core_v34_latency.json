@@ -1,0 +1,7 @@
+{
+  "simulation": true,
+  "seed": 3402,
+  "cases": 500,
+  "median_ms": 15.2157275,
+  "p95_ms": 50.839992
+}

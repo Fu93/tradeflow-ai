@@ -1,0 +1,61 @@
+{
+  "archive_bytes": 67108864,
+  "sha256": "c68403e3759c653ce5a1c5598a71b58d0d6cee97de3d0205635a7dd7fff25285",
+  "threads_with_buyer_counter": 97167,
+  "breakdown": {
+    "fit": 35390,
+    "incomplete": 6606,
+    "test": 44889,
+    "nonstandard": 7253,
+    "incompatible": 2463,
+    "buffer_or_crossing": 566
+  },
+  "fit": 35390,
+  "fit_sellers": 5184,
+  "test": {
+    "cases": 44889,
+    "sellers": 5743,
+    "outcomes": {
+      "counter": 19477,
+      "decline": 7294,
+      "accept": 14149,
+      "expire": 3628,
+      "sold_elsewhere": 341
+    },
+    "brier": {
+      "base": 0.6795719275508838,
+      "gap": 0.638985097260499,
+      "history": 0.6215739576436109
+    },
+    "history_gain_over_gap": {
+      "mean": 0.017411139616888057,
+      "seller_cluster_ci95": [
+        0.015022295468864421,
+        0.019799983764911693
+      ]
+    }
+  },
+  "unseen": {
+    "cases": 6604,
+    "sellers": 2906,
+    "outcomes": {
+      "counter": 2478,
+      "decline": 1324,
+      "accept": 2010,
+      "expire": 701,
+      "sold_elsewhere": 91
+    },
+    "brier": {
+      "base": 0.7204968229909836,
+      "gap": 0.6876315337982124,
+      "history": 0.6752235969685684
+    },
+    "history_gain_over_gap": {
+      "mean": 0.012407936829644006,
+      "seller_cluster_ci95": [
+        0.008453093611033965,
+        0.016362780048254047
+      ]
+    }
+  }
+}

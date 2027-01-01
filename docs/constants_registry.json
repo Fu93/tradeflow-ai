@@ -1050,6 +1050,101 @@
       "value": 32,
       "category": "n",
       "justification": "Gauss-Legendre nodes for centred moments on very narrow interior intervals; avoids subtracting nearly equal first and second moments. Not a sampling or pricing budget."
+    },
+    "V3_BID_PERCENT": {
+      "value": [
+        75,
+        80,
+        85,
+        90,
+        95,
+        98
+      ],
+      "category": "d",
+      "justification": "Core v3 uses discrete bid sizes in percent of the latest comparable ask."
+    },
+    "V3_PERCENT_SCALE": {
+      "value": 100,
+      "category": "c",
+      "justification": "Core v3 uses an exact integer denominator for percentage calculations."
+    },
+    "V3_DEPTH": {
+      "value": 3,
+      "category": "d",
+      "justification": "Bound the branching cost of receding-horizon search."
+    },
+    "V3_FLOORS": {
+      "value": [
+        0.7,
+        0.78,
+        0.84,
+        0.9,
+        0.96,
+        1.0
+      ],
+      "category": "d",
+      "justification": "Start with equally weighted hypotheses about floor / opening, before evidence."
+    },
+    "V3_HOLDOUT": {
+      "value": [
+        0.12,
+        0.55
+      ],
+      "category": "d",
+      "justification": "Assumed probability of holding out even above the floor, by supplier style."
+    },
+    "V3_GAP_SCALE": {
+      "value": 0.25,
+      "category": "d",
+      "justification": "Reference distance below ask used to scale conditional walk risk."
+    },
+    "V3_WALK": {
+      "value": 0.4,
+      "category": "d",
+      "justification": "Upper scale for walk probability given rejection, before the style multiplier."
+    },
+    "V3_NOISE": {
+      "value": 0.05,
+      "category": "d",
+      "justification": "Keep both concession categories possible under model error."
+    },
+    "V3_CUTS": {
+      "value": [
+        0.1,
+        0.55
+      ],
+      "category": "d",
+      "justification": "Projected modest and substantial cuts as fractions of the bid gap."
+    },
+    "PACKAGE_YEAR_DAYS": {
+      "value": 365,
+      "category": "d",
+      "justification": "The offline order valuation uses an ACT/365 fixed day-count convention."
+    },
+    "BASIS_POINTS_PER_UNIT": {
+      "value": 10000,
+      "category": "c",
+      "justification": "One basis point equals one hundredth of one percent of the principal."
+    },
+    "MARKET_CACHE_SIZE": {
+      "value": 4096,
+      "category": "n",
+      "justification": "Bound retained public bid menus per experimental coordinator."
+    },
+    "PILOT_STRONG_REPLY": {
+      "value": 0.12,
+      "category": "d",
+      "justification": "Assumed joint chance of affirmation and a large volume benefit in the experimental screening arm."
+    },
+    "PILOT_WEAK_REPLY": {
+      "value": 0.04,
+      "category": "d",
+      "justification": "Assumed joint chance of affirmation and a weak volume benefit in the experimental screening arm."
+    },
+    "PILOT_FIELD_SUPPORT": {
+      "value": 30,
+      "category": "d",
+      "justification": "Minimum observed market bids required for the field prediction table to avoid sparse cell extrapolation."
     }
   },
   "inline": [
@@ -3134,6 +3229,186 @@
       "value": 500,
       "context": "HTTP_INTERNAL_ERROR = 500",
       "justification": "HTTP status identity: 500 Internal Server Error, for the JSON answer to an unexpected error. A different line that repeats the digits is not covered."
+    },
+    {
+      "file": "src/engine/acceptance.py",
+      "value": 5,
+      "context": "progress = 5 if advance * 2 == span else 5 * advance // span",
+      "justification": "Five quintile bins plus a separate midpoint category encode how far a buyer moved."
+    },
+    {
+      "file": "src/engine/acceptance.py",
+      "value": 100,
+      "context": "gap = 100 * (self.counter - self.price) // (5 * self.counter)",
+      "justification": "Bin the current discount in five percentage point increments to match the historical audit."
+    },
+    {
+      "file": "src/engine/acceptance.py",
+      "value": 5,
+      "context": "gap = 100 * (self.counter - self.price) // (5 * self.counter)",
+      "justification": "Bin the current discount in five percentage point increments to match the historical audit."
+    },
+    {
+      "file": "src/engine/acceptance.py",
+      "value": 30,
+      "context": "mass = 30 if k else 2",
+      "justification": "Thirty pseudo-observations shrink sparse historical cells toward their parent."
+    },
+    {
+      "file": "src/engine/acceptance.py",
+      "value": 48,
+      "context": "for _ in range(48):",
+      "justification": "Forty-eight bisection steps resolve the grid mean to near machine precision."
+    },
+    {
+      "file": "src/engine/acceptance.py",
+      "value": 4,
+      "context": "effects = tuple(i / 4 for i in range(-16, 17))",
+      "justification": "Approximate the seller random intercept over plus or minus four standard deviations at quarter steps."
+    },
+    {
+      "file": "src/engine/acceptance.py",
+      "value": 32,
+      "context": "lo, hi = float(-32), float(32)",
+      "justification": "Bound the logit intercept during bisection to avoid numerical saturation."
+    },
+    {
+      "file": "src/engine/acceptance.py",
+      "value": 12,
+      "context": "self.offset = {s: (counts[s], r / (counts[s] + 12)) for s, r in residual.items()}",
+      "justification": "The exploratory additive model uses twelve pseudo-observations at the population mean."
+    },
+    {
+      "file": "src/engine/acceptance.py",
+      "value": 17,
+      "context": "effects = tuple(i / 4 for i in range(-16, 17))",
+      "justification": "Approximate the seller random intercept over plus or minus four standard deviations at quarter steps."
+    },
+    {
+      "file": "src/engine/acceptance.py",
+      "value": 16,
+      "context": "effects = tuple(i / 4 for i in range(-16, 17))",
+      "justification": "Approximate the seller random intercept over plus or minus four standard deviations at quarter steps."
+    },
+    {
+      "file": "src/engine/closing.py",
+      "value": 10,
+      "context": "counter = 10 if split else cut",
+      "justification": "Reserve index ten for midpoint splits outside the ordinary concession deciles."
+    },
+    {
+      "file": "src/engine/closing.py",
+      "value": 10,
+      "context": "cut = 10 * (state.opening - first) // width",
+      "justification": "First concession as a decile of the initial gap between bid and ask."
+    },
+    {
+      "file": "src/engine/closing.py",
+      "value": 5,
+      "context": "progress = 5 * (price - again) // (last - again)",
+      "justification": "Current bid progress as a quintile of the remaining bid gap."
+    },
+    {
+      "file": "src/engine/closing.py",
+      "value": 5,
+      "context": "moved = 5 * (again - bid) // (first - bid)",
+      "justification": "Quintile of the buyer concession after the first counter."
+    },
+    {
+      "file": "src/engine/closing.py",
+      "value": 100,
+      "context": "gap = round(100 * (last - price) / last)",
+      "justification": "The terminal forecast table uses percentage point bid gaps."
+    },
+    {
+      "file": "src/engine/closing.py",
+      "value": 20,
+      "context": "opening = round(20 * width / state.opening)",
+      "justification": "Use five percentage point spacing to pool similar opening discounts."
+    },
+    {
+      "file": "src/engine/closing.py",
+      "value": 6,
+      "context": "reaction = -1 if not change else -2 if abs(2 * last - first - again) <= 1 else 6 * change // (first - again)",
+      "justification": "Separate stalls and midpoint splits before binning other concessions in sixths of the last gap."
+    },
+    {
+      "file": "src/engine/response_table.py",
+      "value": 5,
+      "context": "LIMITS = Limits(5, 14, 7, 0, (\"volume\", \"delivery\"), True)",
+      "justification": "Match the fixed v3.4 package increments used to train the response tables. Payment changes are disabled."
+    },
+    {
+      "file": "src/engine/response_table.py",
+      "value": 14,
+      "context": "LIMITS = Limits(5, 14, 7, 0, (\"volume\", \"delivery\"), True)",
+      "justification": "Match the fixed v3.4 package increments used to train the response tables. Payment changes are disabled."
+    },
+    {
+      "file": "src/engine/response_table.py",
+      "value": 7,
+      "context": "LIMITS = Limits(5, 14, 7, 0, (\"volume\", \"delivery\"), True)",
+      "justification": "Match the fixed v3.4 package increments used to train the response tables. Payment changes are disabled."
+    },
+    {
+      "file": "src/engine/response_table.py",
+      "value": 100,
+      "context": "gap = round((s.ask - price) * 100 / s.ask)",
+      "justification": "Calculate public bid discount in rounded percentage points."
+    },
+    {
+      "file": "src/engine/response_table.py",
+      "value": 5,
+      "context": "progress = 5 * (price - last) // (s.ask - last)",
+      "justification": "Quintiles of the previous bid gap measure the current buyer concession."
+    },
+    {
+      "file": "src/engine/response_table.py",
+      "value": 50,
+      "context": "cut = round(50 * (s.opening - s.ask) / s.opening)",
+      "justification": "Bin cumulative supplier discounts in steps of two percentage points."
+    },
+    {
+      "file": "src/engine/response_table.py",
+      "value": 100,
+      "context": "initial = round(100 * (s.opening - s.history[0][0]) / s.opening)",
+      "justification": "Initial bid discount in percentage points as used for training."
+    },
+    {
+      "file": "src/engine/response_table.py",
+      "value": 60,
+      "context": "or n < 60",
+      "justification": "Require sixty public training observations for a synthetic response cell."
+    },
+    {
+      "file": "src/engine/response_table.py",
+      "value": 1e-08,
+      "context": "or total > 1 + 1e-8",
+      "justification": "Tolerance for float rounding of the response probability sum."
+    },
+    {
+      "file": "src/engine/response_table.py",
+      "value": 1e-08,
+      "context": "and abs(total - 1) > 1e-8",
+      "justification": "Nonterminal probability mass must sum to one within rounding tolerance."
+    },
+    {
+      "file": "src/engine/selective.py",
+      "value": 700,
+      "context": "DISCOUNT = 700",
+      "justification": "Experimental volume question requests a seven percent price reduction."
+    },
+    {
+      "file": "src/engine/selective.py",
+      "value": 50,
+      "context": "elif channel.charge > min(50, channel.budget):",
+      "justification": "Do not purchase exploratory information above fifty cents per question."
+    },
+    {
+      "file": "src/engine/selective.py",
+      "value": 30,
+      "context": "if value > 0 and down >= -30 * n and up > down:",
+      "justification": "Model score loss limit of thirty cents per required unit for the experimental low-value scenario."
     }
   ]
 }

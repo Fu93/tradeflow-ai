@@ -1,0 +1,181 @@
+{
+  "order_id": "pilot-1",
+  "aliases": {
+    "A": "vendor-3",
+    "B": "vendor-2",
+    "C": "vendor-1"
+  },
+  "channel": {
+    "fee": 25,
+    "budget": 225,
+    "free_window": true,
+    "delay_cost": 0
+  },
+  "plan": {
+    "order": {
+      "quantity": 100,
+      "max_units": 120,
+      "budget": 132000,
+      "target_days": 21,
+      "latest_days": 35,
+      "annual_bps": 1200,
+      "late_per_day": 350
+    },
+    "ceiling": 1200,
+    "emergency": 1200,
+    "exit_cost": 75,
+    "allowed": [
+      "volume",
+      "payment",
+      "delivery"
+    ],
+    "earliest_payment": 0,
+    "protect_target": false,
+    "quotes": {
+      "A": {
+        "ask": 960,
+        "through": 3,
+        "moq": 80,
+        "freight": 6070,
+        "lead_days": 28,
+        "pay_day": 15
+      },
+      "B": {
+        "ask": 950,
+        "through": 1,
+        "moq": 80,
+        "freight": 5008,
+        "lead_days": 31,
+        "pay_day": 0
+      },
+      "C": {
+        "ask": 980,
+        "through": 2,
+        "moq": 100,
+        "freight": 4079,
+        "lead_days": 31,
+        "pay_day": 60
+      }
+    },
+    "history": []
+  },
+  "records": [
+    {
+      "seller": "A",
+      "observation": {
+        "question": {
+          "left": "volume",
+          "right": "delivery",
+          "discount_bps": 0
+        },
+        "answer": "right"
+      }
+    },
+    {
+      "seller": "A",
+      "observation": {
+        "question": {
+          "left": "payment",
+          "right": "delivery",
+          "discount_bps": 0
+        },
+        "answer": "left"
+      }
+    },
+    {
+      "seller": "A",
+      "observation": {
+        "question": {
+          "left": "delivery",
+          "right": null,
+          "discount_bps": 300
+        },
+        "answer": "right"
+      }
+    },
+    {
+      "seller": "B",
+      "observation": {
+        "question": {
+          "left": "volume",
+          "right": null,
+          "discount_bps": 300
+        },
+        "answer": "left"
+      }
+    },
+    {
+      "seller": "B",
+      "observation": {
+        "question": {
+          "left": "volume",
+          "right": null,
+          "discount_bps": 450
+        },
+        "answer": "left"
+      }
+    },
+    {
+      "seller": "C",
+      "observation": {
+        "question": {
+          "left": "volume",
+          "right": "payment",
+          "discount_bps": 0
+        },
+        "answer": "left"
+      }
+    },
+    {
+      "seller": "C",
+      "observation": {
+        "question": {
+          "left": "volume",
+          "right": null,
+          "discount_bps": 450
+        },
+        "answer": "right"
+      }
+    }
+  ],
+  "events": [
+    {
+      "action": {
+        "move": {
+          "seller": "B",
+          "price": 712,
+          "bid": true
+        },
+        "bundle": [
+          "volume"
+        ]
+      },
+      "outcome": "counter",
+      "reply": 934
+    },
+    {
+      "action": {
+        "move": {
+          "seller": "C",
+          "price": 784,
+          "bid": true
+        },
+        "bundle": []
+      },
+      "outcome": "counter",
+      "reply": 960
+    },
+    {
+      "action": {
+        "move": {
+          "seller": "A",
+          "price": 864,
+          "bid": true
+        },
+        "bundle": []
+      },
+      "outcome": "deal",
+      "reply": null
+    }
+  ]
+}

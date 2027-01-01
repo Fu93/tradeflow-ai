@@ -1,0 +1,34 @@
+{
+  "version": "3.8-rc2",
+  "status": "manual_review_only",
+  "automatic_execution": false,
+  "live_procurement_validated": false,
+  "ebay_prediction_gate": true,
+  "coverage": 0.9980766662214505,
+  "initial_question_lower_bound_positive": false,
+  "question_enabled": false,
+  "procurement_simulation_gate": false,
+  "missed": [
+    "clearance.adjusted",
+    "clearance.net"
+  ],
+  "exposure_upper_above_one_pp": {
+    "clearance": [
+      "early_pp"
+    ],
+    "patient": [
+      "late_pp"
+    ],
+    "midpoint": [
+      "walk_pp",
+      "early_pp"
+    ],
+    "rounded": [
+      "walk_pp",
+      "early_pp"
+    ],
+    "half": [
+      "late_pp"
+    ]
+  }
+}

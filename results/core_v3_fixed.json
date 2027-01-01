@@ -1,0 +1,276 @@
+{
+  "simulation": true,
+  "seed": 913,
+  "cases": 2000,
+  "unit": "cents/item",
+  "styles": {
+    "balanced": 516,
+    "strategic": 492,
+    "firm": 478,
+    "inventory": 514
+  },
+  "policies": {
+    "best_now": {
+      "mean_cost": 968.845,
+      "mean_savings": 0.0,
+      "deals": 844,
+      "walks": 0,
+      "expired": 0,
+      "covers": 1156,
+      "rounds": 1.0,
+      "first_moves": {
+        "accept": 844,
+        "cover": 1156
+      },
+      "v3_advantage": 66.957,
+      "ci95": [
+        62.984,
+        70.931
+      ],
+      "v3_wins_ties_losses": [
+        1239,
+        497,
+        264
+      ],
+      "v3_advantage_by_style": {
+        "balanced": 71.101,
+        "firm": -18.073,
+        "inventory": 146.951,
+        "strategic": 61.652
+      }
+    },
+    "fixed_15": {
+      "mean_cost": 945.292,
+      "mean_savings": 23.552,
+      "deals": 1114,
+      "walks": 480,
+      "expired": 406,
+      "covers": 0,
+      "rounds": 1.702,
+      "first_moves": {
+        "bid 850": 2000
+      },
+      "v3_advantage": 43.405,
+      "ci95": [
+        39.481,
+        47.329
+      ],
+      "v3_wins_ties_losses": [
+        1067,
+        549,
+        384
+      ],
+      "v3_advantage_by_style": {
+        "balanced": 50.054,
+        "firm": 70.891,
+        "inventory": 30.942,
+        "strategic": 22.748
+      }
+    },
+    "fixed_10": {
+      "mean_cost": 941.653,
+      "mean_savings": 27.192,
+      "deals": 1413,
+      "walks": 240,
+      "expired": 251,
+      "covers": 96,
+      "rounds": 1.536,
+      "first_moves": {
+        "bid 900": 1904,
+        "cover": 96
+      },
+      "v3_advantage": 39.766,
+      "ci95": [
+        36.017,
+        43.514
+      ],
+      "v3_wins_ties_losses": [
+        1121,
+        313,
+        566
+      ],
+      "v3_advantage_by_style": {
+        "balanced": 23.374,
+        "firm": 43.828,
+        "inventory": 80.51,
+        "strategic": 10.443
+      }
+    },
+    "fixed_5": {
+      "mean_cost": 949.405,
+      "mean_savings": 19.439,
+      "deals": 1238,
+      "walks": 53,
+      "expired": 76,
+      "covers": 633,
+      "rounds": 1.278,
+      "first_moves": {
+        "bid 950": 1367,
+        "cover": 633
+      },
+      "v3_advantage": 47.518,
+      "ci95": [
+        43.814,
+        51.222
+      ],
+      "v3_wins_ties_losses": [
+        1165,
+        449,
+        386
+      ],
+      "v3_advantage_by_style": {
+        "balanced": 43.862,
+        "firm": -15.743,
+        "inventory": 120.36,
+        "strategic": 36.713
+      }
+    },
+    "ladder": {
+      "mean_cost": 911.243,
+      "mean_savings": 57.602,
+      "deals": 1272,
+      "walks": 487,
+      "expired": 218,
+      "covers": 23,
+      "rounds": 1.775,
+      "first_moves": {
+        "bid 800": 2000
+      },
+      "v3_advantage": 9.356,
+      "ci95": [
+        5.763,
+        12.949
+      ],
+      "v3_wins_ties_losses": [
+        379,
+        948,
+        673
+      ],
+      "v3_advantage_by_style": {
+        "balanced": 17.895,
+        "firm": 22.833,
+        "inventory": 9.084,
+        "strategic": -12.409
+      }
+    },
+    "trained_ladder": {
+      "mean_cost": 899.164,
+      "mean_savings": 69.68,
+      "deals": 1484,
+      "walks": 414,
+      "expired": 0,
+      "covers": 102,
+      "rounds": 1.619,
+      "first_moves": {
+        "bid 800": 2000
+      },
+      "v3_advantage": -2.723,
+      "ci95": [
+        -4.806,
+        -0.64
+      ],
+      "v3_wins_ties_losses": [
+        315,
+        1165,
+        520
+      ],
+      "v3_advantage_by_style": {
+        "balanced": -6.128,
+        "firm": -3.287,
+        "inventory": -8.529,
+        "strategic": 7.461
+      }
+    },
+    "depth_1": {
+      "mean_cost": 902.554,
+      "mean_savings": 66.29,
+      "deals": 1260,
+      "walks": 463,
+      "expired": 20,
+      "covers": 257,
+      "rounds": 1.679,
+      "first_moves": {
+        "bid 750": 98,
+        "bid 800": 1314,
+        "bid 850": 444,
+        "cover": 144
+      },
+      "v3_advantage": 0.667,
+      "ci95": [
+        -0.492,
+        1.827
+      ],
+      "v3_wins_ties_losses": [
+        156,
+        1752,
+        92
+      ],
+      "v3_advantage_by_style": {
+        "balanced": -2.818,
+        "firm": -3.341,
+        "inventory": 8.375,
+        "strategic": 0.165
+      }
+    },
+    "walk_cap_15": {
+      "mean_cost": 908.462,
+      "mean_savings": 60.383,
+      "deals": 1372,
+      "walks": 354,
+      "expired": 27,
+      "covers": 247,
+      "rounds": 1.607,
+      "first_moves": {
+        "bid 850": 1873,
+        "cover": 127
+      },
+      "v3_advantage": 6.574,
+      "ci95": [
+        4.642,
+        8.507
+      ],
+      "v3_wins_ties_losses": [
+        618,
+        1087,
+        295
+      ],
+      "v3_advantage_by_style": {
+        "balanced": -5.95,
+        "firm": -4.033,
+        "inventory": 36.463,
+        "strategic": -1.209
+      }
+    },
+    "v3": {
+      "mean_cost": 901.887,
+      "mean_savings": 66.957,
+      "deals": 1250,
+      "walks": 492,
+      "expired": 23,
+      "covers": 235,
+      "rounds": 1.698,
+      "first_moves": {
+        "bid 750": 304,
+        "bid 800": 1323,
+        "bid 850": 248,
+        "cover": 125
+      },
+      "v3_advantage": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "v3_wins_ties_losses": [
+        0,
+        2000,
+        0
+      ],
+      "v3_advantage_by_style": {
+        "balanced": 0.0,
+        "firm": 0.0,
+        "inventory": 0.0,
+        "strategic": 0.0
+      }
+    }
+  }
+}

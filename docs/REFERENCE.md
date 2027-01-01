@@ -1,58 +1,17 @@
-# TradeFlow AI
+# Purchasing desk reference
 
-[![CI](https://github.com/Fu93/tradeflow-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Fu93/tradeflow-ai/actions/workflows/ci.yml)
+The FastAPI desk turns supplier messages into buyer-approved drafts. This guide covers the v2 desk and its optional services. For the multi-round negotiation agent, see the [Core v3 case study](NEGOTIATION_LAB.md).
 
-## Nebius x NVIDIA Global AI Hackathon entry
+[Docker setup](#quick-start-docker) · [Decision checks](#what-is-proven) · [Operating limits](#operating-limits) · [Architecture](../ARCHITECTURE.md) · [Desk walkthrough](demo/tradeflow-demo.mp4)
 
-TradeFlow AI is a one-person supplier-negotiation desk for small cross-border sellers, entered in the **Nebius x NVIDIA Global AI Hackathon** (track Best Apps and Agents, plus the Best Use of Tavily bonus): a Nemotron model on Nebius Token Factory reads factory quotes, deterministic math prices the counter, and a person sends it.
+## Review a quote
 
-Links: [Owner handoff](OWNER_HANDOFF.md) · [Devpost text, judge steps and demo script](DEVPOST_SUBMISSION.md) · [feedback on the tools](NEBIUS_NVIDIA_FEEDBACK.md) · [public demo](https://tradeflow-ai-demo.onrender.com/desk) · License: MIT <!-- DEMO_URL: final public demo URL -->
+1. Open `/desk`, enter your API key and choose **Fill a sample deal** to load four fictional suppliers.
+2. Select **Use a sample message**, then **Add quote**. Check the suggested amount against the supplier's wording.
+3. Confirm the figure with **Accept**. The desk recalculates supplier rankings, suggested counters and exit risk. For a landed-cost comparison, supply freight, fees and import duty for every quote.
+4. Review the draft and approve the selected action. Chat drafts require manual delivery. Email transmission also requires an enabled transport and the configured approval checks.
 
-Demo video: https://youtu.be/tzt-KsSRMEo · Devpost: https://devpost.com/software/tradeflow-ai-the-supplier-negotiation-desk
-
-[2-minute offline walkthrough (MP4)](demo/tradeflow-demo.mp4) · [Submission handoff and final English copy](SUBMISSION_READY.md) · [Concise Devpost description](DEVPOST_FINAL.md)
-
-![Local offline walkthrough: confirmed quote and human-selected counter](screenshots/submission-desk-desktop.png)
-
-*The screenshot is a local offline walkthrough with fictional suppliers; it is not a new live-model measurement.*
-
-**How the three services are used.**
-
-- **Nebius Token Factory** is the inference API (`api.tokenfactory.nebius.com/v1`) that serves the quote reader.
-- **NVIDIA Nemotron** (Super by default; after any failed attempt the same model is tried once more; Ultra optional; all on Token Factory; an optional NVIDIA-hosted third hop is off in the demo) reads a supplier's free-text message and names the evidence spans in it: an offer, a fee, a deposit, a rival's price. The desk shows those spans and the model that read them.
-- **Tavily** supplies a reference-only "Web evidence" card with cited public pages about a product or a supplier.
-
-Code paths and tests are in [How this project uses Nebius, NVIDIA and Tavily](#how-this-project-uses-nebius-nvidia-and-tavily) below.
-
-**Try it in two minutes** on the demo's `/desk` page:
-
-1. **Fill a sample deal**, enter the API key (the judge key is in the Devpost testing instructions), **Open desk**. Four fictional suppliers.
-2. **Use a sample message**, then **Add quote**. The waiting item shows which Nemotron model read it and the spans it labelled.
-3. Pick the figure and **Accept**. Every confirmed quote recomputes all suppliers: ranking, default counter, push-lower counter, walk-away hazard. The paste form can also take freight, other fees and import duty per quote; the ranking then uses landed cost (see "Live supplier desk"). The sample message has none, so its ranking is by unit price.
-4. **Use push lower in the draft** on a card, and **Check supplier on the web** (Tavily).
-5. With the Chrome extension, tick **Read new supplier messages automatically**: new supplier messages on an open chat reach the desk by themselves.
-
-**What the language model may and may not do.**
-
-- It **may** read a quote and point at wording: it names a span and a class. It may optionally phrase a reply. As a second opinion it may point at one of the rule reader's own candidate figures as the supplier's offer; the desk pre-selects it only when the rules pre-selected none, and a person confirms.
-- It **may not** supply a number, set, or change a price, or confirm a figure. A price field in its answer is discarded.
-- The Bayesian reserve-price belief and the expected-surplus optimiser (a one-step lookahead) decide every counter, from quotes a person has confirmed.
-- A human approves every send. The Chrome extension cannot press Send.
-- Search results (Tavily) are shown as text beside the quote. No decision module reads them.
-
-## Status (2026-10-28)
-
-The repository began on 13 October 2026 as an entry for the AMD Developer Hackathon ACT III, which has concluded (online phase 12–18 October 2026). No lablab submission record for this project has been located. The AMD-era material is kept, not deleted, under [Earlier AMD Developer Hackathon build](#earlier-amd-developer-hackathon-build) near the end of this file, because `scripts/check_claims.py` checks its figures against source files. This is a **research prototype**: no factory has closed a deal through it. Current state and decision lines: [STATUS.md](../STATUS.md). Where the code actually lives (including the `src/legacy/` naming inversion): [ARCHITECTURE.md](../ARCHITECTURE.md).
-
-## 30-second pitch
-
-Small cross-border sellers lose procurement margin when they negotiate factory quotes alone, often across a language gap, or pay a sourcing agent a commission. TradeFlow is a one-person desk for that problem: expected surplus of a one-step accept-or-reject model chooses the next price, an optional language model only reads and phrases the offer, and a human sends it. No factory has closed a deal through this prototype.
-
-The 29 Oct [numerical and replay audit](DECISION_STABILITY_AUDIT.md) documents confirmation-order replay, custom policy verification, stable Beta tails and narrow-interval moments, and a 1,000-case independent SciPy cross-check. This is numerical evidence, not a supplier-savings claim.
-
-The formulas, and the registry for every constant the decision code is allowed to use, are in [docs/MATH.md](MATH.md). Benchmark numbers in this file come from this repository's CPU runs or from a parameterised simulator. The full boundary note is [docs/LIMITATIONS_AND_REAL_WORLD_FINDINGS.md](LIMITATIONS_AND_REAL_WORLD_FINDINGS.md). The claim-by-claim check is [docs/DATA_INTEGRITY.md](DATA_INTEGRITY.md).
-
-The hackathon text and demo script are in [docs/DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md).
+The [decision model](MATH.md) uses confirmed quotes to estimate reservation prices and rank counters by expected surplus. The [numerical audit](DECISION_STABILITY_AUDIT.md) covers replay, policy verification and a 1,000-case SciPy cross-check.
 
 ## How this project uses Nebius, NVIDIA and Tavily
 
@@ -62,47 +21,11 @@ The hackathon text and demo script are in [docs/DEVPOST_SUBMISSION.md](DEVPOST_S
 | **NVIDIA Nemotron** (open models) | Reads a supplier message and names evidence spans with a class. The default is `nvidia/nemotron-3-super-120b-a12b` on Token Factory, with one retry of the same model; `TRADEFLOW_LLM_MODEL` selects another, such as `nvidia/Nemotron-3-Ultra-550b-a55b`. The dashboard's live reader (`src/engine/quote_read.py`) uses the same key and the Super model. API attempts, including retries and optional failover, are capped per UTC day (`TRADEFLOW_LLM_DAILY_CALLS`, default from `LLM_DAILY_CALL_CAP`). A third hop on NVIDIA's hosted endpoint is **optional and off in the demo**: it opens only after Nebius itself fails (timeout, connection error, HTTP 429, HTTP 5xx, or a malformed body) and only when `NVIDIA_API_KEY` is set. Each hop has its own timeout (first hop 30 s, retry 20 s, optional NVIDIA hop 30 s) and the chain stops at a budget of 80 s (`src/config/heuristics.py`) | same | same |
 | **Tavily Search API** | The "Web evidence" card on the dashboard: cited public pages about a product's wholesale prices and MOQ (`Market prices`) or about a supplier's reviews and complaints (`Check supplier`) | `src/market/web_evidence.py`, `GET /api/v1/market/evidence`, `src/web/static/js/web_evidence.js` | `tests/test_web_evidence.py` |
 
-**How the model and the search are kept away from the price.** A price field in the model's answer is discarded. The amount is read by deterministic code from a span that occurs verbatim in the message, a second rule reader must agree before the shadow gate would accept anything, and a person confirms every number before it enters a decision. The model's second opinion can only point at one of the rule reader's own candidates. Search results are never read by a decision module: nothing in `src/engine`, `src/desk` or `src/legacy` imports the Tavily module, and `tests/test_web_evidence.py` fails if one does. Every Tavily payload is stamped `reference_only` and `influences_solver: false`, snippets are cleaned and shown as text only, and a search outage returns an explicit "unavailable" reason instead of an error. Lookups are cached and rate-limited per caller and per process to protect the search credits.
+**Price provenance.** The optional reader labels text in the supplier’s message. Rules extract amounts from those spans. The model can select a candidate found by the rules, and the buyer confirms the price. The [Tavily card](../tests/test_web_evidence.py) displays cited pages separately from the solver. Its cached, rate-limited lookups carry `reference_only` and `influences_solver: false` flags.
 
 **Environment.** `TRADEFLOW_LLM_API_KEY` (the Nebius Token Factory key), `TRADEFLOW_LLM_MODEL` (optional model override), `TRADEFLOW_LLM_DAILY_CALLS` (API attempts per UTC day per server process, including retries, default 40; `0` turns them off), `NVIDIA_API_KEY` (optional third hop; off in the demo), `TAVILY_API_KEY`. With `TRADEFLOW_LLM_API_KEY`, `NVIDIA_API_KEY` and `TAVILY_API_KEY` all unset the app still runs offline: the rule reader prefills, nothing is accepted automatically, and the Web evidence card says it is not configured. `TRADEFLOW_WEB_EVIDENCE_OFFLINE=1` switches the card off even when a key is set.
 
-**Not claimed.** The only accuracy measurement of the Nemotron reader is one small held-out test of 40 messages, not a benchmark; its numbers, weak spots and protocol are in "Honest limits" below and in [docs/QUOTE_READER_EVAL.md](QUOTE_READER_EVAL.md). Latency is measured only in that run and in three single live reads. The committed latency log from the AMD era is for the AMD endpoint. The Tavily card shows what public pages say. It does not verify a supplier and it does not validate a price.
-
-## What changed during the submission period
-
-The first commit in this repository is dated 13 October 2026, after the submission period opened on 26 August. Through 26 October there were 124 commits, summarised round by round in [STATUS.md](../STATUS.md): a keyed audit chain with signed human approval, named operator keys, deployment hardening, parser fuzzing with a ReDoS fix, and the split of the app layer. On 28 October, for this hackathon:
-
-- the Tavily web-evidence card;
-- the dashboard reader on Nemotron and Token Factory, with Super as the default model;
-- the desk showing which model read each quote and the spans it labelled;
-- the buyer's choice of the push-lower counter for a draft;
-- a sample deal and a sample message;
-- drafts that use the product name in the supplier's language;
-- a daily cap on paid model calls;
-- the reader's first-hop timeout (30 s) and a prompt that defines each label category (PR #31);
-- freight, fees and duty fields on the desk's paste form, so the ranking can use landed cost (PR #32);
-- the quote-reader evaluation on a small held-out set of 40 messages, recorded with its results files (PR #38; see Honest limits);
-- the card shows the quote validity the supplier stated and flags an expired quote; it never moves the rank, counter or draft (PR #34). Not live-tested. A validity given in working days is shown as written and not turned into a date, and two contradictory validity statements are flagged as a conflict;
-- when the model service refuses the key or the credit (HTTP 401, 402 or 403) the reader stops without a retry, pauses paid calls for 30 minutes (a restart clears the pause) and the desk says so and reads with the rules only (PR #35). Not live-tested;
-- a model second opinion: when the model's own-offer label points at exactly one of the rule reader's candidate figures, the desk shows that the model agrees, or a disagreement if the rules read another figure. It pre-selects that figure only when the rules pre-selected none, it cannot add a number, and a person confirms every figure (PR #35). Not live-tested;
-- a supplier's tier table: the desk pre-selects the row for your quantity, or warns when your order is below the smallest row; a person confirms (PR #35). Not live-tested;
-- shows minimum order and lead time; flags a minimum order above your order without moving the ranking (PR #36). Not live-tested. Conflicting statements are shown as a conflict, and a lead time in working days is shown without a day count;
-- a New deal button (PR #36). The button is present on the deployed `/desk` page; its behaviour is not live-tested;
-- technical working lines (prior, reserve, sensitivity) are folded under "How these figures were worked out", and a landed-cost line appears only when it is complete (PR #36). Not live-tested;
-- the rule reader reads a full-width full stop as a decimal mark and treats a dash rule around 转发 as the start of forwarded history (PR #33). Measured only on the same 40 messages, rules only, not held-out; not live-tested;
-- a person can type the price when it is not a clean number in the message (for example 28塊5) and quote the words it came from (PR #39, #41, #43). The typed price is recorded and shown on the card as typed by you. The server accepts it only when the quoted words appear verbatim in the supplier's message, state exactly one amount, and that amount equals the typed price inside the deal's plausible price band. The same match is checked again in the pre-send verification (code tests). Live on `d895610` (2026-10-29, single observations, not a benchmark): with the words `28塊5`, a typed 28.5 was accepted, a typed 5 got HTTP 422 `not the amount in those words (they read as 28.50)`, and a typed 25, inside the price band, was also rejected. `28块50` was read as 28.50: typed 28.5 was accepted and 28.05 rejected. The words `28塊5，起订1000把` got 422 `Quote only the words of the price; these words state 28.50 and 1000.00`. Words not in the message got 422 `Name the words in the message the typed price comes from.` Each rejected attempt left the quote in review. The code reads plain and full-width numbers (28.50, ２８．５０), colloquial yuan (28塊5, 28块5毛, 28元5角 and 28块50 all read as 28.50; 28块5毛3 as 28.53), Chinese numerals (二十八块五 reads as 28.50) and 点 as a decimal point. 28点5, 二十八点五 and 一百零五块 (105) are covered by code tests (PR #43) but were not tried live. Other forms are rejected;
-- `/version` names the deployed commit, read from Render's `RENDER_GIT_COMMIT` (PR #41, #43); live on 2026-10-29 it showed `git_sha` `d895610…`;
-- a Chinese supplier on a USD or EUR deal gets a Chinese draft (for example 每件 3.85 美元), and the pre-send verification reads 美元 and 欧元 as USD and EUR (PR #41). Not live-tested;
-- a deal with fewer than 4 suppliers (or more than 5) gets the plain message `A deal needs 4 or 5 suppliers, one per line; this has 3.` (PR #41). Observed once live: HTTP 422 with that exact text for 3 suppliers;
-- chat suppliers such as `wechat:老王` or `whatsapp:+86…` need no email address. Their drafts are never emailed, even if SMTP is on: the approved text is copied and sent by the person (PR #39). Not live-tested;
-- a deal currency of CNY, USD or EUR chosen on the form, with card amounts shown in it; a quote in another currency goes to review and the desk never converts (PR #39). Not live-tested;
-- plain-language review reasons, with the reader's original reason kept in a tooltip and in the record (PR #39). Not live-tested;
-- in the Chrome extension, a server choice, review inside the side panel, one key for every call, and the automatic read of new supplier messages.
-
-The pull requests are #18 to #53. The 29 Oct submission-readiness update additionally fixes infeasible risk limits, whole-cent risk checks, nonzero-duty landed-price conversion, walked-away supplier ranking, and retry accounting; it moves the review queue ahead of supplier cards. These corrections do not create new model-accuracy or real-savings evidence.
-
-**AI assistance.** The project's design, direction and trade-offs are the author's; AI coding tools (Cursor, Codebuff, Claude, Codex) assisted with writing code.
-<!-- TODO(owner): confirm that you reviewed the decision logic and tests before keeping the sentence "all decision logic and tests were reviewed by the author" -->
+[Quote reader evaluation](QUOTE_READER_EVAL.md) · [Integration history](archive/DESK_STATUS_2026.md) · [Hackathon submission](DEVPOST_SUBMISSION.md) · [Developer feedback](NEBIUS_NVIDIA_FEEDBACK.md)
 
 ## What is proven
 
@@ -127,7 +50,9 @@ Each desk step has a guard, a test, and a chain record. A failed check withholds
 | Live | `python scripts/desk_verify.py <base-url>` creates a deal, ingests a fixture email, confirms it, checks the chain, refuses a send without approval, then approves. Exit 0 means every check passed. |
 | Test | `python -m pytest tests` plus `python scripts/mutation_sanity.py` (30 planted bugs in `decision.py`, `reserve.py`, and `shadow.py`). |
 | Fixture | `data/hazard_ebay_bi.json` is the fitted walk-away file. The reserve prior is labelled policy until this supplier has enough of their own responses. |
-| Not claimed | No factory has closed a deal through this prototype. The eBay fit is not a Chinese factory rate. `/round`, `/negotiate`, and the v1 engines stay in `src/legacy/` and mount only when `TRADEFLOW_LEGACY=1`. |
+| Calibration | The eBay walk-away fit supplies an initial estimate. Factory-specific rates require observations from that market. |
+
+The v1 endpoints `/round` and `/negotiate` require `TRADEFLOW_LEGACY=1`.
 
 The decision formula was frozen after 27 Oct 2026. On 29 Oct a submission review found that an infeasible risk interval could still issue a counter; the safety correction in `src/engine/decision.py` now withholds both figures when no offer fits the price and risk limits. The reserve formula and fitted hazard coefficients are unchanged. Final whole-cent prices are checked again in the decision record and before send. On 28 Oct, owner-approved hackathon features were added around it: the Tavily web-evidence card, the Nemotron readers and their trace on the desk, a sample deal and message, a daily cap on paid model calls, drafts in the supplier's language, the extension's automatic read, and a desk feature where a person picks which figure goes into a draft (the default or the push-lower counter). That choice is a human event on the audit chain, and the send guard re-derives the figure from the chain at send time (`src/desk/decide.py`, `recompute.py`, `verify.py`, `service.py`). The desk card's `hazard_upper` now shows the hazard at the push-lower figure.
 
@@ -179,21 +104,9 @@ python -m src.cli --multi    # four-supplier auction
 
 The video script for this hackathon is in [docs/DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md). [docs/DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) is the click-and-narration script written for the earlier AMD-era build and is not updated for this entry. Form fields for the earlier lablab (AMD) entry: [docs/LABLAB_FORM.md](LABLAB_FORM.md). The slide deck, built for that earlier entry, is [results/pitch.pptx](../results/pitch.pptx) and [results/pitch.pdf](../results/pitch.pdf) (nine slides, rebuilt from the SUBMISSION.md outline).
 
-## Human + AI workflow
+## Market context
 
-Hybrid desk. The model reads a supplier message and may phrase a reply. The solver sets every number. The human copies the draft and sends it. The Chrome extension cannot press Send.
-
-## Market and business
-
-Target user is a hypothesis: a small cross-border seller who sources from factories and negotiates in chat.
-
-HMRC counted 334,294 UK goods importers in 2025. The non-EU SAM proxy is 132,484 to 239,616. UK goods imports from China were GBP 69.7 billion in 2025 (ONS/DBT), including precious metals and large corporates. The savings-pool ceiling of GBP 1.05 billion to GBP 2.09 billion uses a large-buyer 1.5 percent to 3 percent band. It is not a TradeFlow result. Citations, the formula, and the HS snapshot are in [docs/MARKET_ANALYSIS.md](MARKET_ANALYSIS.md).
-
-Umbrellas (HS 6601) are the demo wedge. `scripts/market_data.py` and `GET /api/v1/market` read the UN Comtrade preview for other codes. Creating a session attaches `market_context` (or an explicit unavailable state). The engine-decision card, the extension Evidence tab, and the auction summary show it as reference only: an implied customs unit value, not a price quote. The solver, the recommended price, and the circuit breaker do not read it. `tests/test_market_data.py` checks that the recommended price is identical with and without a caller-supplied block, and that a model JSON cannot set the price.
-
-Revenue model, proposed and not earned: a desk subscription, or a share of savings versus the first-round best quote. No revenue is claimed.
-
-Competitors with a public price: Accio and Alibaba RFQ (free for buyers). Pactum, Keelvar, Fairmarkit, Jaggaer, Zycus, and Globality are quote-based.
+The desk displays UN Comtrade reference values for the selected customs code through `GET /api/v1/market`. These aggregate values stay outside the price solver and circuit breaker. See [market analysis](MARKET_ANALYSIS.md) for sources, assumptions and market sizing.
 
 ## Public demo
 
@@ -275,55 +188,47 @@ Tests cover an in-process IMAP server, the mock chat import, the price and appro
 
 On Render's free plan the disk is ephemeral, so `TRADEFLOW_DESK_DB` does not survive spin-down unless a disk is attached. The desk is built to stay inside the same 512 MB instance as the rest of the app.
 
-## Honest limits
+## Operating limits
 
-- *Proven in this repository (2026-10-28):* the decision core, the audit chain, the fail-closed quote-reading gates and the Tavily card are covered by tests that run offline or with fakes (see "What is proven" above). The request path to Token Factory and the Nemotron failover chain are in code and tested with fake endpoints.
-- *Checked live, three times, one quote read each (not benchmarks):* on 2026-10-28 (1) the Token Factory quote reader and the Tavily call were each exercised once on the demo with the Ultra default of that time; (2) one sample message was read on Super (`nvidia/nemotron-3-super-120b-a12b`) before any prompt change: the first attempt timed out at the then 12.0 s limit, the retry succeeded in 11.2 s, and the model labelled the supplier's own "我们正品单价 27.80 元/把" as `our_price_echo`, not `own_unit_offer` (a mislabel; its "隔壁厂给你 24 元那是次料" as `rival_price` was right); (3) after PR #31, the same sample message was read once more on Super with exactly one attempt (12.26 s, status ok, no timeout or retry), and this time 27.80 was labelled `own_unit_offer`. In every run the quote went to human review ("more than one price", a reason from the deterministic rule reader seeing two prices, not from a model label), no draft or counter was created, and the amount comes from the deterministic reader. What changed between (2) and (3): the extraction prompt now defines each label category (including that a price said right after a rival's price is the supplier's own offer), and the first-hop timeout is 30 s, the retry 20 s and the chain budget 80 s (were 12 s, 15 s and 57 s). Only this one sample was re-checked. The sample resembles two held-out evaluation items that the change exposed, so (3) is not a held-out result; it is one observation, not an accuracy or latency measurement. Details: "Single live check" in [docs/DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md).
-- **A small held-out test (40 messages), not a benchmark.** On 2026-10-28 we ran 40 short supplier messages written for this test through the rule reader and through Nemotron Super (`nvidia/nemotron-3-super-120b-a12b`, one run, [docs/QUOTE_READER_EVAL.md](QUOTE_READER_EVAL.md), results in `results/quote_reader_eval.json`). They are original sentences, not real supplier mail, and the labels are the author's own reading. 22 messages carry one current CNY unit offer; 18 should be left for a person. Rules: 14 correct, 2 wrong, 7 missed (sent to review), 17 held for a person. Super alone, with the amount read by code from the span the model labelled as the supplier's own offer: 20 correct, 2 wrong, 2 missed, 16 held. The desk's gate (rules and model must agree): 14 correct, 1 wrong, 8 missed, 17 held. One call per message took a median of 3.9 s and at most 8.3 s. Two of the messages (`zh_rival_then_own`, `en_rival_then_own`) are exposed items: they resemble the sample that led to the prompt change in PR #31, so they are not clean for the model. Without them (38 messages): rules 14/2/5/17, Super alone 18/2/2/16, gate 14/1/6/17 (correct/wrong/missed/held). **Weak spots.** A forwarded old quote (`zh_forward_old`, 31.00) was read as the current offer by the rules and by the model, so the gate was wrong on it too. The rules read full-width `２８．５０元` as 50. Super alone also read a price with no currency (`en_no_currency`, 27.5) that should have been left for a person; the desk's gate adds currency and per-piece tests that this script does not apply, and how often they would have stopped it was not measured. **What PR #33 changed.** The rules now read a full-width full stop as a decimal mark and treat a dash rule around 转发 as the start of forwarded history. The rules-only re-run after that fix is 15 correct, 0 wrong, 7 missed, 18 held ([results/quote_reader_eval_rules_after_fix.json](../results/quote_reader_eval_rules_after_fix.json)). That figure is not held-out, because the two fixes were made after looking at two items of this set; it is the rules only, with no new model run, and the model's column above is unchanged. The model alone still reads the forwarded 31.00; on the desk a person confirms.
-- *Not yet proven:* that the reader generalises beyond that small test (40 invented messages, one run of one model, no real supplier mail), latency beyond these single calls and that run, and that the label is stable across messages. No accuracy or latency benchmark is committed, and none is claimed here. No factory has closed a deal through this prototype.
+The [quote reader evaluation](QUOTE_READER_EVAL.md) used 40 author-written messages. The three service checks on 28 October 2026 each used one sample quote. The Super model initially mislabeled the supplier’s offer and identified it correctly after a prompt change. The [evaluation](../results/quote_reader_eval.json) records the separate 40-message run. The timings describe individual calls. Currency and chat handling, tiered prices, minimum quantities and full-width characters were checked offline.
+
 <!-- Live run 1 (single check, Ultra, not a benchmark): 2026-10-28 about 12:17 London (UTC), live demo https://tradeflow-ai-demo.onrender.com running master commit 5c0321830e5cadb7a4571fbe9ca46fe510017895. Nebius Token Factory: one sample quote (fictional example.test suppliers); recorded extractor attempt: provider nebius, model nvidia/Nemotron-3-Ultra-550b-a55b, status ok, latency 1.83 s (one call). That run used Ultra because it was the default of master 5c03218 at the time. Tavily: GET /api/v1/market/evidence?kind=market&product=... returned HTTP 200, status ok, 5 results, about 2.3 s (one call). -->
 <!-- Live run 2 (single check, Super, before the prompt change, not a benchmark): 2026-10-28, demo on master 10868aa, one sample deal and one pasted sample message to supplier A. Provider Nebius Token Factory, model nvidia/nemotron-3-super-120b-a12b; first attempt timed out at 12.0 s, retry of the same model succeeded in 11.2 s. Labels: rival_price (correct) and our_price_echo for the supplier's own offer (a mislabel). Quote went to review ("more than one price"); llm_price_ignored true; audit verify ok (8 entries); /health llm.model_calls_today 0 -> 1 of cap 40. Token usage not measured. -->
 <!-- Live run 3 (single check, Super, after PR #31, not a benchmark and not a held-out result): 2026-10-28, demo on master 1b4dc05, one sample deal and one pasted (source paste) sample message. Provider Nebius Token Factory, model nvidia/nemotron-3-super-120b-a12b, exactly one attempt, status ok, latency 12.26 s; no timeout, retry or failover. Total time 12.3 to 20.8 s (snapshot pending at 10.4 s, finished at the 20.8 s poll). Labels: "隔壁厂给你 24 元" rival_price; "我们正品单价 27.80 元/把" own_unit_offer (correct this time; last time our_price_echo); "起订 1000 把" other; "15 天出货" other. Quote still went to human review, reason "more than one price" (from the deterministic rule reader), suggested token 27.80, candidates 27.80 and 24; no draft or counter until a person confirms; llm_price_ignored true; audit verify ok (8 entries, no broken sequence); /health llm.model_calls_today 0 -> 1 of cap 40. One sample after the prompt was changed in response to run 2's mislabel; it resembles the two exposed held-out items. The Super eval run is still pending. -->
-**Limits for real use** (each checked against the code on master `d895610`):
+**Desk behavior** (code review at `d895610`, including currency and chat handling):
 
-- A deal is opened in CNY, USD or EUR (a choice on the form). A quote in another currency goes to review; the desk never converts. Not live-tested (PR #39).
-- A supplier is an email address or a chat contact (`wechat:`, `whatsapp:`). The desk never emails a chat contact's draft: a person copies the text and sends it. Not live-tested (PR #39).
-- A person confirms every price. Normally the figure is one the code read from the message. A typed price is the person's own entry, accepted only when the quoted words appear verbatim in the message, state exactly one amount, and that amount equals the typed one inside the plausible band. This is checked when the price is confirmed and again before send (PR #41, #43); the confirm-time refusals were seen live on `d895610` (see the feature list). It is recorded and shown as typed, and the send-time checks still compare the draft with the confirmed amount (PR #39). Words in other forms are refused, so the person quotes the price words alone. 28点5, 二十八点五 and 一百零五块 are read in code tests only, not tried live.
+- A deal is opened in CNY, USD or EUR (a choice on the form). A quote in another currency goes to review; the desk never converts.
+- A supplier is an email address or a chat contact (`wechat:`, `whatsapp:`). The desk never emails a chat contact's draft: a person copies the text and sends it.
+- A person confirms every price. Normally the figure is one the code read from the message. A typed price is the person's own entry, accepted only when the quoted words appear verbatim in the message, state exactly one amount, and that amount equals the typed one inside the plausible band. This is checked when the price is confirmed and again before send (PR #41, #43); the confirm-time refusals were seen live on `d895610`. It is recorded and shown as typed, and the send-time checks still compare the draft with the confirmed amount (PR #39). Words in other forms are refused, so the person quotes the price words alone. 28点5, 二十八点五 and 一百零五块 are read in code tests only, not tried live.
 - Quotes are ranked on the confirmed unit price. Landed cost is used only when freight, fees and duty are entered for every quoted supplier. Tax-included or tax-excluded status is not compared. A minimum order and a lead time are read from the message and shown with the words they came from, and a minimum order above your order is flagged, but neither changes the ranking, the counter or the draft (PR #36).
-- The rule reader is still limited. In the held-out test it left 7 of the 22 labelled offers for a person (colloquial 块, a rival's price first, 每把 before the number, the buyer's figure echoed first, a discount-derived price, a message split over several lines). PR #33 fixed only the two wrong reads that set found, and it is not held-out for the rules; other forwarded-quote layouts and other full-width forms have not been tested. A person still confirms every figure and can miss a wrong one. See [docs/QUOTE_READER_EVAL.md](QUOTE_READER_EVAL.md).
+- In the held-out test the rule reader left 7 of the 22 labelled offers for a person (colloquial 块, a rival's price first, 每把 before the number, the buyer's figure echoed first, a discount-derived price, a message split over several lines). PR #33 fixed only the two wrong reads that set found, and it is not held-out for the rules; other forwarded-quote layouts and other full-width forms have not been tested. A person still confirms every figure and can miss a wrong one. See [docs/QUOTE_READER_EVAL.md](QUOTE_READER_EVAL.md).
 - A tier table is read only when every priced line has a quantity, every row has one price in the deal's currency and the rows do not overlap. Then the row for your quantity is pre-selected and a person confirms it. Any other table keeps the rule reader's pre-selection, which is the first row.
 - With one confirmed quote, the default draft equals that supplier's own ask, unless the person picks the push-lower counter.
 - The model is a second opinion. It can only point at one of the rule reader's own candidate figures. The desk pre-selects that figure only when the rules pre-selected none, and otherwise shows a disagreement. It never supplies a number, never confirms one, and the counter and draft come only from figures a person confirmed.
 - The Chrome extension was tested only on a simulated chat page, not on real 1688, Alibaba, WhatsApp or WeChat pages.
 - Model API attempts, including retries, are capped at 40 per UTC day, counted in memory per server process; a restart resets the count. If the model service refuses the key or the credit (HTTP 401, 402 or 403), paid calls pause for 30 minutes and the desk reads with the rules only.
 - Deals live in the demo database on an ephemeral disk, so a restart or a cold start of the demo service loses them. The New deal button only leaves the current deal; the deal stays in the database until a restart.
-- Technical wording (prior, reserve, sensitivity) is folded under "How these figures were worked out", not removed or rewritten.
+- Open **How these figures were worked out** to see the prior, reserve and sensitivity estimates.
 - The live demo accepts unsigned approval clicks and has no SMTP configured, so nothing is ever emailed (see "Approval and sending on the demo"). Real use needs a pinned approver public key (`TRADEFLOW_APPROVAL_PUBKEY`), signing with `python -m src.desk.approval_signing`, and an SMTP configuration (`DESK_SMTP_SEND=1`, `SMTP_HOST`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`).
-- No closed-loop purchase. Supplier lines in the stress transcript are a script.
+- The stress transcript uses scripted supplier replies. It tests the workflow through draft approval.
 - Synthetic self-play ([results/self_play_benchmark.md](../results/self_play_benchmark.md), 20 matches × 5 archetypes, seed 42) is a parameterised simulator. Engine savings in that table run from **8.8% to 20.0%** versus the walk-away ceiling used by that table. Against the Hard-Bargainer the engine's 8.8% is behind the fixed 5%-per-round baseline's 9.2%. Seed 42 reproduces that table; it is not a variance estimate. It is not the auction headline.
 - The real-model log in the AMD section below is a different experiment. Against a Bluffing Hardliner the recorded deal rate is 61.11%, with 0 budget violations in 94 completed matches.
-- Held-out accuracy of the on-device intent model on the synthetic set is **63.08%** (195 of 500 held out). An older 92% figure was a training-set score.
+- Held-out accuracy of the on-device intent model on the synthetic set is **63.08%** (195 of 500 held out).
 - Stage-2 is off the synchronous round path by default because the recorded AMD calls average 16.81 s. AMD live mode is a separate request with a timeout and an offline fallback label. No committed Gemma latency.
 - What was checked, and what was not: [docs/VERIFICATION.md](VERIFICATION.md). `python scripts/check_claims.py` fails if a number in this file or in the archived AMD submission (docs/archive/AMD_SUBMISSION.md) drifts from its source, and if a doc states an MI300X figure that is not in `results/mi300x_roofline.json`.
-- The Evolus client is an optional email-draft adapter. The Evolus workflow was not created. This submission is not a second hackathon track.
+- The optional Evolus email-draft adapter requires a separately configured workflow.
 
 Hackathon text, demo script and judge steps: [docs/DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md). The earlier lablab (AMD) submission copy, a 3–5 minute demo script and a slide outline: [SUBMISSION.md](archive/AMD_SUBMISSION.md).
 
 ## Earlier AMD Developer Hackathon build
 
-Everything in this section describes the earlier target of this repository, the AMD Developer Hackathon ACT III (online phase 12–18 October 2026, concluded). It is kept for the record and because `scripts/check_claims.py` checks its figures. It is **not** the Nebius x NVIDIA entry: the AMD tokenfactory, `Gemma-4-31B-IT` and `Qwen3.8-Flash-Next` named here are not the Token Factory and Nemotron path described at the top of this file. No lablab submission record for this project has been located, and no prize or placement is claimed.
-
-### Earlier roadmap (AMD era)
-
-Roadmap: deploy the offline demo, turn on AMD live mode only when `VLLM_API_KEY` is a real secret, publish extraction accuracy only after a logged Gemma run, and keep the human on the send button.
+These results cover the October 2026 AMD experiments. For the current negotiation policy and baselines, see the [Core v3 evaluation](NEGOTIATION_LAB.md#evaluation).
 
 ### Earlier AMD-endpoint rate cap on the demo
 
 Routes that can call the AMD endpoint (`POST /api/v1/quotes/read` with AMD live mode, and `POST /api/v1/classify/semantic` when stage 2 is requested) are capped in-process at 8 requests a minute per client address and 30 an hour for the whole process. A 429 does not echo the quote or any credential. With no real `VLLM_API_KEY`, those routes stay on the offline reader and the cap is not consumed.
 
 ### AMD integration
-
-Three buckets. They are not interchangeable.
 
 **Verified.** A committed log, [results/real_llm_benchmark_100.json](../results/real_llm_benchmark_100.json), records completed calls to the AMD tokenfactory base `https://developer.amd.com.cn/radeon/api/v1` (2026-10-15, model `Qwen3.8-Flash-Next`, 348 calls, average latency 16.81 s, cost $0.108444). That file does not store an HTTP status code. The default model for a new Stage-2 call is `Gemma-4-31B-IT`. Set `VLLM_MODEL=Qwen3.8-Flash-Next` to select the logged model again. No committed Gemma latency. `python scripts/verify_amd_endpoint.py` writes `results/amd_endpoint_evidence.json` (gitignored). That file is generated by the script and is not committed unless present. With a real key it GETs `/models` and POSTs one short chat, and the file records chat status and latency. `status: ok` means that process received HTTP 200. The probe is not a quote extraction, and it does not prove which GPU served the request. `skipped_no_credentials` is not a successful check. The key is not written to the file. `--no-chat` lists models only.
 

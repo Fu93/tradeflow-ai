@@ -1,0 +1,918 @@
+{
+  "simulation": true,
+  "summary": {
+    "before": {
+      "updated": {
+        "cost": 845.9355555555555,
+        "walks": 381
+      },
+      "frozen": {
+        "cost": 848.17,
+        "walks": 360
+      },
+      "rolling": {
+        "cost": 847.5327777777778,
+        "walks": 368
+      }
+    },
+    "shift": {
+      "updated": {
+        "cost": 873.4255555555555,
+        "walks": 428
+      },
+      "frozen": {
+        "cost": 843.8044444444445,
+        "walks": 392
+      },
+      "rolling": {
+        "cost": 843.8044444444445,
+        "walks": 392
+      }
+    },
+    "after": {
+      "updated": {
+        "cost": 845.5733333333333,
+        "walks": 398
+      },
+      "frozen": {
+        "cost": 847.3866666666667,
+        "walks": 380
+      },
+      "rolling": {
+        "cost": 847.3866666666667,
+        "walks": 380
+      }
+    },
+    "all": {
+      "updated": {
+        "cost": 854.9781481481482,
+        "walks": 1207
+      },
+      "frozen": {
+        "cost": 846.4537037037037,
+        "walks": 1132
+      },
+      "rolling": {
+        "cost": 846.2412962962962,
+        "walks": 1140
+      }
+    }
+  },
+  "runs": [
+    {
+      "seed": 3305,
+      "block_size": 200,
+      "blocks": [
+        {
+          "used": "updated",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00065,
+                  "ci95": [
+                    -0.00566,
+                    0.00435
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 850.905,
+            "frozen": 849.815,
+            "rolling": 850.905
+          },
+          "any_walk": {
+            "updated": 44,
+            "frozen": 39,
+            "rolling": 44
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00277,
+                  "ci95": [
+                    -0.00842,
+                    0.00289
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 842.495,
+            "frozen": 844.54,
+            "rolling": 844.54
+          },
+          "any_walk": {
+            "updated": 33,
+            "frozen": 31,
+            "rolling": 31
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.00323,
+                  "ci95": [
+                    -0.00185,
+                    0.00832
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 851.695,
+            "frozen": 851.005,
+            "rolling": 851.005
+          },
+          "any_walk": {
+            "updated": 55,
+            "frozen": 51,
+            "rolling": 51
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "midpoint",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00804,
+                  "ci95": [
+                    -0.01429,
+                    -0.0018
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 865.895,
+            "frozen": 831.325,
+            "rolling": 831.325
+          },
+          "any_walk": {
+            "updated": 36,
+            "frozen": 29,
+            "rolling": 29
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "midpoint",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00807,
+                  "ci95": [
+                    -0.01462,
+                    -0.00151
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 868.275,
+            "frozen": 839.77,
+            "rolling": 839.77
+          },
+          "any_walk": {
+            "updated": 48,
+            "frozen": 43,
+            "rolling": 43
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "midpoint",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.01295,
+                  "ci95": [
+                    -0.01918,
+                    -0.00672
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 872.525,
+            "frozen": 844.155,
+            "rolling": 844.155
+          },
+          "any_walk": {
+            "updated": 47,
+            "frozen": 44,
+            "rolling": 44
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00186,
+                  "ci95": [
+                    -0.00689,
+                    0.00317
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 841.6,
+            "frozen": 844.275,
+            "rolling": 844.275
+          },
+          "any_walk": {
+            "updated": 44,
+            "frozen": 43,
+            "rolling": 43
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.0023,
+                  "ci95": [
+                    -0.0017,
+                    0.00631
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 837.435,
+            "frozen": 839.485,
+            "rolling": 839.485
+          },
+          "any_walk": {
+            "updated": 48,
+            "frozen": 49,
+            "rolling": 49
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00404,
+                  "ci95": [
+                    -0.00915,
+                    0.00108
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 850.365,
+            "frozen": 851.89,
+            "rolling": 851.89
+          },
+          "any_walk": {
+            "updated": 44,
+            "frozen": 42,
+            "rolling": 42
+          }
+        }
+      ]
+    },
+    {
+      "seed": 3306,
+      "block_size": 200,
+      "blocks": [
+        {
+          "used": "updated",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.00489,
+                  "ci95": [
+                    -8e-05,
+                    0.00987
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 846.245,
+            "frozen": 847.26,
+            "rolling": 846.245
+          },
+          "any_walk": {
+            "updated": 44,
+            "frozen": 43,
+            "rolling": 44
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.00213,
+                  "ci95": [
+                    -0.00296,
+                    0.00721
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 837.42,
+            "frozen": 838.87,
+            "rolling": 838.87
+          },
+          "any_walk": {
+            "updated": 32,
+            "frozen": 32,
+            "rolling": 32
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.00091,
+                  "ci95": [
+                    -0.00405,
+                    0.00587
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 852.315,
+            "frozen": 858.74,
+            "rolling": 858.74
+          },
+          "any_walk": {
+            "updated": 47,
+            "frozen": 51,
+            "rolling": 51
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "midpoint",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.01283,
+                  "ci95": [
+                    -0.01922,
+                    -0.00645
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 868.73,
+            "frozen": 838.185,
+            "rolling": 838.185
+          },
+          "any_walk": {
+            "updated": 49,
+            "frozen": 48,
+            "rolling": 48
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "midpoint",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00967,
+                  "ci95": [
+                    -0.01598,
+                    -0.00336
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 879.485,
+            "frozen": 852.29,
+            "rolling": 852.29
+          },
+          "any_walk": {
+            "updated": 55,
+            "frozen": 52,
+            "rolling": 52
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "midpoint",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00025,
+                  "ci95": [
+                    -0.00747,
+                    0.00696
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 879.45,
+            "frozen": 845.15,
+            "rolling": 845.15
+          },
+          "any_walk": {
+            "updated": 48,
+            "frozen": 43,
+            "rolling": 43
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00209,
+                  "ci95": [
+                    -0.00631,
+                    0.00214
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 843.08,
+            "frozen": 846.0,
+            "rolling": 846.0
+          },
+          "any_walk": {
+            "updated": 39,
+            "frozen": 39,
+            "rolling": 39
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.0063,
+                  "ci95": [
+                    -4e-05,
+                    0.01265
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 842.42,
+            "frozen": 842.88,
+            "rolling": 842.88
+          },
+          "any_walk": {
+            "updated": 43,
+            "frozen": 39,
+            "rolling": 39
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.00035,
+                  "ci95": [
+                    -0.00421,
+                    0.00491
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 862.925,
+            "frozen": 859.215,
+            "rolling": 859.215
+          },
+          "any_walk": {
+            "updated": 58,
+            "frozen": 52,
+            "rolling": 52
+          }
+        }
+      ]
+    },
+    {
+      "seed": 3307,
+      "block_size": 200,
+      "blocks": [
+        {
+          "used": "updated",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.0051,
+                  "ci95": [
+                    -1e-05,
+                    0.01021
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 836.665,
+            "frozen": 842.475,
+            "rolling": 836.665
+          },
+          "any_walk": {
+            "updated": 37,
+            "frozen": 35,
+            "rolling": 37
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.00367,
+                  "ci95": [
+                    -0.00121,
+                    0.00855
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 845.94,
+            "frozen": 847.365,
+            "rolling": 847.365
+          },
+          "any_walk": {
+            "updated": 43,
+            "frozen": 38,
+            "rolling": 38
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00165,
+                  "ci95": [
+                    -0.00714,
+                    0.00385
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 849.74,
+            "frozen": 853.46,
+            "rolling": 853.46
+          },
+          "any_walk": {
+            "updated": 46,
+            "frozen": 40,
+            "rolling": 40
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "midpoint",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.0075,
+                  "ci95": [
+                    -0.01391,
+                    -0.0011
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 886.545,
+            "frozen": 852.595,
+            "rolling": 852.595
+          },
+          "any_walk": {
+            "updated": 52,
+            "frozen": 43,
+            "rolling": 43
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "midpoint",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00843,
+                  "ci95": [
+                    -0.01493,
+                    -0.00192
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 867.06,
+            "frozen": 844.48,
+            "rolling": 844.48
+          },
+          "any_walk": {
+            "updated": 44,
+            "frozen": 39,
+            "rolling": 39
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "midpoint",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": -0.00771,
+                  "ci95": [
+                    -0.01375,
+                    -0.00166
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 872.865,
+            "frozen": 846.29,
+            "rolling": 846.29
+          },
+          "any_walk": {
+            "updated": 49,
+            "frozen": 51,
+            "rolling": 51
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.00478,
+                  "ci95": [
+                    -0.00065,
+                    0.0102
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 841.95,
+            "frozen": 848.325,
+            "rolling": 848.325
+          },
+          "any_walk": {
+            "updated": 39,
+            "frozen": 38,
+            "rolling": 38
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.00015,
+                  "ci95": [
+                    -0.00479,
+                    0.00509
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 840.965,
+            "frozen": 844.55,
+            "rolling": 844.55
+          },
+          "any_walk": {
+            "updated": 38,
+            "frozen": 37,
+            "rolling": 37
+          }
+        },
+        {
+          "used": "frozen",
+          "regime": "standard",
+          "check": {
+            "selected": "frozen",
+            "training": 0,
+            "validation": 200,
+            "challengers": {
+              "updated": {
+                "supported": 200,
+                "gain": {
+                  "mean": 0.00367,
+                  "ci95": [
+                    -0.00239,
+                    0.00972
+                  ]
+                }
+              }
+            }
+          },
+          "mean": {
+            "updated": 849.42,
+            "frozen": 849.86,
+            "rolling": 849.86
+          },
+          "any_walk": {
+            "updated": 45,
+            "frozen": 41,
+            "rolling": 41
+          }
+        }
+      ]
+    }
+  ]
+}

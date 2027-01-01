@@ -724,3 +724,36 @@ LEGACY_BETA_CF_TINY = 1e-30
 # layer depend on the engine while `hazard_fit` imports this module at module
 # scope — a real cycle, hidden by a function-level import and a bare `except`.
 # This module is now configuration only: it imports nothing from src.
+
+# Rationale: v3 discrete bid sizes in percent of the latest comparable ask.
+V3_BID_PERCENT = (75, 80, 85, 90, 95, 98)
+# Rationale: exact integer denominator for percentage calculations.
+V3_PERCENT_SCALE = 100
+# Rationale: bound the branching cost of receding-horizon search.
+V3_DEPTH = 3
+# Rationale: equally weighted hypotheses about floor / opening, before evidence.
+V3_FLOORS = (0.70, 0.78, 0.84, 0.90, 0.96, 1.00)
+# Rationale: probability of holding out even above the floor, by supplier style.
+V3_HOLDOUT = (0.12, 0.55)
+# Rationale: distance below ask used to scale conditional walk risk.
+V3_GAP_SCALE = 0.25
+# Rationale: conditional exit probability at a full reference gap for a firm seller.
+V3_WALK = 0.40
+# Rationale: keep both concession categories possible under model error.
+V3_NOISE = 0.05
+# Rationale: projected modest and substantial cuts as fractions of the bid gap.
+V3_CUTS = (0.10, 0.55)
+
+# Rationale: bound retained public forecast menus in the offline market search.
+MARKET_CACHE_SIZE = 4096
+
+# Shadow package funding uses ACT/365 simple interest at an annual basis-point rate.
+PACKAGE_YEAR_DAYS = 365
+BASIS_POINTS_PER_UNIT = 10_000
+
+# Rationale: assumed joint probabilities of a positive volume reply and each
+# value regime in the research arm. No paid question in the review pilot.
+PILOT_STRONG_REPLY = 0.12
+PILOT_WEAK_REPLY = 0.04
+# Rationale: with fewer than thirty replies, back off to the wider market cell.
+PILOT_FIELD_SUPPORT = 30

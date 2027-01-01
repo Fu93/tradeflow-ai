@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>TradeFlow AI · 100 件商品，該跟誰買？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2ee;color:#142f38;font:16px/1.55 Arial,"Noto Sans CJK TC",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:24px auto;max-width:850px;background:white;border-top:6px solid #007263;padding:4% 5%;padding:clamp(18px,5vw,52px)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-size:22px;font-weight:bold;letter-spacing:-.04em}
+em{color:#007263;font-style:normal}
+header span,footer,small{font-size:13px;font-weight:500;letter-spacing:.01em;color:#455f65}
+button{padding:6px 12px;color:#006556;border:1px solid #8eafa5;background:white;border-radius:7px;cursor:pointer;font:inherit;font-size:14px}
+button:hover{background:#eafff3}
+h1{font-size:clamp(27px,4vw,37px);line-height:1.2;letter-spacing:-.04em;margin:28px 0 12px}
+h2{margin:25px 0 10px;font-size:21px;line-height:1.3}
+h2 em{font-size:15px;margin-right:13px;border-bottom:2px solid #68b5a2;padding-bottom:2px}
+p{margin:6px 0 0;color:#354f58}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{text-align:right;padding:7px 12px;border-bottom:1px solid #dae5e0}
+th:first-child,td:first-child{text-align:left;width:44%}
+td small{display:block}
+thead th{color:#435c62;font-size:14px;background:#f3f6f4}
+tfoot th{background:#e4f5ef;color:#075646;font-size:17px}
+tfoot .win{background:#006958;color:white}
+.row{margin:15px 0 6px}
+input{width:100%;accent-color:#007263;cursor:pointer;margin:7px 0}
+output{color:#006958;font-weight:700}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
+article{background:#eef4f1;padding:11px 14px;border-radius:8px}
+article:last-child{background:#d9f4e4}
+article b{font-size:20px;display:block;line-height:1.5}
+article b span{color:#157663}
+aside{background:#142f38;color:white;border-radius:10px;padding:18px 22px;margin:22px 0}
+aside output{color:#c1fa87}aside input{accent-color:#c1fa87}aside b{font-size:18px;color:#c1fa87}
+aside p{color:white}
+footer{border-top:1px solid #bfd3cc;padding-top:13px;margin-top:22px}
+a{color:#006958;text-underline-offset:3px}
+html[lang=en] .zh,html[lang=zh-Hant] .en,.paper{display:none}
+@media(max-width:620px){
+ main{margin:0 auto}header span{display:none}header{font-size:19px}
+ td,th{padding:6px 4px;font-size:13px}tfoot th{font-size:14px}td small{font-size:12px}
+ .timeline{grid-template-columns:1fr}article{display:flex;justify-content:space-between;align-items:center;gap:4px}
+ article b{font-size:17px}footer,.row{flex-wrap:wrap}h2{font-size:19px}
+}
+@page{size:A4;margin:0}
+@media print{
+ .interactive,button{display:none}.paper{display:block}
+ body{font-size:11pt;background:white;line-height:1.5}
+ main{padding:11mm 14mm;margin:0;max-width:none}
+ h1{margin-top:7mm;font-size:24pt}h2{margin-top:5mm;font-size:15pt}
+ table{font-size:10.5pt}td,th{padding:5px 11px}
+ aside{margin:5mm 0;padding:4mm 5mm}
+ footer{position:absolute;bottom:10mm;left:14mm;right:14mm;font-size:9pt}
+}
+</style>
+<main>
+<header><div>TradeFlow <em>AI</em></div>
+<span class="zh">採購決策練習　／　模擬訂單 · 美元</span><span class="en">Procurement case study　/　Simulation · USD</span>
+<button id="language">English</button></header>
+<h1 class="zh">買 100 件商品，你會跟誰買？</h1>
+<h1 class="en">You need 100 units. Who gets the order?</h1>
+<p class="zh">你希望 21 天內收到貨。A 的單價低，B 能早點交貨。TradeFlow 幫你算清楚整筆帳，找出可以談的條件，再由你決定何時成交。</p>
+<p class="en">You want delivery within 21 days. A offers a lower price. B can deliver sooner. TradeFlow compares the full cost and suggests what to negotiate. You decide when to buy.</p>
+<h2><em>01</em><span class="zh">現在買，哪一家比較划算？</span><span class="en">Which offer costs less today?</span></h2>
+<table>
+<thead><tr><th><span class="zh">整筆訂單</span><span class="en">Order cost</span></th><th><span class="zh">供應商 A</span><span class="en">Supplier A</span></th><th><span class="zh">供應商 B</span><span class="en">Supplier B</span></th></tr></thead>
+<tbody>
+<tr><td><span class="zh">100 件貨款</span><span class="en">Goods × 100</span></td><td>$940.00<small>$9.40 × 100</small></td><td>$950.00<small>$9.50 × 100</small></td></tr>
+<tr><td><span class="zh">運費</span><span class="en">Freight</span></td><td>$48.40</td><td>$39.74</td></tr>
+<tr><td><span class="zh">晚到 5 天的損失</span><span class="en">Five days late</span></td><td id="loss">$17.50</td><td>—</td></tr>
+<tr><td><span class="zh">提早付款的資金成本</span><span class="en">Cost of paying early</span></td><td>—</td><td>$3.13</td></tr>
+</tbody><tfoot><tr><th scope="row"><span class="zh">總成本</span><span class="en">Total</span></th><th id="a">$1,005.90</th><th id="b" class="win">$992.87</th></tr></tfoot>
+</table>
+<div class="interactive">
+<div class="row"><label for="days"><span class="zh">如果晚到一天，會損失多少？</span><span class="en">What does one day of delay cost you?</span> <output id="rate" for="days">$3.50</output></label>
+<button id="reset"><span class="zh">還原案例</span><span class="en">Reset</span></button></div>
+<input type="range" id="days" min="0" max="800" step="10" value="350">
+<p id="difference" aria-live="polite"></p>
+</div>
+<div class="paper">
+<p class="zh">假設晚到一天損失 3.50 美元，選 B 省 <b>13.03 美元</b>。如果晚到沒有損失，則是 A 便宜 4.47 美元。決定選誰的關鍵在於這批貨有多急。</p>
+<p class="en">At $3.50 per day of delay, B saves <b>$13.03</b>. If waiting costs nothing, A saves $4.47. How urgently you need the goods changes which offer is better.</p>
+</div>
+<h2><em>02</em><span class="zh">如果願意多等一週，能換到折扣嗎？</span><span class="en">Can a week of flexibility earn a discount?</span></h2>
+<p class="zh">原案例中，B 第 10 天就能交貨。買方願意等到第 17 天，仍比目標早 4 天。每次 B 回覆，TradeFlow 都會重新比較直接買和再談一次的成本。</p>
+<p class="en">In the original case, B can deliver on day 10. The buyer offers day 17, still four days early. After each reply, TradeFlow weighs buying now against another bid.</p>
+<p class="zh">打撲克看不到底牌，議價也看不到底價。TradeFlow 用 Python 把模擬談判整理成表，再按雙方價差、讓步幅度和交期條件，估算下一次出價有多大機會成交。</p>
+<p class="en">A poker player reads bets to infer hidden cards. Here you see price cuts. TradeFlow uses Python to estimate acceptance from simulations with similar gaps, concessions and delivery terms.</p>
+<div class="timeline">
+<article><small class="zh">第一輪　出價 → B 還價</small><small class="en">1 · Bid → B counters</small><b>$7.12 <span>→</span> $8.85</b></article>
+<article><small class="zh">第二輪　出價 → B 還價</small><small class="en">2 · Bid → B counters</small><b>$7.52 <span>→</span> $7.99</b></article>
+<article><small class="zh">第三輪　B 接受出價</small><small class="en">3 · B accepts</small><b>$7.83 <span>✓</span></b></article>
+</div>
+<p class="zh">這筆模擬訂單以每件 7.83 美元成交。貨款 783 美元，加上運費 39.74 美元和資金成本 4.38 美元，總共 <b>827.12 美元</b>。</p>
+<p class="en">B takes $7.83 per unit. The buyer pays $783 for the goods, $39.74 for freight and $4.38 for financing, bringing the simulated order to <b>$827.12</b>.</p>
+<aside><b class="zh">03　像打撲克一樣算期望值</b><b class="en">03　Playing the odds on the last bid</b>
+<p class="zh">接受每件 7.99 美元，整單成本是 843.21 美元。改出 7.83 美元，79 筆相似模擬有 72 筆成交。如果沒談成，B 和 C 的報價到期，改向 A 買要 1,005.90 美元。</p>
+<p class="en">Buying at $7.99 costs $843.21 in total. A $7.83 bid worked in 72 of 79 similar simulations. If it failed, B and C would expire and A would cost $1,005.90.</p>
+<p class="paper">(72 × $827.12 + 7 × $1,005.90) ÷ 79 ≈ <b>$842.96</b></p>
+<div class="interactive">
+<div class="row">
+<label for="wins"><span class="zh">假設 79 次裡成交幾次？</span><span class="en">How many deals in 79 tries?</span> <output for="wins" id="count"></output></label>
+<button id="restore"><span class="zh">還原估計</span><span class="en">Reset estimate</span></button>
+</div>
+<input id="wins" type="range" min="0" max="79" step="1" value="72">
+<p id="formula"></p>
+<p id="advice" aria-live="polite"></p>
+</div>
+</aside>
+<p class="zh"><b>值得再談嗎？</b> 按原本的估計，再談一次平均只省 0.25 美元。如果 79 次裡少成交一次，平均成本就升到 845.22 美元，直接買更划算。</p>
+<p class="en"><b>Worth the risk?</b> The original estimate favors bidding by just $0.25 on average. One fewer deal in 79 raises the cost to $845.22. Buying now wins.</p>
+<footer><span class="zh">模擬採購　／　買方決定是否下單</span><span class="en">Simulated purchase　/　Buyer makes the final call</span><a href="https://github.com/Fu93/tradeflow-ai">github.com/Fu93/tradeflow-ai</a></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const money=cents=>'$'+(cents/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+let printing=false;
+let en=location.hash==='#en';
+function update(){
+  const day=printing?350:Number(el('days').value),total=94000+4840+5*day,diff=total-(95000+3974+313);
+  const seller=diff>0?'B':'A',amount=money(Math.abs(diff));
+  el('rate').value=money(day);
+  el('days').setAttribute('aria-valuetext',money(day));
+  el('loss').textContent=money(5*day);
+  el('a').textContent=money(total);
+  el('a').classList.toggle('win',diff<0);
+  el('b').classList.toggle('win',diff>0);
+  el('difference').textContent=en?
+    'Buying from '+seller+' saves '+amount+'. Try moving the slider to see when the cheaper option changes.':
+    '現在選 '+seller+' 省 '+amount+'。拖動滑桿，看看什麼時候改選另一家更划算。';
+}
+function compareBid(){
+  const wins=Number(el('wins').value), misses=79-wins;
+  const average=(wins*82712+misses*100590)/79;
+  const gap=84321-average;
+  const rate=wins+' / 79 ('+(wins*100/79).toFixed(1)+'%)';
+  el('count').value=rate;
+  el('wins').setAttribute('aria-valuetext',rate);
+  el('formula').textContent='('+wins+' × $827.12 + '+misses+' × $1,005.90) ÷ 79 ≈ '+money(average);
+  el('advice').textContent=en?
+    (gap>0?'Bid again':'Buy now')+' to save '+money(Math.abs(gap))+' on average.':
+    (gap>0?'再出一次價':'直接買')+'，平均能少花 '+money(Math.abs(gap))+'。';
+}
+el('wins').oninput=compareBid;
+el('restore').onclick=()=>{el('wins').value=72;compareBid()};
+function language(){
+  compareBid();
+  document.documentElement.lang=en?'en':'zh-Hant';
+  el('language').textContent=en?'繁中':'English';
+  document.title='TradeFlow AI · '+document.querySelector(en?'h1.en':'h1.zh').textContent;
+  update();
+}
+window.addEventListener('beforeprint',()=>{printing=true;update()});
+window.addEventListener('afterprint',()=>{printing=false;update()});
+el('days').oninput=update;
+el('reset').onclick=()=>{el('days').value=350;update()};
+el('language').onclick=()=>{en=!en;language()};
+language();
+</script>
+</html>

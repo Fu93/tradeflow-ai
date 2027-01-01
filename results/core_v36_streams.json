@@ -1,0 +1,916 @@
+{
+  "simulation": true,
+  "orders_per_stream": 150,
+  "seeds": [
+    3631,
+    3632,
+    3633,
+    3634,
+    3635,
+    3636,
+    3637,
+    3638,
+    3639,
+    3640,
+    3641,
+    3642,
+    3643,
+    3644,
+    3645,
+    3646,
+    3647,
+    3648,
+    3649,
+    3650
+  ],
+  "results": {
+    "standard": {
+      "alarms": 0,
+      "median_stop_after": null,
+      "pre_shift": null,
+      "skipped": 0,
+      "raw": [
+        3.44011,
+        2.17565,
+        4.70458
+      ],
+      "guarded": [
+        3.44011,
+        2.17565,
+        4.70458
+      ],
+      "improvement": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "promise": {
+      "alarms": 20,
+      "median_stop_after": 12.0,
+      "pre_shift": null,
+      "skipped": 2751,
+      "raw": [
+        -4.09955,
+        -6.21247,
+        -1.98664
+      ],
+      "guarded": [
+        -0.05483,
+        -0.75501,
+        0.64534
+      ],
+      "improvement": [
+        4.04472,
+        1.9752,
+        6.11424
+      ]
+    },
+    "reverse": {
+      "alarms": 20,
+      "median_stop_after": 38.5,
+      "pre_shift": null,
+      "skipped": 2140,
+      "raw": [
+        -9.89737,
+        -11.73039,
+        -8.06435
+      ],
+      "guarded": [
+        -2.89776,
+        -4.29832,
+        -1.4972
+      ],
+      "improvement": [
+        6.99961,
+        5.24675,
+        8.75247
+      ]
+    },
+    "shift": {
+      "alarms": 20,
+      "median_stop_after": 86.0,
+      "pre_shift": 0,
+      "skipped": 1276,
+      "raw": [
+        -0.4144,
+        -2.22891,
+        1.4001
+      ],
+      "guarded": [
+        1.29273,
+        0.30013,
+        2.28533
+      ],
+      "improvement": [
+        1.70713,
+        0.21716,
+        3.19711
+      ]
+    },
+    "camouflage": {
+      "alarms": 0,
+      "median_stop_after": null,
+      "pre_shift": null,
+      "skipped": 0,
+      "raw": [
+        -1.61952,
+        -2.60347,
+        -0.63557
+      ],
+      "guarded": [
+        -1.61952,
+        -2.60347,
+        -0.63557
+      ],
+      "improvement": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "bluff": {
+      "alarms": 0,
+      "median_stop_after": null,
+      "pre_shift": null,
+      "skipped": 0,
+      "raw": [
+        0.80469,
+        -0.42349,
+        2.03287
+      ],
+      "guarded": [
+        0.80469,
+        -0.42349,
+        2.03287
+      ],
+      "improvement": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "streams": [
+    {
+      "standard": {
+        "raw": 4.656866666666666,
+        "guard": 4.656866666666666,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -4.479266666666663,
+        "guard": 0.5098000000000001,
+        "alarm": 12,
+        "skipped": 138
+      },
+      "reverse": {
+        "raw": -12.384599999999997,
+        "guard": -4.959599999999998,
+        "alarm": 62,
+        "skipped": 88
+      },
+      "shift": {
+        "raw": 1.9769333333333339,
+        "guard": 1.1310666666666658,
+        "alarm": 90,
+        "skipped": 60
+      },
+      "camouflage": {
+        "raw": -3.3157999999999994,
+        "guard": -3.3157999999999994,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": -0.33580000000000154,
+        "guard": -0.33580000000000154,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 5.193533333333333,
+        "guard": 5.193533333333333,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -5.111866666666668,
+        "guard": -0.6592666666666658,
+        "alarm": 12,
+        "skipped": 138
+      },
+      "reverse": {
+        "raw": -15.402466666666665,
+        "guard": -0.6043999999999998,
+        "alarm": 16,
+        "skipped": 134
+      },
+      "shift": {
+        "raw": -5.4990000000000006,
+        "guard": 2.4828666666666677,
+        "alarm": 86,
+        "skipped": 64
+      },
+      "camouflage": {
+        "raw": -2.817266666666667,
+        "guard": -2.817266666666667,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": 1.7898000000000003,
+        "guard": 1.7898000000000003,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 4.407800000000001,
+        "guard": 4.407800000000001,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -3.234933333333331,
+        "guard": 0.8157333333333334,
+        "alarm": 13,
+        "skipped": 137
+      },
+      "reverse": {
+        "raw": -9.969599999999998,
+        "guard": 1.3472666666666662,
+        "alarm": 28,
+        "skipped": 122
+      },
+      "shift": {
+        "raw": 0.9903333333333353,
+        "guard": 1.0608666666666673,
+        "alarm": 85,
+        "skipped": 65
+      },
+      "camouflage": {
+        "raw": -2.6749333333333336,
+        "guard": -2.6749333333333336,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": 1.1611333333333338,
+        "guard": 1.1611333333333338,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 6.019799999999999,
+        "guard": 6.019799999999999,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -2.4714666666666676,
+        "guard": 1.7029999999999996,
+        "alarm": 12,
+        "skipped": 138
+      },
+      "reverse": {
+        "raw": -9.051666666666666,
+        "guard": -3.495866666666666,
+        "alarm": 35,
+        "skipped": 115
+      },
+      "shift": {
+        "raw": 3.1407333333333325,
+        "guard": 1.9515999999999993,
+        "alarm": 86,
+        "skipped": 64
+      },
+      "camouflage": {
+        "raw": 2.343333333333334,
+        "guard": 2.343333333333334,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": 3.1388666666666647,
+        "guard": 3.1388666666666647,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 1.2543333333333324,
+        "guard": 1.2543333333333324,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -9.974533333333339,
+        "guard": -0.5376666666666673,
+        "alarm": 10,
+        "skipped": 140
+      },
+      "reverse": {
+        "raw": -13.58986666666667,
+        "guard": -5.2494,
+        "alarm": 42,
+        "skipped": 108
+      },
+      "shift": {
+        "raw": -3.6160000000000037,
+        "guard": 0.5764000000000018,
+        "alarm": 87,
+        "skipped": 63
+      },
+      "camouflage": {
+        "raw": -2.6024666666666696,
+        "guard": -2.6024666666666696,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": -0.44973333333333587,
+        "guard": -0.44973333333333587,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": -0.7663333333333321,
+        "guard": -0.7663333333333321,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -3.670266666666668,
+        "guard": -4.462466666666667,
+        "alarm": 18,
+        "skipped": 132
+      },
+      "reverse": {
+        "raw": -8.783533333333335,
+        "guard": -6.8533333333333335,
+        "alarm": 25,
+        "skipped": 125
+      },
+      "shift": {
+        "raw": 4.189466666666668,
+        "guard": 0.9578000000000012,
+        "alarm": 86,
+        "skipped": 64
+      },
+      "camouflage": {
+        "raw": -0.665333333333333,
+        "guard": -0.665333333333333,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": 4.350466666666669,
+        "guard": 4.350466666666669,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": -2.0217999999999985,
+        "guard": -2.0217999999999985,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -10.725266666666666,
+        "guard": 0.42780000000000123,
+        "alarm": 13,
+        "skipped": 137
+      },
+      "reverse": {
+        "raw": -10.979,
+        "guard": -3.317666666666666,
+        "alarm": 34,
+        "skipped": 116
+      },
+      "shift": {
+        "raw": -8.8978,
+        "guard": -3.5592666666666664,
+        "alarm": 87,
+        "skipped": 63
+      },
+      "camouflage": {
+        "raw": -1.2155999999999987,
+        "guard": -1.2155999999999987,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": -2.7487999999999997,
+        "guard": -2.7487999999999997,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 7.404933333333333,
+        "guard": 7.404933333333333,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -0.7699999999999977,
+        "guard": 0.6004000000000012,
+        "alarm": 11,
+        "skipped": 139
+      },
+      "reverse": {
+        "raw": -12.37473333333333,
+        "guard": -3.4255999999999993,
+        "alarm": 22,
+        "skipped": 128
+      },
+      "shift": {
+        "raw": 5.730333333333334,
+        "guard": 3.421399999999999,
+        "alarm": 81,
+        "skipped": 69
+      },
+      "camouflage": {
+        "raw": -0.48093333333333477,
+        "guard": -0.48093333333333477,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": -0.8673333333333327,
+        "guard": -0.8673333333333327,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 4.961066666666668,
+        "guard": 4.961066666666668,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -0.9857333333333311,
+        "guard": -0.22666666666666818,
+        "alarm": 14,
+        "skipped": 136
+      },
+      "reverse": {
+        "raw": -7.521999999999999,
+        "guard": -1.5759999999999998,
+        "alarm": 31,
+        "skipped": 119
+      },
+      "shift": {
+        "raw": 2.5277333333333356,
+        "guard": 1.800200000000002,
+        "alarm": 81,
+        "skipped": 69
+      },
+      "camouflage": {
+        "raw": -2.5843999999999996,
+        "guard": -2.5843999999999996,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": -0.07133333333333364,
+        "guard": -0.07133333333333364,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 3.9712666666666663,
+        "guard": 3.9712666666666663,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": 6.02626666666667,
+        "guard": 1.1546000000000003,
+        "alarm": 12,
+        "skipped": 138
+      },
+      "reverse": {
+        "raw": 1.6931333333333358,
+        "guard": 0.06193333333333309,
+        "alarm": 40,
+        "skipped": 110
+      },
+      "shift": {
+        "raw": 3.2311333333333345,
+        "guard": 1.6560666666666664,
+        "alarm": 88,
+        "skipped": 62
+      },
+      "camouflage": {
+        "raw": 0.22053333333333286,
+        "guard": 0.22053333333333286,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": 2.0780000000000003,
+        "guard": 2.0780000000000003,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 2.3930666666666682,
+        "guard": 2.3930666666666682,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -0.854066666666663,
+        "guard": 0.3828000000000005,
+        "alarm": 13,
+        "skipped": 137
+      },
+      "reverse": {
+        "raw": -6.524733333333333,
+        "guard": 1.2805333333333335,
+        "alarm": 44,
+        "skipped": 106
+      },
+      "shift": {
+        "raw": 3.0490666666666697,
+        "guard": 1.5624666666666667,
+        "alarm": 85,
+        "skipped": 65
+      },
+      "camouflage": {
+        "raw": -1.0968666666666658,
+        "guard": -1.0968666666666658,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": -4.927333333333334,
+        "guard": -4.927333333333334,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": -0.39533333333333454,
+        "guard": -0.39533333333333454,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -9.848200000000004,
+        "guard": -0.37326666666666597,
+        "alarm": 10,
+        "skipped": 140
+      },
+      "reverse": {
+        "raw": -7.135266666666668,
+        "guard": -5.753799999999999,
+        "alarm": 24,
+        "skipped": 126
+      },
+      "shift": {
+        "raw": -3.2291333333333347,
+        "guard": -1.4170000000000005,
+        "alarm": 86,
+        "skipped": 64
+      },
+      "camouflage": {
+        "raw": 1.979066666666666,
+        "guard": 1.979066666666666,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": -0.7406000000000009,
+        "guard": -0.7406000000000009,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 3.136333333333333,
+        "guard": 3.136333333333333,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -4.120733333333329,
+        "guard": -0.26306666666666767,
+        "alarm": 12,
+        "skipped": 138
+      },
+      "reverse": {
+        "raw": -9.122599999999997,
+        "guard": -1.4645333333333337,
+        "alarm": 41,
+        "skipped": 109
+      },
+      "shift": {
+        "raw": -4.856266666666664,
+        "guard": 0.7302666666666664,
+        "alarm": 86,
+        "skipped": 64
+      },
+      "camouflage": {
+        "raw": -2.803799999999998,
+        "guard": -2.803799999999998,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": -0.17446666666666563,
+        "guard": -0.17446666666666563,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 6.781666666666666,
+        "guard": 6.781666666666666,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -3.110000000000003,
+        "guard": -0.8582000000000001,
+        "alarm": 11,
+        "skipped": 139
+      },
+      "reverse": {
+        "raw": -9.24386666666667,
+        "guard": -3.407666666666669,
+        "alarm": 74,
+        "skipped": 76
+      },
+      "shift": {
+        "raw": 2.1206666666666645,
+        "guard": 5.218199999999999,
+        "alarm": 86,
+        "skipped": 64
+      },
+      "camouflage": {
+        "raw": -2.2253333333333347,
+        "guard": -2.2253333333333347,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": 3.305933333333334,
+        "guard": 3.305933333333334,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 3.2378666666666693,
+        "guard": 3.2378666666666693,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": 0.3799333333333387,
+        "guard": -0.39133333333333287,
+        "alarm": 19,
+        "skipped": 131
+      },
+      "reverse": {
+        "raw": -8.507933333333332,
+        "guard": -5.048933333333333,
+        "alarm": 100,
+        "skipped": 50
+      },
+      "shift": {
+        "raw": -0.11613333333332851,
+        "guard": -0.5600666666666644,
+        "alarm": 86,
+        "skipped": 64
+      },
+      "camouflage": {
+        "raw": 1.2861333333333338,
+        "guard": 1.2861333333333338,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": 1.636066666666668,
+        "guard": 1.636066666666668,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 6.1305999999999985,
+        "guard": 6.1305999999999985,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -5.723866666666667,
+        "guard": -2.228999999999999,
+        "alarm": 11,
+        "skipped": 139
+      },
+      "reverse": {
+        "raw": -13.061266666666663,
+        "guard": -3.4659333333333318,
+        "alarm": 37,
+        "skipped": 113
+      },
+      "shift": {
+        "raw": 0.44,
+        "guard": 5.560333333333333,
+        "alarm": 86,
+        "skipped": 64
+      },
+      "camouflage": {
+        "raw": -5.1272,
+        "guard": -5.1272,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": 4.948533333333333,
+        "guard": 4.948533333333333,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 4.545666666666665,
+        "guard": 4.545666666666665,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -9.550933333333333,
+        "guard": 1.8258,
+        "alarm": 11,
+        "skipped": 139
+      },
+      "reverse": {
+        "raw": -17.04533333333333,
+        "guard": -7.989066666666664,
+        "alarm": 61,
+        "skipped": 89
+      },
+      "shift": {
+        "raw": -2.472200000000001,
+        "guard": 2.3118666666666656,
+        "alarm": 90,
+        "skipped": 60
+      },
+      "camouflage": {
+        "raw": -2.353266666666665,
+        "guard": -2.353266666666665,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": 4.3903333333333325,
+        "guard": 4.3903333333333325,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 3.440999999999999,
+        "guard": 3.440999999999999,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -1.1588666666666663,
+        "guard": 0.5726666666666673,
+        "alarm": 10,
+        "skipped": 140
+      },
+      "reverse": {
+        "raw": -9.122266666666667,
+        "guard": -1.6098666666666661,
+        "alarm": 66,
+        "skipped": 84
+      },
+      "shift": {
+        "raw": -0.41753333333333403,
+        "guard": 2.069666666666666,
+        "alarm": 85,
+        "skipped": 65
+      },
+      "camouflage": {
+        "raw": 0.05900000000000167,
+        "guard": 0.05900000000000167,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": -2.795400000000001,
+        "guard": -2.795400000000001,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": -0.725,
+        "guard": -0.725,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -12.02333333333333,
+        "guard": -1.2623333333333342,
+        "alarm": 12,
+        "skipped": 138
+      },
+      "reverse": {
+        "raw": -11.9604,
+        "guard": -5.900933333333334,
+        "alarm": 27,
+        "skipped": 123
+      },
+      "shift": {
+        "raw": -1.213666666666664,
+        "guard": 0.23240000000000086,
+        "alarm": 88,
+        "skipped": 62
+      },
+      "camouflage": {
+        "raw": -5.426333333333333,
+        "guard": -5.426333333333333,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": -0.31133333333333063,
+        "guard": -0.31133333333333063,
+        "alarm": null,
+        "skipped": 0
+      }
+    },
+    {
+      "standard": {
+        "raw": 5.174933333333333,
+        "guard": 5.174933333333333,
+        "alarm": null,
+        "skipped": 0
+      },
+      "promise": {
+        "raw": -0.5839333333333381,
+        "guard": 2.1739999999999995,
+        "alarm": 13,
+        "skipped": 137
+      },
+      "reverse": {
+        "raw": -7.859333333333337,
+        "guard": 3.477733333333332,
+        "alarm": 51,
+        "skipped": 99
+      },
+      "shift": {
+        "raw": -5.366733333333335,
+        "guard": -1.3325333333333356,
+        "alarm": 89,
+        "skipped": 61
+      },
+      "camouflage": {
+        "raw": -2.888866666666668,
+        "guard": -2.888866666666668,
+        "alarm": null,
+        "skipped": 0
+      },
+      "bluff": {
+        "raw": 2.716799999999999,
+        "guard": 2.716799999999999,
+        "alarm": null,
+        "skipped": 0
+      }
+    }
+  ]
+}

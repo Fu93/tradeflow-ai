@@ -1,0 +1,413 @@
+{
+  "sha256": [
+    "c68403e3759c653ce5a1c5598a71b58d0d6cee97de3d0205635a7dd7fff25285",
+    "01f508341c5be0d6db15902ae323dd29961d5a4626129310b4f6c3d4fa8a30be"
+  ],
+  "new_counter_threads": 92368,
+  "breakdown": {
+    "fit": 34269,
+    "test": 41963,
+    "invalid": 6270,
+    "nonstandard": 6794,
+    "incompatible": 2517,
+    "buffer_or_crossing": 553,
+    "incomplete": 2
+  },
+  "extra_excluded": {
+    "nonstandard": 4,
+    "fit": 2
+  },
+  "empirical": {
+    "fit": 35390,
+    "fit_sellers": 5184,
+    "test": {
+      "cases": 41963,
+      "sellers": 6505,
+      "outcomes": {
+        "counter": 19033,
+        "decline": 6857,
+        "accept": 12688,
+        "expire": 3079,
+        "sold_elsewhere": 306
+      },
+      "brier": {
+        "base": 0.6711078557184794,
+        "gap": 0.6299549088486404,
+        "history": 0.6094882255176646
+      },
+      "history_gain_over_gap": {
+        "mean": 0.02046668333097576,
+        "seller_cluster_ci95": [
+          0.018223410789171147,
+          0.022709955872780373
+        ]
+      }
+    },
+    "unseen": {
+      "cases": 41958,
+      "sellers": 6504,
+      "outcomes": {
+        "counter": 19031,
+        "decline": 6857,
+        "accept": 12685,
+        "expire": 3079,
+        "sold_elsewhere": 306
+      },
+      "brier": {
+        "base": 0.671115847015841,
+        "gap": 0.6299353727605097,
+        "history": 0.6094643817761886
+      },
+      "history_gain_over_gap": {
+        "mean": 0.02047099098432117,
+        "seller_cluster_ci95": [
+          0.01822744677565118,
+          0.022714535192991162
+        ]
+      }
+    }
+  },
+  "frozen_price": {
+    "groups": {
+      "bucket": {
+        "n": 7963,
+        "sellers": 2785,
+        "observed": 0.37385407509732516,
+        "predicted": 0.4125975332823621,
+        "gap_prediction": 0.3337348968434378,
+        "brier_model": 0.22985420428254652,
+        "brier_gap": 0.22554032799782422,
+        "brier_history": 0.20873025342391288,
+        "model_gain_over_history": {
+          "mean": -0.021123950858633642,
+          "seller_cluster_ci95": [
+            -0.02520077709694725,
+            -0.017047124620320035
+          ]
+        },
+        "model_gain_over_gap": {
+          "mean": -0.004313876284722313,
+          "seller_cluster_ci95": [
+            -0.007699595135962802,
+            -0.000928157433481824
+          ]
+        },
+        "outcomes": {
+          "counter": 3240,
+          "decline": 1109,
+          "accept": 2977,
+          "expire": 575,
+          "sold_elsewhere": 62
+        }
+      },
+      "bucket_explicit": {
+        "n": 7326,
+        "sellers": 2583,
+        "observed": 0.4063609063609064,
+        "predicted": 0.414018842532956,
+        "gap_prediction": 0.33477516317128797,
+        "brier_model": 0.23320907893037401,
+        "brier_gap": 0.2344879074578054,
+        "brier_history": 0.21626723018160748,
+        "model_gain_over_history": {
+          "mean": -0.016941848748766496,
+          "seller_cluster_ci95": [
+            -0.02118514708201865,
+            -0.012698550415514341
+          ]
+        },
+        "model_gain_over_gap": {
+          "mean": 0.0012788285274313912,
+          "seller_cluster_ci95": [
+            -0.002289715820079443,
+            0.004847372874942225
+          ]
+        },
+        "outcomes": {
+          "counter": 3240,
+          "decline": 1109,
+          "accept": 2977
+        }
+      },
+      "legal": {
+        "n": 4175,
+        "sellers": 1823,
+        "observed": 0.36766467065868264,
+        "predicted": 0.34529873212297046,
+        "gap_prediction": 0.26613993412061826,
+        "brier_model": 0.22921472729012965,
+        "brier_gap": 0.23339121103505941,
+        "brier_history": 0.2159483894930076,
+        "model_gain_over_history": {
+          "mean": -0.013266337797122081,
+          "seller_cluster_ci95": [
+            -0.017681888785600966,
+            -0.008850786808643197
+          ]
+        },
+        "model_gain_over_gap": {
+          "mean": 0.0041764837449297714,
+          "seller_cluster_ci95": [
+            -1.6007779933147753e-06,
+            0.008354568267852858
+          ]
+        },
+        "outcomes": {
+          "decline": 656,
+          "accept": 1535,
+          "counter": 1631,
+          "expire": 327,
+          "sold_elsewhere": 26
+        }
+      },
+      "legal_explicit": {
+        "n": 3822,
+        "sellers": 1691,
+        "observed": 0.40162218733647304,
+        "predicted": 0.3463063738638919,
+        "gap_prediction": 0.26665485081497553,
+        "brier_model": 0.23766180032167494,
+        "brier_gap": 0.2477638919398089,
+        "brier_history": 0.22623120571880959,
+        "model_gain_over_history": {
+          "mean": -0.011430594602865343,
+          "seller_cluster_ci95": [
+            -0.016151433997997636,
+            -0.0067097552077330525
+          ]
+        },
+        "model_gain_over_gap": {
+          "mean": 0.010102091618133958,
+          "seller_cluster_ci95": [
+            0.005633898950162801,
+            0.014570284286105115
+          ]
+        },
+        "outcomes": {
+          "decline": 656,
+          "accept": 1535,
+          "counter": 1631
+        }
+      }
+    },
+    "legal_discount_pct": {
+      "2": {
+        "n": 9,
+        "sellers": 9,
+        "observed": 0.7777777777777778,
+        "predicted": 0.7440761197209996,
+        "gap_prediction": 0.6004579278763594,
+        "brier_model": 0.17397530792861549,
+        "brier_gap": 0.20428183534190103,
+        "brier_history": 0.19534862113144066,
+        "model_gain_over_history": {
+          "mean": 0.021373313202825157,
+          "seller_cluster_ci95": [
+            -0.10488529819238124,
+            0.14763192459803154
+          ]
+        },
+        "model_gain_over_gap": {
+          "mean": 0.030306527413285544,
+          "seller_cluster_ci95": [
+            -0.05244424124857422,
+            0.11305729607514531
+          ]
+        },
+        "outcomes": {
+          "accept": 7,
+          "decline": 1,
+          "expire": 1
+        }
+      },
+      "5": {
+        "n": 171,
+        "sellers": 150,
+        "observed": 0.5789473684210527,
+        "predicted": 0.6822532390327,
+        "gap_prediction": 0.5181312194299207,
+        "brier_model": 0.25443941592222097,
+        "brier_gap": 0.24746591699750212,
+        "brier_history": 0.22910996846863232,
+        "model_gain_over_history": {
+          "mean": -0.025329447453588682,
+          "seller_cluster_ci95": [
+            -0.04762419263409852,
+            -0.003034702273078848
+          ]
+        },
+        "model_gain_over_gap": {
+          "mean": -0.006973498924718867,
+          "seller_cluster_ci95": [
+            -0.02977075769520935,
+            0.015823759845771612
+          ]
+        },
+        "outcomes": {
+          "counter": 48,
+          "accept": 99,
+          "decline": 10,
+          "expire": 12,
+          "sold_elsewhere": 2
+        }
+      },
+      "10": {
+        "n": 864,
+        "sellers": 624,
+        "observed": 0.5219907407407407,
+        "predicted": 0.5590649148552792,
+        "gap_prediction": 0.4087956698240866,
+        "brier_model": 0.25089090170794864,
+        "brier_gap": 0.26232953140149984,
+        "brier_history": 0.24356123797522328,
+        "model_gain_over_history": {
+          "mean": -0.007329663732725351,
+          "seller_cluster_ci95": [
+            -0.017732890252883812,
+            0.0030735627874331085
+          ]
+        },
+        "model_gain_over_gap": {
+          "mean": 0.011438629693551215,
+          "seller_cluster_ci95": [
+            0.00020323577111067657,
+            0.022674023615991752
+          ]
+        },
+        "outcomes": {
+          "counter": 241,
+          "accept": 451,
+          "decline": 105,
+          "expire": 62,
+          "sold_elsewhere": 5
+        }
+      },
+      "15": {
+        "n": 310,
+        "sellers": 246,
+        "observed": 0.32903225806451614,
+        "predicted": 0.4383162115326793,
+        "gap_prediction": 0.2870352896772976,
+        "brier_model": 0.23271301370311345,
+        "brier_gap": 0.22253377657119877,
+        "brier_history": 0.2105615011491737,
+        "model_gain_over_history": {
+          "mean": -0.022151512553939715,
+          "seller_cluster_ci95": [
+            -0.037535828647613734,
+            -0.006767196460265695
+          ]
+        },
+        "model_gain_over_gap": {
+          "mean": -0.010179237131914634,
+          "seller_cluster_ci95": [
+            -0.02745018078476518,
+            0.007091706520935914
+          ]
+        },
+        "outcomes": {
+          "decline": 57,
+          "accept": 102,
+          "counter": 130,
+          "expire": 20,
+          "sold_elsewhere": 1
+        }
+      },
+      "20": {
+        "n": 1675,
+        "sellers": 932,
+        "observed": 0.3295522388059702,
+        "predicted": 0.31477866458985326,
+        "gap_prediction": 0.22207327971403037,
+        "brier_model": 0.2211658191990621,
+        "brier_gap": 0.23249928735142986,
+        "brier_history": 0.21522762469701984,
+        "model_gain_over_history": {
+          "mean": -0.005938194502042253,
+          "seller_cluster_ci95": [
+            -0.011269469771512577,
+            -0.0006069192325719288
+          ]
+        },
+        "model_gain_over_gap": {
+          "mean": 0.011333468152367757,
+          "seller_cluster_ci95": [
+            0.0055800927728799155,
+            0.0170868435318556
+          ]
+        },
+        "outcomes": {
+          "accept": 552,
+          "decline": 275,
+          "counter": 705,
+          "expire": 132,
+          "sold_elsewhere": 11
+        }
+      },
+      "25": {
+        "n": 1146,
+        "sellers": 694,
+        "observed": 0.28272251308900526,
+        "predicted": 0.15017089220176702,
+        "gap_prediction": 0.17711738484398218,
+        "brier_model": 0.22036042588147658,
+        "brier_gap": 0.21394293679329027,
+        "brier_history": 0.19583886352586607,
+        "model_gain_over_history": {
+          "mean": -0.024521562355610527,
+          "seller_cluster_ci95": [
+            -0.03335228009614039,
+            -0.015690844615080662
+          ]
+        },
+        "model_gain_over_gap": {
+          "mean": -0.006417489088186346,
+          "seller_cluster_ci95": [
+            -0.008291361211079503,
+            -0.0045436169652931895
+          ]
+        },
+        "outcomes": {
+          "counter": 507,
+          "decline": 208,
+          "accept": 324,
+          "expire": 100,
+          "sold_elsewhere": 7
+        }
+      }
+    }
+  },
+  "exploratory_persistence": {
+    "new_listing_cases": 41699,
+    "earlier_cases": 34267,
+    "sellers": 6498,
+    "thresholds": {
+      "1": {
+        "covered": 34008,
+        "sellers": 2985,
+        "above": 1258,
+        "other": 1727,
+        "later_above": 0.09330399502675664,
+        "later_other": -0.046941742581926175,
+        "difference": [
+          0.1402457376086828,
+          0.11813321417049663,
+          0.16235826104686898
+        ]
+      },
+      "8": {
+        "covered": 24207,
+        "sellers": 736,
+        "above": 376,
+        "other": 360,
+        "later_above": 0.11898299809282749,
+        "later_other": -0.08232629915818188,
+        "difference": [
+          0.20130929725100938,
+          0.172918108187233,
+          0.22970048631478576
+        ]
+      }
+    }
+  }
+}

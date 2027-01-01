@@ -1,9 +1,16 @@
 # Contributing
 
-The decision engine runs offline. No GPU and no API key are required.
+## Negotiation lab
+
+Use Python 3.12 from the repository root. No packages, credentials or GPU are needed to rebuild the lab. Edit [the template](research/lab.html) or [the scenario compiler](research/lab.py), then run `python -m research.lab` and commit the regenerated [HTML](docs/demo/negotiation.html). Use `python -S -m research.lab --check` to check for drift.
+
+For a focused regression run after installing the development dependencies and Chromium, use `python -m pytest -q tests/test_negotiation_lab.py tests/test_pilot38.py`. Keep synthetic examples, historical evaluation and live procurement evidence separate.
+
+## Development setup
 
 ```bash
 python -m pip install -r requirements-dev.txt
+python -m playwright install chromium
 python -m pytest tests -q
 python -m src.app.main          # http://localhost:8000
 ```

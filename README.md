@@ -1,30 +1,110 @@
 # TradeFlow AI
 
-Compare supplier quotes and draft a counteroffer in the supplier’s language. TradeFlow AI shows buyers where each price came from and calculates landed costs once freight, fees and duty are available for every quote.
+**Why would you pay $9.50 per item when another supplier offers $9.40?**
 
-[Watch the two-minute demo](docs/demo/tradeflow-demo.mp4) · [Open the desk with an API key](https://tradeflow-ai-demo.onrender.com/desk) · [Engineering decisions](docs/ENGINEERING_DECISIONS.md) · [Technical reference](docs/REFERENCE.md)
+TradeFlow is a procurement assistant. It compares the full cost of each offer and suggests when to ask for a discount, offer more delivery time or accept the current price. After each reply, it weighs the options again. The buyer decides whether to order.
 
-![A buyer comparing confirmed offers and choosing a counteroffer](docs/screenshots/submission-desk-desktop.png)
+[繁體中文](docs/README.zh-TW.md) · [One-page case](docs/demo/TradeFlow-EN.pdf) · [Play offline](docs/demo/negotiation.html) · [Watch 60 seconds](docs/demo/negotiation-lab.mp4) · [Architecture](ARCHITECTURE.md) · [MIT](LICENSE)
 
-## From supplier message to counteroffer
+## Buying 100 units in 21 days
 
-Paste a quote, check the suggested amount against the original wording and confirm the unit price. Compare the offers, choose a counter and review the draft. The hosted demo uses fictional suppliers and stops at approval.
+In the first simulation, three suppliers quote for the same order. Start with two of them. A has the lower unit price. B can deliver sooner but wants payment up front.
 
-An optional Nemotron model identifies which words describe the offer. The parser reads the amount from the message. In one [test message](tests/test_parse_fullwidth_and_forward.py), **31.00** appears only below a forwarding marker. The parser treats that figure as price history and asks the buyer to supply the current price.
+| Cost in USD | Supplier A | Supplier B |
+|---|---:|---:|
+| Price per unit | $9.40 | $9.50 |
+| Goods for 100 units | $940.00 | $950.00 |
+| Freight | $48.40 | $39.74 |
+| Other costs | $17.50 for five days late | $3.13 for paying early |
+| **Total if you buy now** | **$1,005.90** | **$992.87** |
 
-```mermaid
-flowchart LR
-    A[Supplier message] --> B[Rules find prices]
-    A --> C[Optional model labels text spans]
-    B --> D[Buyer checks the original wording]
-    C --> D
-    D --> E[Landed cost and counteroffer]
-    E --> F[Buyer reviews the draft]
+**B costs $13.03 less.** If a late delivery cost you nothing, A would be $4.47 cheaper. [Change the cost of a delay](docs/demo/brief.html) to see when the decision flips.
+
+## How the negotiation works
+
+1. **Set the limits.** You need 100 units, want delivery by day 21 and can spend up to $1,320 in cash.
+2. **Find a trade.** B can deliver on day 10. Offering delivery on day 17 gives B another week in exchange for a possible discount.
+3. **Respond to each offer.** The buyer bids $7.12 and B asks for $8.85. The buyer offers $7.52 and B drops to $7.99. B takes the third bid of $7.83.
+4. **Check the bill.** The goods cost $783. Adding $39.74 for freight and $4.38 for paying early brings this simulated order to **$827.12**.
+
+## What does poker have to do with buying?
+
+You see a poker player’s bets but their cards stay hidden. Here you see B move from $9.50 to $8.85 to $7.99. You still have to estimate how likely B is to accept $7.83 and what a failed bid would cost.
+
+1. **Estimate the odds.** The Python planner looks up simulated negotiations with similar price gaps, concessions and delivery terms. For the final bid, 72 of 79 comparable simulations ended in a deal, an estimated 91.1% chance of acceptance.
+2. **Price both outcomes.** Buying now costs $843.21. Success costs $827.12, saving $16.09. If B declines, the quotes from B and C expire. Buying from A then costs $1,005.90, an extra $162.69.
+3. **Compare expected costs.** Across those possible outcomes, bidding averages **(72 × 827.12 + 7 × 1,005.90) ÷ 79 ≈ $842.96**. That beats buying now by just $0.25. At 71 successes instead of 72, the average rises to $845.22 and buying now wins. [Try changing the odds](docs/demo/brief.html).
+
+<details>
+<summary>How does the software choose a bid?</summary>
+
+The planner first rules out options that break budget or contract limits. Earlier turns also allow a counteroffer. The [planner](src/engine/exchange.py) looks ahead one more bid, accounts for the risk of losing suppliers and recalculates after each reply. The [response tables](src/engine/response_table.py) and [last-round estimates](src/engine/closing.py) run locally without a language model. The offline demo lets you replay decisions that the Python planner calculated in advance.
+
+</details>
+
+## When is it worth stopping?
+
+On a different clearance order, taking the last offer would have cost **$978.41**. TradeFlow tried one more bid. Both offers expired and the buyer paid **$1,200** for backup. Stopping one turn earlier would have saved **$221.59**.
+
+We compared two ways of negotiating on the same orders in **27,000 paired simulations across nine markets**. Compared with a conservative strategy, TradeFlow cost $1.77 less per order on average in the standard market and $0.23 more in clearance. [See the case and the full comparison](docs/NEGOTIATION_LAB.md#the-cost-of-waiting).
+
+## Try a negotiation
+
+Open the [cost comparison](docs/demo/brief.html) or [negotiation simulator](docs/demo/negotiation.html) on GitHub, select **Download raw file** and open the downloaded file in your browser. Use the top-right button to switch languages.
+
+- **Cost comparison** — Move the slider from 72 to 71 successful bids and see why the recommendation changes.
+- **Negotiation simulator** — Follow the suggested bids once, then replay the same order and pick a different time to buy.
+
+![Compare three offers and try a different delivery date](docs/screenshots/negotiation-lab.png)
+
+## Results
+
+<details>
+<summary>How we tested the strategy and the acceptance forecasts</summary>
+
+**Predicting acceptance.** The historical study measured how accurately we could predict a seller’s response. Adding seller history reduced Brier loss by **8.09%** on 37,363 held-out eBay second bids, from 0.17141 to 0.15755 against a baseline using price gaps and concessions. Most of the gain came from returning sellers. [Data](https://www.nber.org/research/data/best-offer-sequential-bargaining) · [Replication](results/core_v38_replication.json)
+
+**Simulated procurement.** In 27,000 paired simulations across nine markets, Core 3.8 RC2 and the conservative v3.4 policy faced identical starting orders. Each row covers 3,000 orders of 100 units. Positive values favor RC2.
+
+| Market | Mean saved per order (USD) | 95% interval (USD) |
+|---|---:|---:|
+| Standard | +1.77 | +0.16 to +3.37 |
+| Midpoint counters | +2.28 | +0.13 to +4.43 |
+| Clearance | -0.23 | -2.32 to +1.85 |
+
+The average cost increase in clearance missed the release threshold. The pilot keeps purchase decisions with the buyer.
+
+[All nine markets](results/core_v38_closing.json) · [Evaluation design](docs/NEGOTIATION_LAB.md#evaluation) · [Release checks](results/core_v38_release.json)
+
+</details>
+
+## Run locally
+
+These three commands use only Python 3.12 and its standard library. Run them from the repository root. For the review card, choose a new filename.
+
+```sh
+python -m research.lab --check             # Verify the bundled decision trees
+python -m src.pilot demo --html review.html # Create a new review card
+python -m research.release_v38             # Check the recorded results
 ```
 
-## Quote reader evaluation
+## Read the code
 
-I tested the reader on [40 multilingual messages](data/eval/quote_reader_holdout.jsonl) I wrote, including 22 current offers and 18 messages that need a buyer’s judgement. The evaluation distinguishes selecting a wrong price from missing an offer. **Held** means the reader correctly left the price open for review.
+| Question | Implementation |
+|---|---|
+| Which terms can the buyer offer? | [Package constraints and costs](src/engine/packages.py) and [supplier-specific commitments](src/engine/exchange.py) |
+| How does the agent handle changing bids? | [Response tables](src/engine/response_table.py) and [last-round model](src/engine/closing.py) |
+| What can the planner observe? | [Simulator boundary](src/sim/exchange.py) and [complete path tests](tests/test_negotiation_lab.py) |
+| How does a buyer audit a recommendation? | [Read-only adapter](src/pilot/confirmed.py), [decision logic](src/pilot/review.py) and [SQLite journal](src/pilot/journal.py) |
+
+[Development setup](CONTRIBUTING.md) · [Earlier experiments](docs/CORE_HISTORY.md) · [Pilot guide in Chinese](docs/CORE_V38.md)
+
+<details>
+<summary>Multilingual quote reader and purchasing desk</summary>
+
+The FastAPI desk extracts potential prices from supplier messages for buyer confirmation. [Video](docs/demo/tradeflow-demo.mp4) · [Local setup](docs/REFERENCE.md#quick-start-docker) · [Evaluation](docs/QUOTE_READER_EVAL.md)
+
+The test uses 22 offers and 18 ambiguous messages written for the evaluation. “Held” counts cases correctly deferred to the buyer. The final row reruns the same examples after fixes.
 
 | Reader | Correct | Wrong | Missed | Held |
 |---|---:|---:|---:|---:|
@@ -33,30 +113,8 @@ I tested the reader on [40 multilingual messages](data/eval/quote_reader_holdout
 | Agreement gate | 14 | 1 | 8 | 17 |
 | Rules after fixes | 15 | 0 | 7 | 18 |
 
-The first three rows cover [one comparison](results/quote_reader_eval.json). The last row is a [regression check](results/quote_reader_eval_rules_after_fix.json) on the same messages after the parser changes. [See the forwarded-price case and the 38-message sensitivity analysis](docs/QUOTE_READER_EVAL.md).
+[Original results](results/quote_reader_eval.json) · [Regression results](results/quote_reader_eval_rules_after_fix.json) · [Private quote pilot](docs/OFFLINE_PILOT.md)
 
-## Try the offline review
-
-Run four fictional plumbing-supply quotes in a Python 3.12 virtual environment. The script reports aggregate counts and can compare paired review times.
-
-```sh
-python -m pip install --require-hashes -r requirements.lock
-python scripts/quote_pilot.py data/eval/quote_pilot_examples.jsonl
-```
-
-[Plan a private pilot](docs/OFFLINE_PILOT.md) · [Local app setup](docs/REFERENCE.md#quick-start-docker) · [Install the development tools](CONTRIBUTING.md)
-
-After installing `requirements-dev.txt`, run `python -m pytest -q tests/test_quote_pilot.py tests/test_eval_quote_reader.py` to check the scoring.
-
-<details>
-<summary>Deployment note for teams keeping an audit log</summary>
-
-Set `TRADEFLOW_CHAIN_ANCHOR` to store the latest audit checkpoint separately from the desk database. For the local log, tail truncation is detectable only with an anchor. See the [configuration and storage options](docs/REFERENCE.md#what-is-proven).
+For the desk audit log, tail truncation is detectable only with an anchor. Set `TRADEFLOW_CHAIN_ANCHOR` to store the latest checkpoint separately. [Configuration and storage](docs/REFERENCE.md#what-is-proven)
 
 </details>
-
-## About the project
-
-I developed TradeFlow AI solo with AI coding tools. For the Nebius × NVIDIA hackathon, I added the Nemotron quote reader, landed cost comparison and buyer controls for choosing a counteroffer.
-
-[Architecture](ARCHITECTURE.md) · [Operating limits](docs/REFERENCE.md#honest-limits) · [Hackathon submission](docs/DEVPOST_FINAL.md) · [MIT licence](LICENSE)

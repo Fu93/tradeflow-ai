@@ -1,0 +1,34 @@
+{
+  "simulation": true,
+  "seed": 3304,
+  "cases": 1000,
+  "excluded": 854,
+  "no_supplier": 21,
+  "changed_opening": 449,
+  "any_walk": {
+    "price": 200,
+    "package": 197
+  },
+  "cash": {
+    "price": 935.6522,
+    "package": 930.02248,
+    "package_saves": {
+      "mean": 5.62972,
+      "ci95": [
+        2.14911,
+        9.11033
+      ]
+    }
+  },
+  "economic": {
+    "price": 951.17723,
+    "package": 942.57212,
+    "package_saves": {
+      "mean": 8.60511,
+      "ci95": [
+        5.23255,
+        11.97767
+      ]
+    }
+  }
+}

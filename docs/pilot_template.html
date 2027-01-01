@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeFlow Core v3.3 · 採購決策實驗室</title>
+<style>
+:root{--ink:#142e34;--green:#007665;--bg:#f3f5f2;--red:#9c442b;--muted:#516969;--line:#d8e0dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1080px;margin:auto;padding:32px 26px}header{background:#0d3036;color:white}
+small,.tag{color:var(--muted);font-size:13px}header small{color:#9be1cf;letter-spacing:2px;font-weight:bold}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,40px);margin:10px 0}h2{font-size:22px;margin:12px 0}
+header p{max-width:800px;color:#cee3e1}h3{font-size:17px}strong{font-size:22px}section{margin:0 0 35px}
+.controls,.row,.panes,.stats{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row{justify-content:space-between}
+.controls{margin:15px 0}button,select{border:1px solid #bdcbc6;color:var(--ink);background:white;font:inherit;padding:8px 12px;border-radius:7px;max-width:100%}button{cursor:pointer}button:hover,button:focus{background:#dbede7}
+.card{background:white;border-radius:14px;border:1px solid var(--line);padding:20px;min-width:0}
+.panes{align-items:stretch}.panes>.card{flex:1 1 330px}.stats{margin:16px 0}.stats>div{flex:1 1 135px;padding:10px 15px;background:#e2eeea;border-radius:9px}.stats strong{display:block}
+.tag{display:inline-block;padding:3px 9px;background:#e5ecea;border-radius:6px}
+.move{border-top:1px solid var(--line);padding:12px 0}.move:first-of-type{margin-top:12px}.move:last-child{padding-bottom:0}
+.green{color:var(--green)}.red{color:var(--red)}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left}
+tr.pick{background:#e0f2ea;color:#005a4d;font-weight:600}details{margin-top:12px}summary{cursor:pointer}details[open] summary{margin-bottom:12px}
+p.note{margin-top:12px;font-size:14px;color:var(--muted)}.bar{display:inline-block;vertical-align:middle;width:92px;background:#e3ebe8;height:7px;margin-left:9px;border-radius:3px}.bar i{display:block;height:100%;background:#3d8175;border-radius:3px}
+#status{font-weight:600}footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:600px){main,header>div{padding:22px 14px}.card{padding:14px}.controls{gap:6px}button,select{padding:6px 8px;font-size:15px}td,th{padding:7px 9px}}
+.controls label{color:var(--muted);font-size:14px;flex:1 1 130px}.controls select{display:block;width:100%;font-size:16px;margin-top:5px}
+header small{letter-spacing:1px}.stats>div:first-child{background:#0b6056;color:#fff}.stats>div:first-child small{color:#d7fff4}
+a{color:#096b62}p+p{margin-top:10px}.note{max-width:880px}.legend{display:flex;gap:10px;flex-wrap:wrap}
+#timeline{display:flex;gap:3px;align-items:stretch;margin:12px 0}.cell{height:22px;flex:1;border-radius:2px;background:#eda957}.on{background:#007665}
+.legend i{display:inline-block;margin-right:5px;width:10px;height:10px;border-radius:2px}
+.bars{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-size:14px}
+.bars div{background:#edf1f0;border-radius:4px}.bars b{display:block;height:12px;background:#478a80;border-radius:4px}
+@media(max-width:600px){.scroll:after{content:"左右滑動查看完整表格";font-size:12px;color:var(--muted);position:sticky;left:5px}
+.stats strong{font-size:18px}.card{padding:12px}.bars{gap:6px}.controls label{flex:1 1 115px}}
+</style>
+<header><div><small>TRADEFLOW　/　CORE V3.3　·　OFFLINE</small>
+<h1>單價最低，整單最省嗎？</h1>
+<p>採購 100 件，總付款上限 1,250 美元，最多收 120 件。調整 A 廠條件，看看三家供應商的排序與下一步出價如何改變。</p>
+</div></header><main>
+<section><div class="row"><h2>01　試算一張訂單</h2><button id="reset">重設範例</button></div>
+<div class="card">
+<div class="row"><h3>A 廠報價每件 $9.40</h3><span class="tag">模擬 · 288 種組合</span></div>
+<div class="controls">
+<label>最低訂量（件）<select id="moq"><option>100</option><option>110</option><option selected>120</option><option>130</option></select></label>
+<label>整單運費<select id="freight"><option value="0">$0</option><option value="2200" selected>$22</option><option value="6000">$60</option></select></label>
+<label>交期（天）<select id="lead"><option>14</option><option>21</option><option selected>30</option><option>40</option></select></label>
+<label>付款時間<select id="pay"><option value="0">下單時</option><option value="30">第 30 天</option></select></label>
+<label>每次退出代價／件<select id="risk"><option value="0">$0</option><option value="75" selected>$0.75</option><option value="150">$1.50</option></select></label>
+</div>
+<div class="stats" id="metrics" aria-live="polite"></div>
+<div class="scroll"><table><thead><tr><th>供應商</th><th>單價</th><th>訂量</th><th>整單付款</th><th>資金成本</th><th>延誤代價</th><th>每件總成本</th></tr></thead><tbody id="quotes"></tbody></table></div>
+<p class="note" id="explain"></p><details><summary>試算假設與可用時間</summary>
+<p>目標交期 18 天，超過 32 天即排除。整單每晚一天計 $4.50。資金年利率 12%，只計預付貨款到收貨日的利息。多買的貨全部計入成本，按實際需求 100 件分攤。備援商品每件含運 $12。每件總成本未加退出代價。</p>
+<p>現在是第 1 格，還能出價兩次。A 可談到第 3 格，B 到第 2 格，C 這格到期。B 已把 $10.20 的開價降到 $9.76，運費 $14，第 17 天到貨、第 30 天付款。C 報 $10 含運，第 14 天到貨、第 7 天付款。每次接受後只買一家。</p>
+<p>用固定類型權重及模擬回覆模型往後推演兩步。所有組合都由 Python 引擎預先計算，資料不離開本頁。只改變已確認的方案，尚未和賣方協商修改非價格條件。</p></details></div>
+</section>
+<section><div class="row"><h2>02　歷史還價能預測回覆嗎？</h2><span class="tag">公開 eBay 資料 · 2012–2013</span></div>
+<div class="card"><div class="row"><h3 id="count"></h3><select id="subset" aria-label="賣方樣本"><option value="test">全部測試賣方</option><option value="unseen">訓練未見賣方</option></select></div>
+<p class="note">五類回覆的 Brier 誤差，越低越好。橫軸從零開始。</p>
+<div id="bars" class="bars" style="margin:18px 0"></div><p id="ci"></p>
+<p class="note">35,390 筆早期資料用於訓練。只看賣方已經還價、買方又出價的對話。區分接受、拒絕、還價、逾期及售予他人。樣本取自壓縮檔前 64 MiB，可能偏向部分賣方。預測結果無法推算工廠採購節省金額。</p>
+</div></section>
+<section><div class="row"><h2>03　市場突然改變時</h2><select id="run" aria-label="選擇測試序列"><option value="0">序列 1</option><option value="1">序列 2</option><option value="2">序列 3</option></select></div>
+<div class="card">
+<div class="row"><h3>每格代表 50 場議價</h3><div class="legend"><small><i class="on"></i>更新類型</small><small><i class="cell"></i>固定權重</small></div></div>
+<div id="timeline"></div><div style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center"><small>標準</small><small>平分後微調</small><small>恢復標準</small></div>
+<p class="note" id="changes"></p><div class="scroll"><table><thead><tr><th>三次測試合計</th><th>平均實付（美分）</th><th>有賣方退出的場次</th></tr></thead><tbody id="drift"></tbody></table></div>
+<p class="note">5,400 個模擬市場。第一版每 200 場重新驗證，三次都提早固定權重且沒有恢復。上圖改用另一組新案例，每 50 場檢查是否頻繁平分差額。這條規則只驗證過特定行為變化，尚未在工作台啟用。</p></div></section>
+<section><h2>04　模擬成績與限制</h2><div class="card">
+<h3>已經有相似市場的訓練資料</h3>
+<div class="scroll"><table><thead><tr><th>每組 1,000 場</th><th>選用策略</th><th>比固定階梯省（美分）</th><th>95% 區間</th><th>退出率變化</th></tr></thead><tbody id="policies"></tbody></table></div>
+<p class="note">各組用較早的獨立模擬資料選擇模型。選用在地模型時，代表使用該類市場的模擬紀錄重新訓練。相似賣方組的區間包含零，無法確定節省。退出率指至少一家賣方退出的市場比例。</p>
+<h3 style="margin-top:18px">另做 1,000 場多條件測試</h3><p id="economic"></p>
+<p class="note">兩個買方都有相同的預算、交期和數量限制。比較一方只按商品單價規劃，另一方把運費、超額數量、付款和延誤一併計算。此處金額為模擬平均值，無法用來承諾實際採購收益。</p></div></section>
+<footer>TradeFlow Core v3.3　·　離線研究版，未傳訊或下單。歷史資料來自 <a href="https://www.nber.org/research/data/best-offer-sequential-bargaining">NBER Best Offer</a>。研究出處為 <a href="https://doi.org/10.1093/qje/qjaa003">Backus、Blake、Larsen 與 Tadelis（2020）</a>。</footer>
+</main>
+<script>
+const [variants,reports]=__PILOT_DATA__;
+const $=id=>document.getElementById(id), usd=c=>'$'+(c/100).toFixed(2);
+const ids=['moq','freight','lead','pay','risk'];
+function quote(){
+ const v=variants[ids.map(id=>$(id).value).join('-')], s=v.suggestion, i=v.immediate;
+ const move=m=>(m.seller||'備援')+(m.bid?' 出價 ':' 購買 ')+usd(m.price);
+ $('metrics').innerHTML=[['下一步建議',move(s)],['現在直接採購',move(i)],['預期每件總成本',usd(v.expected_economic)]].map(([a,b])=>'<div><small>'+a+'</small><strong>'+b+'</strong></div>').join('');
+ $('quotes').innerHTML=['A','B','C'].map(k=>{
+ const q=v.quotes[k];
+ if(!q)return '<tr><td>A</td><td>$9.40</td><td colspan="5" class="red">不符合數量、交期或付款上限</td></tr>';
+ const c=q.cost;
+ return '<tr class="'+(k===i.seller?'pick':'')+'"><td>'+k+'</td><td>'+usd(q.ask)+'</td><td>'+c.units+'</td><td>'+usd(c.cash)+'</td><td>'+usd(c.funding)+'</td><td>'+usd(c.delay)+'</td><td>'+usd(q.economic)+'</td></tr>';
+ }).join('');
+ $('explain').textContent='綠色列為直接購買的最低總成本。'+(s.bid?'向 '+s.seller+' 出價，預估當輪接受率 '+(v.forecast.deal*100).toFixed(1)+'%，退出率 '+(v.forecast.walk*100).toFixed(1)+'%。':'直接採購的評分較佳。')+' 退出代價只影響決策評分。';
+}
+function field(){
+ const d=reports.field[$('subset').value], b=d.brier;
+ $('count').textContent=d.cases.toLocaleString()+' 筆還價 · '+d.sellers.toLocaleString()+' 家賣方';
+ $('bars').innerHTML=[['整體頻率',b.base],['本輪折扣',b.gap],['折扣與先前讓步',b.history]].map(([l,x])=>'<span>'+l+'</span><div><b style="width:'+100*x+'%"></b></div><span>'+x.toFixed(4)+'</span>').join('');
+ $('ci').textContent='加入歷史後，預測誤差降低 '+((1-b.history/b.gap)*100).toFixed(2)+'%。按賣方分組計算的誤差降幅 95% 區間為 '+d.history_gain_over_gap.seller_cluster_ci95.map(x=>x.toFixed(4)).join(' 至 ')+'。';
+}
+function timeline(){
+ const b=reports.guard.runs[+$('run').value].blocks;
+ $('timeline').innerHTML=b.map((v,n)=>'<div title="第 '+(n*50+1)+' 場起" class="cell '+(v.used==='updated'?'on':'')+'"></div>').join('');
+ $('changes').textContent=b.map((v,n)=>n&&v.used!==b[n-1].used?'第 '+(n*50+1)+' 場起'+(v.used==='updated'?'恢復辨識':'固定權重'):'').filter(Boolean).join('，')+'。';
+}
+$('drift').innerHTML=Object.entries(reports.guard.summary.all).map(([k,v])=>'<tr><td>'+({updated:'持續辨識',frozen:'固定權重',rolling:'依平分行為切換'})[k]+'</td><td>'+v.cost.toFixed(2)+'</td><td>'+v.walks+'</td></tr>').join('');
+$('policies').innerHTML=Object.entries({standard:'標準市場',midpoint:'平分價差',rounded:'平分後微調',shared:'賣方行為相似'}).map(([k,s])=>{
+ const d=reports[k], p=d.policies, f=p.fixed, pick=d.selection.selected, x=f.savings_vs_selected;
+ return '<tr><td>'+s+'</td><td>'+(pick==='updated'?'更新類型':'在地模型')+'</td><td>'+x.mean.toFixed(2)+'</td><td>'+x.ci95.map(x=>x.toFixed(2)).join(' 至 ')+'</td><td>'+((p[pick].any_walk-f.any_walk)/10).toFixed(1)+' 個百分點</td></tr>';
+}).join('');
+const t=reports.terms;
+$('economic').textContent='有 '+t.changed_opening+' 場改變第一步決策。每件實付平均少 '+t.cash.package_saves.mean.toFixed(2)+' 美分。計入資金與延誤代價後，每件總成本平均少 '+t.economic.package_saves.mean.toFixed(2)+' 美分。';
+ids.forEach(id=>$(id).onchange=quote);
+$('reset').onclick=()=>{ids.forEach((id,n)=>$(id).value=[120,2200,30,0,75][n]);quote()};
+$('subset').onchange=field;$('run').onchange=timeline;quote();field();timeline();
+</script></html>

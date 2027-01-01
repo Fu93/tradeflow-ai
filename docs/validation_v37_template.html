@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeFlow 3.7 ｜ 議價能力驗證</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,sans-serif;color:#163044;background:#f5f6f1;font-variant-numeric:tabular-nums}
+header{background:#112d3d;color:#faf9f4;border-top:6px solid #6ad2b3}header>div,main{max-width:1040px;margin:auto;padding:32px 5%}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(1.65rem,4.2vw,2.6rem);line-height:1.35;margin-top:16px}
+h2{font-size:1.38rem}small{font:700 .79rem monospace;letter-spacing:.1em;color:#9be2ce}
+header p{color:#d2e7e6;max-width:46em}section{margin-bottom:36px;border-top:1px solid #bdcac7;padding-top:22px}
+.flex{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.flex h2{margin:0}select,label{border:1px solid #90a4ae;background:white;color:inherit;border-radius:7px;padding:7px 10px;font:inherit;max-width:100%}
+label{cursor:pointer}input{accent-color:#007459;width:16px;height:16px;vertical-align:middle}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(182px,1fr));gap:10px;margin:15px 0}
+.metric{background:white;border:1px solid #dbe2dd;padding:14px;border-radius:9px}.metric b{display:block;font-size:1.75rem}
+.ok{color:#007158}.bad{color:#aa381c}.note{font-size:.9rem;color:#465d6b;margin:9px 0}
+.line{display:flex;height:14px;overflow:hidden;border-radius:4px;margin-top:16px}
+.track{height:10px;background:#e1e8e4;border-radius:3px;position:relative}.fill{height:100%;background:#007668;border-radius:3px}
+.row{display:grid;grid-template-columns:108px 1fr 68px;align-items:center;gap:10px;margin:7px 0}
+.row strong{text-align:right}table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{text-align:right;padding:8px;border-bottom:1px solid #ccd8d3}
+th:first-child,td:first-child{text-align:left}details{margin:12px 0}summary{cursor:pointer;color:#08665a;font-weight:650}
+a{color:#006a64}footer{font-size:.9rem;color:#42606a}
+@media(max-width:540px){main,header>div{padding:24px 15px}.metrics{grid-template-columns:1fr 1fr}.metric{padding:10px}.metric b{font-size:1.36rem}th,td{font-size:.83rem;padding:5px 2px}.row{grid-template-columns:100px 1fr 63px}body{font-size:15px}}
+</style>
+<header><div><small>TRADEFLOW　 /　 3.7　 ·　 RESEARCH</small>
+<h1>哪些談判能力經得起驗證？</h1>
+<p>真人紀錄顯示，買方先前的讓步有助於預測賣方回應。每單能省多少錢，目前只有模擬證據。以下三組結果分開解讀。</p>
+</div></header>
+<main>
+<section>
+<div class="flex"><h2>01　新模擬的收益與交期</h2>
+<select id="mode" aria-label="模擬情境"><option value="standard">正常回覆 · 每題 $0.25</option><option value="coherent">持續誤導 · 每題 $2</option><option value="half">讓利減半 · 每題 $0.25</option><option value="switch">中途變換行為 · 混合費率</option></select></div>
+<div class="flex"><span>每組 6,000 單，與 v3.4 保守策略配對</span><label><input type="checkbox" id="protect"> 限制新增延期</label></div>
+<div id="sim" aria-live="polite"></div>
+<details><summary>檢視 12 組序列的平均淨省</summary><div id="seed"></div></details>
+<p class="note">美元計價，每單需求 100 件。正值表示節省，95% 區間以 12 個序列均值估算。交期為約定日超過第 21 天的比例變化，原始報價可能已超過目標。四種情境共用市場抽樣。</p></section>
+<section>
+<div class="flex"><h2>02　eBay 賣方會接受嗎？</h2><select id="sample" aria-label="議價樣本"><option value="legal">精確符合出價</option><option value="bucket">含相近價格</option><option value="legal_explicit">精確符合，僅明確回覆</option><option value="bucket_explicit">含相近價格，僅明確回覆</option></select></div>
+<div id="field" aria-live="polite"></div>
+<details open><summary>精確符合出價的樣本，按折扣分組</summary><table><thead><tr><th>折扣</th><th>筆數</th><th>預測接受</th><th>觀察接受</th></tr></thead><tbody id="bands"></tbody></table></details>
+<p class="note">以第一個可見的賣方還價作為開價，回放買方確實出過的價格。主分析把到期和售予他人都計為未接受。近似價格只供檢查模型分組敏感性。各選項樣本重疊。</p></section>
+<section>
+<div class="flex"><h2>03　能找出對手最重視的項目嗎？</h2><select id="signal" aria-label="推測偏好的訊號"><option value="early">前兩句提及順序</option><option value="first_offer">首份分配提案</option></select></div>
+<div id="prefs" aria-live="polite"></div>
+<p class="note">CaSiNo 的談判標的是食物、水和柴火。以可見行為推算二選一答案，輪換六種標籤對應，平手按比例計分。沒有向真人發出問題，沒有第三輪折扣資料。這裡測的是偏好排序，不能推論工廠成交率。</p></section>
+<footer>研究版 02233ac　·　匿名資料僅呈現彙總值　·　不會對外下單<br>
+資料來源　<a href="https://www.nber.org/research/data/best-offer-sequential-bargaining">Backus 等人的 eBay Best Offer</a>　／　<a href="https://aclanthology.org/2021.naacl-main.254/">Chawla 等人的 CaSiNo</a></footer>
+</main>
+<script>
+const d=__DATA__;
+const el=id=>document.getElementById(id), f=x=>x.toFixed(2),pct=x=>f(x*100)+'%',money=x=>(x<0?'−':'')+'$'+f(Math.abs(x)),count=x=>x.toLocaleString('en-US');
+const metric=(title,value,style='')=>'<div class="metric">'+title+'<b class="'+style+'">'+value+'</b></div>';
+const row=(name,value,color='#007668')=>'<div class="row"><span>'+name+'</span><div class="track"><div class="fill" style="width:'+pct(value)+';background:'+color+'"></div></div><strong>'+pct(value)+'</strong></div>';
+function simulation(){
+ const group=d.streams.groups[el('mode').value],key=el('protect').checked?'guard':'v37', a=group.arms[key],c=group.vs_v34[key],l=c.exposure_pp.late[0],v=c.net,n=group.n;
+ const part=(k,color)=>'<div style="background:'+color+';width:'+pct(c[k]/n)+'"></div>';
+ let s='<div class="metrics">'+metric('每單平均淨省',money(v[0]),v[0]>0?'ok':v[0]<0?'bad':'')+metric('淨省中位數',money(c.median))+metric('最差 5% 平均',money(c.worst5))+metric('超過交期目標',(l>0?'+':'')+f(l)+' 個百分點',l>1?'bad':'')+'</div>';
+ s+='<p>平均淨省的 95% 區間為 '+money(v[1])+' 至 '+money(v[2])+'。每單平均詢問 '+f(a.questions)+' 題。</p>';
+ s+='<div class="line">'+part('wins','#007668')+part('ties','#b6c4c3')+part('losses','#b24829')+'</div><p class="note"><span class="ok">較省 '+count(c.wins)+'</span>　持平 '+count(c.ties)+'　<span class="bad">較貴 '+count(c.losses)+'</span></p>';
+ if(a.diagnostic){const x=a.diagnostic;s+='<p>計入詢問費前平均省 '+money(x.gross_usd)+'，每單詢問費 '+money(x.fee_usd)+'。其中 '+count(x.fee_only_losses)+' 單只多花了詢問費。</p>'}
+ if(key==='v37'){const u=group.v37_vs.static.net;s+='<p>與相同策略關閉記憶相比，每單省 '+money(u[0])+'，95% 區間為 '+money(u[1])+' 至 '+money(u[2])+'。</p>'}
+ el('sim').innerHTML=s;el('seed').innerHTML=c.by_seed.map((x,i)=>d.streams.seeds[i]+'　'+money(x)).join('　 ·　 ');
+}
+function field(){
+ const g=d.field.frozen_price.groups[el('sample').value],n=d.field.empirical.test.cases;
+ el('field').innerHTML='<p>在 '+count(n)+' 筆還價中，此條件涵蓋 '+count(g.n)+' 筆（'+pct(g.n/n)+'）。</p>'+row('引擎預測',g.predicted,'#446690')+row('實際接受',g.observed)+'<div class="metrics">'+metric('引擎誤差',g.brier_model.toFixed(4))+metric('只看價差',g.brier_gap.toFixed(4))+metric('價差與讓步',g.brier_history.toFixed(4))+'</div><p class="note">二元 Brier 誤差愈低愈好。後兩項以較早的 eBay 資料估計，凍結的引擎只使用原有模擬訓練。</p>';
+}
+function preferences(){
+ const g=d.priorities[el('signal').value],p=g.accuracy_and_error;
+ el('prefs').innerHTML='<p>共 '+count(g.n)+' 人次。長條顯示猜中首選的比例。</p>'+row('詢問前',p.prior,'#78868b')+row('一次比較',p.one)+row('兩次比較',p.two)+row('同題淘汰法',p.knockout,'#446690')+row('直接看訊號',p.simple,'#446690');
+}
+el('bands').innerHTML=Object.entries(d.field.frozen_price.legal_discount_pct).map(([k,g])=>'<tr><td>'+k+'%</td><td>'+count(g.n)+'</td><td>'+pct(g.predicted)+'</td><td>'+pct(g.observed)+'</td></tr>').join('');
+el('mode').onchange=el('protect').onchange=simulation;el('sample').onchange=field;el('signal').onchange=preferences;
+simulation();field();preferences();
+</script></html>

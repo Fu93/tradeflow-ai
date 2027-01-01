@@ -1491,15 +1491,15 @@ async function runMultiAuction() {
     const kicker = document.getElementById("auctionKicker");
     if (kicker) {
       kicker.textContent = data.simulated
-        ? "Simulated suppliers, not live factory quotes. Savings versus the first-round best quote is the headline. Amounts are CNY."
-        : "Your quotes. Savings versus the first-round best quote is the headline.";
+        ? "Simulated suppliers · Savings vs. the best first-round quote in CNY."
+        : "Your quotes · Savings vs. the best first-round quote.";
     }
     const leadCopy = data.simulated
-      ? `<p class="summary-lead"><strong>Simulated suppliers</strong> These are scripted archetypes, not live factory quotes. Winner: ${tfEsc(data.winning_supplier)} at ${tfEsc(tfAmount(data.winning_price, "CNY"))}. Amounts on this card are CNY.</p>`
+      ? `<p class="summary-lead"><strong>Simulated suppliers</strong> · Winner: ${tfEsc(data.winning_supplier)} at ${tfEsc(tfAmount(data.winning_price, "CNY"))}. Amounts on this card are CNY.</p>`
       : `<p class="summary-lead"><strong>Your quotes</strong> Winner: ${tfEsc(data.winning_supplier)} at ${tfEsc(tfAmount(data.winning_price, "CNY"))}. Ranking basis: ${tfEsc(data.ranking_basis || "unit_price")}. Amounts on this card are in the base currency.</p>`;
     const altCopy = data.simulated
-      ? "Best alternative is the cheapest adjusted offer from the other simulated suppliers, capped by your walk-away ceiling. It can sit above a supplier's own quote when that supplier is the cheaper one. Suppliers who share the same cheapest rival show the same figure. It is not that supplier's private reserve."
-      : "Best alternative is the cheapest adjusted offer from the other quotes you pasted, capped by your walk-away ceiling. It can sit above a supplier's own quote when that supplier is the cheaper one. Suppliers who share the same cheapest rival show the same figure. It is not that supplier's private reserve.";
+      ? "Best alternative is the cheapest adjusted offer from the other simulated suppliers, capped by your walk-away ceiling. It can exceed the current quote when this supplier is already the cheapest."
+      : "Best alternative is the cheapest adjusted offer from the other quotes you pasted, capped by your walk-away ceiling. It can exceed the current quote when this supplier is already the cheapest.";
     const mc = data.mc || {};
     const cvarMoney = tfDealMoney(mc.cvar_cost, data.product_target, "CNY");
     const priorNote = data.prior_driven
@@ -1645,7 +1645,7 @@ async function loadSampleQuote(name) {
     paste.value = await res.text();
     img.src = `/static/samples/${name}.png`;
     img.hidden = false;
-    img.alt = "Labeled simulation, not a real supplier screenshot";
+    img.alt = "Simulated supplier quote";
     if (note) {
       note.textContent = "Labeled simulation. The picture was generated in this repo. The reader is given this transcript, not a pixel OCR claim.";
     }

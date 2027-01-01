@@ -1,0 +1,19 @@
+{
+  "simulation": true,
+  "observations": 15982,
+  "comparable": 15980,
+  "accept": {
+    "observed": 0.492616,
+    "adaptive_prediction": 0.497158,
+    "adaptive_brier": 0.182437,
+    "original_prediction": 0.306459,
+    "original_brier": 0.249881
+  },
+  "walk": {
+    "observed": 0.091865,
+    "adaptive_prediction": 0.092407,
+    "adaptive_brier": 0.073543,
+    "original_prediction": 0.085552,
+    "original_brier": 0.074944
+  }
+}

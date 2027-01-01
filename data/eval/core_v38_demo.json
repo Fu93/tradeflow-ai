@@ -1,0 +1,172 @@
+{
+  "as_of": 1798761600,
+  "plan": {
+    "deal_id": "example",
+    "currency": "USD",
+    "order": {
+      "quantity": 100,
+      "max_units": 120,
+      "budget": 125000,
+      "target_days": 18,
+      "latest_days": 32,
+      "annual_bps": 1200,
+      "late_per_day": 450
+    },
+    "clock": 1,
+    "slot_seconds": 3600,
+    "emergency": 1200,
+    "exit_cost": 75,
+    "offers": {
+      "A": {
+        "id": "supplier-A",
+        "event_id": "event-A",
+        "received_at": "2026-12-31T22:30:00+00:00",
+        "expires_at": 1798769100,
+        "opening": 940,
+        "history": [],
+        "confirmed": true,
+        "terms": {
+          "moq": 120,
+          "freight": 2200,
+          "lead_days": 30,
+          "pay_day": 0
+        }
+      },
+      "B": {
+        "id": "supplier-B",
+        "event_id": "event-B",
+        "received_at": "2026-12-31T22:30:00+00:00",
+        "expires_at": 1798765500,
+        "opening": 1020,
+        "history": [
+          [
+            850,
+            976
+          ]
+        ],
+        "confirmed": true,
+        "terms": {
+          "moq": 100,
+          "freight": 1400,
+          "lead_days": 17,
+          "pay_day": 30
+        }
+      },
+      "C": {
+        "id": "supplier-C",
+        "event_id": "event-C",
+        "received_at": "2026-12-31T22:30:00+00:00",
+        "expires_at": 1798761900,
+        "opening": 1000,
+        "history": [],
+        "confirmed": true,
+        "terms": {
+          "moq": 100,
+          "freight": 0,
+          "lead_days": 14,
+          "pay_day": 7
+        }
+      }
+    },
+    "allowed": [
+      "delivery"
+    ],
+    "locked_delivery": [],
+    "terms_confirmed": true
+  },
+  "snapshot": {
+    "deal": {
+      "id": "example",
+      "currency": "USD",
+      "quantity": 100,
+      "ceiling_price": 12,
+      "include_unverified": false
+    },
+    "anchor_pending": false,
+    "unconfirmed_numbers_used": 0,
+    "review": [],
+    "suppliers": [
+      {
+        "id": "supplier-A",
+        "latest_quote": 9.4,
+        "quote_confirmed": true,
+        "origin": "fixture",
+        "currency": "USD",
+        "blocked": false,
+        "counter_held": false,
+        "walked_away": false,
+        "needs_keep_confirmation": false,
+        "excluded_from_decision": false,
+        "quote_received_at": "2026-12-31T22:30:00+00:00",
+        "accepted_event_ids": [
+          "event-A"
+        ]
+      },
+      {
+        "id": "supplier-B",
+        "latest_quote": 9.76,
+        "quote_confirmed": true,
+        "origin": "fixture",
+        "currency": "USD",
+        "blocked": false,
+        "counter_held": false,
+        "walked_away": false,
+        "needs_keep_confirmation": false,
+        "excluded_from_decision": false,
+        "quote_received_at": "2026-12-31T22:30:00+00:00",
+        "accepted_event_ids": [
+          "event-B"
+        ]
+      },
+      {
+        "id": "supplier-C",
+        "latest_quote": 10.0,
+        "quote_confirmed": true,
+        "origin": "fixture",
+        "currency": "USD",
+        "blocked": false,
+        "counter_held": false,
+        "walked_away": false,
+        "needs_keep_confirmation": false,
+        "excluded_from_decision": false,
+        "quote_received_at": "2026-12-31T22:30:00+00:00",
+        "accepted_event_ids": [
+          "event-C"
+        ]
+      }
+    ],
+    "events": [
+      {
+        "id": "event-A",
+        "supplier_id": "supplier-A",
+        "received_at": "2026-12-31T22:30:00+00:00",
+        "status": "accepted",
+        "parsed": {
+          "unit_price": 9.4,
+          "currency": "USD"
+        }
+      },
+      {
+        "id": "event-B",
+        "supplier_id": "supplier-B",
+        "received_at": "2026-12-31T22:30:00+00:00",
+        "status": "accepted",
+        "parsed": {
+          "unit_price": 9.76,
+          "currency": "USD"
+        }
+      },
+      {
+        "id": "event-C",
+        "supplier_id": "supplier-C",
+        "received_at": "2026-12-31T22:30:00+00:00",
+        "status": "accepted",
+        "parsed": {
+          "unit_price": 10.0,
+          "currency": "USD"
+        }
+      }
+    ],
+    "stop": false
+  }
+}

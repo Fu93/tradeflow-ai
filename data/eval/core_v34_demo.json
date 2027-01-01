@@ -1,0 +1,15 @@
+{
+  "order": {"quantity":100,"max_units":120,"budget":132000,"target_days":21,"latest_days":35,"annual_bps":1200,"late_per_day":350},
+  "ceiling":1200,
+  "emergency":1200,
+  "exit_cost":75,
+  "allowed":["volume","payment","delivery"],
+  "earliest_payment":0,
+  "protect_target":false,
+  "quotes":{
+    "A":{"ask":1060,"through":2,"moq":100,"freight":400,"lead_days":13,"pay_day":0},
+    "B":{"ask":950,"through":2,"moq":100,"freight":6476,"lead_days":27,"pay_day":30},
+    "C":{"ask":1000,"through":2,"moq":80,"freight":1282,"lead_days":29,"pay_day":15}
+  },
+  "history":[]
+}

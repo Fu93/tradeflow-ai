@@ -1,0 +1,67 @@
+{
+  "simulation": true,
+  "model": "frozen",
+  "clock": 1,
+  "emergency": 1200,
+  "quotes": {
+    "A": {
+      "ask": 940,
+      "through": 3,
+      "turn": 0,
+      "previous": 1,
+      "cost": {
+        "units": 120,
+        "cash": 115000,
+        "funding": 1113,
+        "delay": 5400,
+        "required": 100
+      },
+      "economic": 1215.13
+    },
+    "B": {
+      "ask": 976,
+      "through": 2,
+      "turn": 1,
+      "previous": 850,
+      "cost": {
+        "units": 100,
+        "cash": 99000,
+        "funding": 0,
+        "delay": 0,
+        "required": 100
+      },
+      "economic": 990.0
+    },
+    "C": {
+      "ask": 1000,
+      "through": 1,
+      "turn": 0,
+      "previous": 1,
+      "cost": {
+        "units": 100,
+        "cash": 100000,
+        "funding": 231,
+        "delay": 0,
+        "required": 100
+      },
+      "economic": 1002.31
+    }
+  },
+  "suggestion": {
+    "seller": "C",
+    "price": 850,
+    "bid": true
+  },
+  "expected_economic": 929.4948301600289,
+  "expected_exits": 0.11947145845293765,
+  "score": 938.4551895439992,
+  "forecast": {
+    "deal": 0.43831621153267925,
+    "walk": 0.11947145845293765
+  },
+  "immediate": {
+    "seller": "B",
+    "price": 976,
+    "bid": false
+  }
+}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeFlow Core 3.5 ｜ 對手偏好實驗室</title>
+<style>
+:root{--ink:#142b3f;--paper:#f4f6f7;--line:#dbe3e7;--green:#006e62;--red:#ad401e;--muted:#506777}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);margin:0;font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--ink);color:white;border-top:5px solid #52c8af}
+main,.wrap{max-width:1100px;margin:auto;padding:27px 24px}
+header p{color:#c6d9e1;max-width:810px}h1,h2,h3,p{margin:.45em 0}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.02em}
+h2{font-size:22px}h3{font-size:17px}small,.sub{font-size:14px;color:var(--muted)}
+.brand{color:#88e7d7;letter-spacing:.1em;font:bold 14px/1.5 monospace}
+.line,label,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.line{justify-content:space-between}select,button{color:var(--ink);background:white;font:inherit;border:1px solid #acbec9;padding:7px 12px;border-radius:7px;max-width:100%;cursor:pointer}
+select:focus,button:focus{outline:3px solid #83d1c5}input{accent-color:var(--green);max-width:100%}
+section,article{background:white;border:1px solid var(--line);border-radius:12px;padding:20px 23px;min-width:0}
+section{margin-bottom:20px}article{background:#f7fafb;padding:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;margin:14px 0}
+.kpi{font-size:30px;line-height:1.45;font-weight:720}.pos{color:var(--green)}.neg{color:var(--red)}
+.note{border-left:4px solid #d98042;padding:10px 14px;background:#fff5e8;font-size:15px}
+.track{border-radius:4px;background:#e8eff0;height:10px;overflow:hidden;flex:1}
+.bar{background:#087f76;height:100%;border-radius:4px}.meter{display:grid;grid-template-columns:65px 1fr 70px;align-items:center;gap:12px;margin:8px 0}
+.meter b{text-align:right}#cases{scroll-margin-top:20px}.rule{border-top:1px solid var(--line);padding-top:8px;margin-top:10px}
+ul{padding-left:18px}li{margin:6px 0}summary{cursor:pointer;color:var(--green);font-weight:650}
+@media(max-width:570px){main,.wrap{padding:16px 12px}section{padding:14px}h2{font-size:20px}select{font-size:15px}.kpi{font-size:27px}}
+</style>
+<header><div class="wrap">
+<div class="brand">TRADEFLOW　/　CORE 3.5　　•　　SIMULATION</div>
+<h1>多問幾輪，真的比較省嗎？</h1>
+<p>同一張 100 件訂單、三家模擬供應商。先比較增量、早付和延長交期，再看議價後的總支出。所有金額以美元計。未接入真實交易。</p>
+</div></header>
+<main>
+<section>
+<div class="line"><h2>01　觀察八組主測與壓力測試</h2><label>市場<select id="market"></select></label></div>
+<div id="summary"></div>
+<label>每家每題成本 <input type="range" id="fee" value="25" min="0" max="200" step="1"><b id="unit"></b><button id="reset">還原</button></label>
+<p class="sub">拖曳只重算平均淨節省，策略與題數固定。下方信賴區間、勝負、額外測試及回放均按原設定每題 $0.25，含未回覆。</p>
+<div id="ranking"></div>
+<div id="limits" class="note"></div>
+</section>
+<section>
+<h2>02　主測優勢從哪裡來？</h2>
+<p class="sub">6,400 個配對市場。正值表示完整 v3.5 平均花得更少。括號內為配對差的 95% 信賴區間。</p>
+<div id="comparisons"></div>
+<details><summary>查看每個隨機種子及風險</summary><div id="seeds"></div></details>
+<h3 class="rule">再測 4,800 個新市場</h3><div id="follow"></div>
+</section>
+<section id="cases">
+<div class="line"><h2>03　逐輪查看供應商選擇</h2><select aria-label="結果篩選" id="filter"><option value="all">全部</option><option value="win">有省錢</option><option value="loss">多花錢</option><option value="fee">僅多花詢問費</option><option value="bad">交易本身也較貴</option></select></div>
+<p class="sub">主測種子 3511 的前 60 筆，含所有未回覆。下方的真實偏好僅供事後核對，買方決策時無法讀取。</p>
+<div class="line"><div class="row"><button id="prev" aria-label="上一筆">←</button><select id="example" aria-label="訂單"></select><button id="next" aria-label="下一筆">→</button></div>
+<label>觀察至<select id="wave"><option value="0">詢問前</option><option value="1">第 1 輪</option><option value="2">第 2 輪</option><option value="3" selected>第 3 輪</option></select></label></div>
+<div id="signals" class="grid"></div>
+<h3>正式出價與結算</h3><div id="bids" class="grid"></div>
+<p class="sub">切換輪次只改變可見情報。結算依序列出保守策略、最多問一輪、完整策略。單價之外另計超額數量、運費、資金、延遲與詢問費。供應商退出的風險偏好另行統計。</p>
+</section>
+<p class="sub">本實驗將偏好定義為單一條件可降低賣方底價的幅度。沉默保留已有資訊。只有一項可行或最高值並列時不評辨識率。交期指約定天數，未測實際履約。抽樣區間無法涵蓋模擬假設錯誤。</p>
+</main>
+<script>
+const [study,rep,cases]=__STUDY__;
+const $=id=>document.getElementById(id), pct=x=>(x*100).toFixed(2)+'%', usd=x=>(x<0?'−':'')+'$'+Math.abs(x).toFixed(2);
+const money=x=>'<b class="'+(x>=0?'pos':'neg')+'">'+usd(x)+'</b>',ci=x=>money(x[0])+'（'+usd(x[1])+' 至 '+usd(x[2])+'）';
+const names={standard:'標準市場',half:'讓利幅度減半',indifferent:'所有交換無價值',costs:'按供應商成本計算',expensive:'高資金與延遲成本',rotated:'偏好分布輪換',noisy:'回答雜訊增加',bluff:'35% 反向回答',silent:'全部沉默',timed:'每輪占用出價時段'};
+const terms={delivery:'延長交期',volume:'增加數量',payment:'提前付款'},labels={slack:'v3.4 保守交換',full:'v3.4 全條件',restricted:'v3.5 僅允許交期餘裕',blind:'同模型，完全不問',one:'只問一輪',two:'最多兩輪',placebo:'改用無關賣方的回答',active:'v3.5 完整策略'};
+const m=study.groups.standard;
+for(const [k,v] of Object.entries(names))$('market').add(new Option(v,k));
+function summary(){
+ const g=study.groups[$('market').value],a=g.arms.active,s=g.arms.slack,c=g.comparisons.slack,f=+$('fee').value/100;
+ $('unit').textContent=usd(f);
+ $('summary').innerHTML='<div class="grid"><article>每單平均淨節省<div class="kpi">'+money(c.gross[0]-f*a.questions)+'</div><small>每單平均 '+a.questions.toFixed(2)+' 題，未扣費差額 '+usd(c.gross[0])+'</small></article><article>辨識最重視條件<div class="kpi">'+(g.ranking.length?pct(g.ranking[3].accuracy):'無唯一偏好')+'</div><small>可判定的供應商 '+(g.ranking[0]?.n||0)+' 家</small></article><article>約定超過 21 天<div class="kpi">'+pct(a.late)+'</div><small>保守策略 '+pct(s.late)+'，最晚授權為 35 天</small></article></div>';
+ const line=(k,x)=>'<div class="meter"><span>'+k+'</span><div class="track"><div class="bar" style="width:'+pct(x)+'"></div></div><b>'+pct(x)+'</b></div>';
+ $('ranking').innerHTML='<div class="grid"><div><h3>同一批供應商的辨識率</h3>'+(g.ranking.map((v,j)=>line(j?'第 '+j+' 輪':'詢問前',v.accuracy)).join('')||'所有偏好並列，無法評分。')+'</div><div><h3>'+g.n.toLocaleString()+' 筆訂單的結果</h3><p>平均差額 '+ci(c.net)+'</p>勝 / 平 / 負　'+[c.wins,c.ties,c.losses].join(' / ')+'<br>中位數 '+money(c.median)+'　最差 5% 平均 '+money(c.worst5)+'<br>其中僅因詢問費落敗 ' + c.fee_only_losses + ' 筆<br>每次退出加計 $75 後 '+money(c.adjusted[0])+'</div></div>';
+ $('limits').textContent=$('market').value==='timed'?'試探占用正式出價時間，報價可能失效。此時應跳過試探。':'暫不自動執行。主測平均省錢，但多數訂單多付了詢問費，超過目標交期的比例也高於風險門檻。';
+}
+$('market').onchange=summary;$('fee').oninput=summary;$('reset').onclick=()=>{$('fee').value=25;summary()};summary();
+$('comparisons').innerHTML=Object.entries(m.comparisons).map(([k,v])=>'<div class="line rule"><span>'+labels[k]+'</span><span>'+ci(v.net)+'</span></div>').join('')+'<p class="note">若雙方都只能在目標內延長交期，v3.5 相對 v3.4 的節省為 '+ci(m.restricted_vs_slack.net)+'。這個比較沒有證實穩定優勢。</p>';
+$('seeds').innerHTML=Object.entries(m.seeds).map(([k,v])=>'<p>'+k+'　'+ci(v)+'</p>').join('')+'<p>八組平均的 t 區間　'+ci(m.seed_interval)+'</p><p>至少一家退出　'+pct(m.arms.slack.walk)+' → '+pct(m.arms.active.walk)+'　收貨前付款　'+pct(m.arms.slack.prepaid)+' → '+pct(m.arms.active.prepaid)+'</p>';
+$('follow').innerHTML='相對 v3.4 保守策略省 '+ci(rep.active_vs_slack.net)+'。同樣題數下，固定問卷辨識率 '+pct(rep.accuracy.fixed)+'，自適應提問 '+pct(rep.accuracy.active)+'，後者多省 '+ci(rep.active_vs_fixed.net)+'。<p>禁止新增超過目標的延長交期，仍允許增量和早付時，相對 v3.4 省 '+ci(rep.protected_vs_slack.net)+'。</p>';
+const gross=r=>r.arms.slack.cents-r.arms.active.cents, delta=r=>(gross(r)-25*r.arms.active.questions)/100;
+const outcome={counter:'還價',deal:'成交',walk:'退出',cover:'緊急採購',accept:'接受報價',deadline:'到期'};
+function replay(){
+ const r=cases[+$('example').value],wave=+$('wave').value;
+ $('signals').innerHTML=r.info.map(s=>{
+   const e=s.estimates[wave],top=s.issues.length>1?terms[e.guess]+' '+pct(e.probability):'僅一項可談';
+   const rows=s.history.slice(0,wave).map(({question:q,answer:a},i)=>{
+     const left=terms[q.left]+(q.discount_bps?' 折 '+q.discount_bps/100+'%':''), right=terms[q.right]||'維持原約';
+     return '<div class="rule">'+(i+1)+'　'+left+' 或 '+right+'<br><b>'+(a==='silent'?'未回覆':('選擇'+(a==='left'?left:right)))+'</b></div>'
+   }).join('');
+   return '<article><h3>供應商 '+s.seller+'</h3><b class="pos">推估　'+top+'</b>'+rows+'<p class="sub">推估折讓幅度<br>'+s.issues.map((k,i)=>terms[k]+' '+(e.means[i]/100).toFixed(2)+'%').join(' · ')+'</p><details><summary>揭曉模擬偏好</summary>'+s.issues.map((k,i)=>terms[k]+' '+s.values[i]/100+'%').join('<br>')+'</details></article>'
+ }).join('')||'沒有可詢問的供應商。';
+ $('bids').innerHTML=['slack','one','active'].map(k=>{
+   const a=r.arms[k],t=r.paths[k];
+   return '<article><h3>'+labels[k]+'</h3><div class="kpi">'+usd(a.cents/100+a.questions*.25)+'</div>'+t.trace.map(v=>'<div class="rule">時段 '+v.time+'　'+(v.seller||'備援')+'　'+usd(v.price/100)+' × '+v.units+'<br>'+(v.bundle.map(b=>terms[b]).join('、')||'原條件')+' · '+outcome[v.outcome]+(v.reply?' '+usd(v.reply/100):'')+(v.lead===null?'':'<br><small>第 '+v.lead+' 天交貨，第 '+v.pay+' 天付款</small>')+'</div>').join('')+'<div class="rule sub">貨款與運費 '+usd(t.cash/100)+'<br>資金 '+usd(t.funding/100)+' · 延遲 '+usd(t.delay/100)+'<br>詢問 '+a.questions+' 次 · '+usd(a.questions*.25)+'</div></article>'
+ }).join('')
+}
+function options(){
+ $('example').replaceChildren();
+ for(const r of cases){
+  const d=delta(r);
+  if(({all:true,win:d>0,loss:d<0,fee:!gross(r)&&d<0,bad:gross(r)<0})[$('filter').value])
+   $('example').add(new Option('#'+r.index+'　'+(d>0?'省 ':d<0?'多付 ':'持平 ')+usd(Math.abs(d)),r.index))
+ }
+ replay()
+}
+$('example').onchange=replay;$('wave').onchange=replay;$('filter').onchange=options;
+function step(d){const s=$('example');s.selectedIndex=(s.selectedIndex+d+s.length)%s.length;replay()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+options();$('example').value='4';replay()
+</script>
+</html>

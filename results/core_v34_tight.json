@@ -1,0 +1,223 @@
+{
+  "simulation": true,
+  "seed": 3404,
+  "cases": 1000,
+  "mode": "tight",
+  "policies": {
+    "price": {
+      "mean": {
+        "economic": 1032.37224,
+        "cash": 1031.1602,
+        "unit_price": 1012.96,
+        "funding": 0.85154,
+        "delay": 0.3605,
+        "score": 1039.42224,
+        "walk_pp": 9.0,
+        "cover_pp": 41.1,
+        "late_pp": 7.2,
+        "prepaid_pp": 24.2,
+        "excess": 0.0
+      },
+      "baseline_minus_policy": {
+        "economic": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "cash": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "unit_price": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "funding": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "delay": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "score": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "walk_pp": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "cover_pp": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "late_pp": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "prepaid_pp": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "excess": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "wins_ties_losses": [
+        0,
+        1000,
+        0
+      ],
+      "median_saving": 0.0,
+      "proposed": 0,
+      "contracts": {
+        "unchanged": 1000
+      },
+      "cheaper_unit_but_costlier_order": 0,
+      "worst_5pct_mean": 1200.0
+    },
+    "exchange": {
+      "mean": {
+        "economic": 1026.86657,
+        "cash": 1023.84236,
+        "unit_price": 1005.85,
+        "funding": 2.03721,
+        "delay": 0.987,
+        "score": 1034.36657,
+        "walk_pp": 9.4,
+        "cover_pp": 41.9,
+        "late_pp": 18.7,
+        "prepaid_pp": 37.3,
+        "excess": 0.0
+      },
+      "baseline_minus_policy": {
+        "economic": {
+          "mean": 5.50567,
+          "ci95": [
+            3.40346,
+            7.60788
+          ]
+        },
+        "cash": {
+          "mean": 7.31784,
+          "ci95": [
+            5.14291,
+            9.49277
+          ]
+        },
+        "unit_price": {
+          "mean": 7.11,
+          "ci95": [
+            4.7449,
+            9.4751
+          ]
+        },
+        "funding": {
+          "mean": -1.18567,
+          "ci95": [
+            -1.30606,
+            -1.06528
+          ]
+        },
+        "delay": {
+          "mean": -0.6265,
+          "ci95": [
+            -0.74031,
+            -0.51269
+          ]
+        },
+        "score": {
+          "mean": 5.05567,
+          "ci95": [
+            2.51914,
+            7.5922
+          ]
+        },
+        "walk_pp": {
+          "mean": -0.4,
+          "ci95": [
+            -1.2316,
+            0.4316
+          ]
+        },
+        "cover_pp": {
+          "mean": -0.8,
+          "ci95": [
+            -1.47749,
+            -0.12251
+          ]
+        },
+        "late_pp": {
+          "mean": -11.5,
+          "ci95": [
+            -13.47831,
+            -9.52169
+          ]
+        },
+        "prepaid_pp": {
+          "mean": -13.1,
+          "ci95": [
+            -15.28224,
+            -10.91776
+          ]
+        },
+        "excess": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "wins_ties_losses": [
+        184,
+        666,
+        150
+      ],
+      "median_saving": 0.0,
+      "proposed": 376,
+      "contracts": {
+        "unchanged": 681,
+        "delivery": 78,
+        "payment+delivery": 235,
+        "payment": 6
+      },
+      "cheaper_unit_but_costlier_order": 19,
+      "worst_5pct_mean": 1200.0
+    }
+  }
+}

@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-Hant">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeFlow Core 3.7 ｜ 供應商承諾追蹤</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f4;color:#17344a;font:16px/1.68 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102f43;color:white;border-top:5px solid #2eceaa}header p{color:#bfd3de}main,.wrap{margin:auto;max-width:1080px;padding:26px}
+h1,h2,h3,p{margin:.4em 0}h1{font-size:clamp(26px,4vw,40px)}h2{font-size:21px}h3{font-size:17px}
+.brand{color:#94e9d4;letter-spacing:.08em;font:bold 14px monospace}
+section{background:white;padding:22px;border:1px solid #dce4e7;border-radius:15px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:12px;margin:15px 0}
+.row,.line,label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.line{justify-content:space-between}
+article{padding:14px;border:1px solid #dde5e8;background:#f7fafa;border-radius:10px;min-width:0}
+small,.note{font-size:14px;color:#4b6170}.big{font-size:29px;font-weight:720}.good,summary{color:#00725c}.bad{color:#b24425}
+select,button{cursor:pointer;color:inherit;font:inherit;background:white;border:1px solid #a2b4bb;max-width:100%;border-radius:8px;padding:6px 10px}
+summary{cursor:pointer;font-weight:bold}.rule{margin-top:10px;padding-top:8px;border-top:1px solid #e1e7e9}
+.warn{background:#fff4e2;border-left:4px solid #d3832d;padding:11px 14px;margin-top:14px}
+.track{background:#dbe6e7;height:9px;margin:8px 0;border-radius:12px;overflow:hidden}.track div{height:100%;background:#007e70}
+@media(max-width:600px){main,.wrap{padding:17px 11px}section{padding:14px}select{font-size:15px}.big{font-size:26px}}
+</style>
+<style>
+.key{padding:4px 10px;background:#ecf5f4;border-radius:6px;font-size:14px}
+input[type=range]{accent-color:#00745f;width:100%;min-width:0}
+.scope{background:white;padding:10px 0}
+#timeline{display:flex;width:100%;height:57px;align-items:flex-end;gap:0}
+#timeline i{display:block;flex:1;background:#239487;min-width:0}
+#timeline i.pause{background:#be4828}#timeline i.none{background:#e1e7ec}
+#timeline i.current{background:#163145;height:100%!important}
+#detail{overflow-wrap:anywhere}
+</style>
+<header><div class="wrap"><div class="brand">TRADEFLOW　/　CORE 3.7　 •　 SIMULATION</div>
+<h1>供應商承諾的折扣，後來拿到了嗎？</h1>
+<p>追蹤同一供應商的報價、還價及成交紀錄。每張訂單採購 100 件，金額以美元計。交易條件和回答都來自模擬，沒有連接真實採購系統。</p></div></header>
+<main>
+<section>
+<div class="line"><h2>01　有記憶，是否比較省？</h2><label>主測市場<select id="market"></select></label></div>
+<div id="summary"></div>
+<details><summary>查看成本、交期與八組序列的比較</summary><div id="compare"></div></details>
+</section>
+<section>
+<div class="line"><h2>02　沿著訂單回看評分</h2><select aria-label="回放市場" id="history"></select></div>
+<div class="line"><label>固定身分<select id="vendor"><option value="vendor-3">供應商 3</option><option value="vendor-2">供應商 2</option><option value="vendor-1">供應商 1</option></select></label>
+<div class="row"><button id="prev">前一筆</button><b id="count"></b><button id="next">下一筆</button></div></div>
+<div id="timeline" aria-hidden="true"></div><input type="range" aria-label="訂單序號" id="index" min="0" max="499" value="0">
+<div class="line"><small>藍灰為未入選，綠色高度是歷史達標率估計，橘色為暫停採信，深藍為選中訂單。</small>
+<div class="row"><button id="jump">下一筆可核對</button><button id="flag">查看首次暫停</button></div></div>
+<div id="detail"></div>
+<p class="note">回放種子 3711 的連續 500 單。畫面先列出選策略前已知的資訊，再顯示本單結果，下一單才會更新。A、B、C 是當單代號。供應商角色只在事後顯示給讀者。未入選可能因當單報價超過硬限制。</p>
+</section>
+<section><h2>03　整個通道共用紀錄，會更好嗎？</h2><div id="pool" class="grid"></div>
+<p class="note">額外複測使用 12 組新序列，每組 400 筆，每題 $2。正值代表共用監測比逐家評估多省錢。共用監測可能連帶停問正常供應商，預設關閉。</p></section>
+<div class="warn">仍建議人工核准。折扣達標可能來自原始開價偏高，無法單憑成交價認定賣方有額外讓利或刻意誤導。此實驗未驗證出貨、品質或發票。</div>
+</main>
+<script>
+const [study,channel,replays]=__DATA__, $=id=>document.getElementById(id);
+const title={coherent:'一致誤導 · $2',standard:'正常回覆 · $0.25',high:'正常回覆 · $2',mixed:'混合市場 · 費用與時限變動',reverse:'反向回答 · $0.25',isolated:'僅一家一致誤導'};
+const names={v34:'v3.4 保守交換',v35:'v3.5 多輪提問',v36:'v3.6 估值提問',v37:'v3.7 供應商記憶',static:'相同切換規則，無記憶',rate:'只看歷史達標率',dual:'v3.6 雙訊號監測'};
+const role={standard:'正常含雜訊',reverse:'反向回答',coherent:'一致誤導'};
+const reason={low_cost:'詢問成本較低',question_cost:'詢問費較高或預算有限',timing_or_budget:'沒有可用時段或預算',no_supported_seller:'沒有適合試探的供應商',delay_exposure:'額外交期成本過高'};
+const issues={delivery:'交期延長七天',payment:'提前十四天付款',volume:'多買五件'};
+const fmt=x=>x.toFixed(2),pct=x=>fmt(x*100)+'%',usd=x=>(x<0?'−':'')+'$'+fmt(Math.abs(x));
+const money=x=>'<b class="'+(x>=0?'good':'bad')+'">'+usd(x)+'</b>',ci=a=>money(a[0])+'（'+usd(a[1])+' 至 '+usd(a[2])+'）';
+const card=(k,x,v)=>'<article>'+k+'<div class="big">'+x+'</div><small>'+v+'</small></article>';
+for(const k of Object.keys(study.groups))$('market').add(new Option(title[k],k));
+for(const k of Object.keys(replays))$('history').add(new Option(title[k],k));
+function summary(){
+ const g=study.groups[$('market').value],a=g.arms,c=g.comparisons,r=g.contract;
+ $('summary').innerHTML='<div class="grid">'+card('每單比無記憶策略省',money(c.static.net[0]),'95% 區間 '+usd(c.static.net[1])+' 至 '+usd(c.static.net[2]))+
+ card('每單比 v3.4 省',money(c.v34.net[0]),'v3.7 平均成本 '+usd(a.v37.cost))+
+ card('可核對的承諾中達標',pct(r.supported/r.comparable),r.supported+' / '+r.comparable+' 筆 · 首次回覆達標 '+r.first_met+' 筆')+
+ '</div><p>共 '+r.claims+' 筆明確折扣承諾，'+(r.claims-r.comparable)+' 筆缺少可比較的同條件價格。最終由承諾方以同條件成交 '+r.settled+' 筆，其中 '+r.settled_met+' 筆成交價達標。</p>'+
+ '<div class="row">'+['v34','v35','v36'].map(k=>'<span class="key">'+names[k]+'　'+(g.routing[k]||0)+' 單</span>').join('')+'</div>'+
+ '<p class="warn">'+Object.entries(g.flags).map(([k,v])=>role[k]+'的暫停採信比例　'+pct(v.muted/v.n)+'（前半 '+pct(v.first)+' → 後半 '+pct(v.last)+'）').join('<br>')+'</p>';
+ $('compare').innerHTML='<p>各情境 8 組，每組 500 筆。正值表示 v3.7 較省。95% t 區間按完整序列計算，未做多重比較校正。</p>'+Object.entries(a).map(([k,v])=>'<div class="line rule"><span>'+names[k]+'<br><small>總成本 '+usd(v.cost)+' · 超過目標 '+pct(v.late)+'</small></span><span>'+(c[k]?ci(c[k].net):'本次測試版本')+'</span></div>').join('')+'<p>各組比無記憶策略多省　'+c.static.by_seed.map(money).join('　')+'</p>'
+}
+$('market').onchange=summary;summary()
+const all=()=>replays[$('history').value],vendor=()=>$('vendor').value,match=r=>r.reviews.find(x=>x.supplier===vendor()&&x.supported!==null);
+const amount=p=>p===null?'無':usd(p/100),state=x=>x===null?'無法判定':x?'達標':'未達標';
+function show(){
+ const rows=all(),key=vendor(),i=+$('index').value,r=rows[i],a=r.suppliers[key],v=r.reviews.find(x=>x.supplier===key);
+ $('count').textContent='第 '+(i+1)+' / 500 單';
+ $('timeline').innerHTML=rows.map((x,j)=>{const y=x.suppliers[key];return '<i class="'+(i===j?'current':!y?'none':y.muted?'pause':'')+'" style="height:'+(y?100*y.rate:9)+'%"></i>'}).join('');
+ $('flag').disabled=!rows.some(x=>x.suppliers[key]?.muted);
+ $('jump').disabled=!rows.some(match);
+ $('detail').innerHTML='<h3>下單前　'+(a?('當單代號 '+a.alias+' · '+(a.muted?'暫停採信':'可採信')):'當單未入選')+'</h3>'+
+ '<p>'+names[r.version]+' · '+reason[r.reason]+'</p>'+
+ (a?'<p>先前可比 '+a.samples+' 筆 · 達標率估計 '+pct(a.rate)+' · 高讓利模型機率 '+pct(a.prob)+'</p>':'')+
+ '<h3 class="rule">本單結果</h3>'+
+ (v?'<p>'+issues[v.issue]+' · 承諾 '+fmt(v.discount/100)+'% · 原開價 '+amount(v.opening)+'</p><div class="grid">'+
+ card('折扣目標單價',amount(v.target),'買方首個同條件出價 '+amount(v.bid))+
+ card('首次正式回覆',amount(v.first),'最低還價 '+amount(v.counter)+' · 綜合'+state(v.supported))+
+ card('同條件成交單價',amount(v.settled),v.settled===null?'未以此條件成交':state(v.paid_as_offered))+'</div>':'<p>本單沒有這家供應商的明確折扣承諾。</p>')+
+ '<p>本單採購總成本 '+usd(r.arms.v37.total/100)+'，比 v3.4 省 '+money((r.arms.v34.total-r.arms.v37.total)/100)+'。'+(a?'事後核對的模擬角色為'+role[a.kind]+'。':'')+'</p>'+
+ '<details><summary>展開本單的詢問、正式出價及結算</summary>'+
+ (r.records.map(x=>{const q=x.observation.question;return '<div>'+x.seller+'　'+issues[q.left]+(q.right?' 或 '+issues[q.right]:' 換 '+fmt(q.discount_bps/100)+'% 折扣或維持原約')+'　'+({left:'選前者',right:'選後者',silent:'未回覆'})[x.observation.answer]+'</div>'}).join('')||'跳過詢問')+
+ '<div class="rule">'+r.path.trace.map(t=>(t.seller||'備援')+'　'+amount(t.price)+' × '+t.units+'　'+(issues[t.bundle[0]]||'原條件')+'　'+({walk:'退出',counter:'還價 '+amount(t.reply),deal:'成交',accept:'買下',deadline:'到期',cover:'緊急採購'})[t.outcome]).join('<br>')+'</div>'+
+ '<div class="rule">含運 '+amount(r.path.cash)+' · 資金 '+amount(r.path.funding)+' · 延遲 '+amount(r.path.delay)+' · 詢問 '+amount(r.fee*r.arms.v37.q)+'</div></details>';
+}
+function go(i){$('index').value=(i+500)%500;show()}
+$('prev').onclick=()=>go(+$('index').value-1);$('next').onclick=()=>go(+$('index').value+1);
+$('history').onchange=$('vendor').onchange=()=>go(0);$('index').oninput=show;
+$('flag').onclick=()=>go(all().findIndex(r=>r.suppliers[vendor()]?.muted));
+$('jump').onclick=()=>{const i=+$('index').value;for(let j=1;j<=500;j++)if(match(all()[(i+j)%500]))return go(i+j)};
+$('history').value='coherent';go(12);
+$('pool').innerHTML=Object.entries(channel.groups).map(([k,g])=>card(title[k],money(g.incremental[0]),'共用停問 '+g.ever+' / 12 組<br>95% 區間 '+usd(g.incremental[1])+' 至 '+usd(g.incremental[2]))).join('');
+</script>
+</html>
