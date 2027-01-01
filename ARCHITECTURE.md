@@ -71,6 +71,8 @@ compatibility surface only, not an internal dependency, which is what makes
 | `src/web/`, `extension/` | Dashboard and Chrome extension (v1 demo surface) |
 | `src/engine/v3.py` | Experimental public state, range updates and multi-round search. No I/O or simulator imports. See [Core v3](docs/CORE_V3.md). |
 | `src/engine/adaptive.py` | Public bid observations, response forecasts and risk-adjusted search. Shares the v3 state and legal actions. |
+| `src/pilot/` | [Core v3.8 RC2](docs/CORE_V38.md) local, read-only desk adapter, per-case SQLite journal, outcome scoring and offline HTML. No simulator, live messaging or purchase integration. |
+| `src/engine/acceptance.py`, `response_table.py`, `closing.py`, `selective.py` | Same-market calibration kept separate from digest-verified synthetic response tables. Optional volume questions run only in research. |
 | `src/engine/reputation.py` | [Core v3.7](docs/CORE_V37.md) offline supplier histories, price reconciliation and selection among the v3.4–3.6 policies. |
 | `src/engine/inquiry.py`, `inquiry_monitor.py` | [Core v3.6](docs/CORE_V36.md) offline comparison costs, conditional opening bids and an optional per-channel pause. |
 | `src/engine/intel.py` | [Core v3.5](docs/CORE_V35.md) public comparison histories, Bayesian preferences and scoped response forecasts. Offline only. |

@@ -236,6 +236,14 @@ def test_real_desk_schema_read_only_and_cli(tmp_path, monkeypatch, capsys, base)
         )
         now = int(time.time()) + 1
         build(before, plan, now)
+        from src.pilot import __main__ as pilot38
+
+        monkeypatch.setattr(pilot38, "time", lambda: now)
+        current = dict(plan, allowed=[], locked_delivery=[], terms_confirmed=True)
+        result = pilot38.predict(tmp_path / "v38", "first", db, current)
+        assert result["quotes"]["A"]["price"] == 940
+        assert "outside_benchmark_scale" in result["flags"]
+        assert not result["automatic_execution"] and snapshot(db, deal) == before
         folder = tmp_path / "journal"
         path = tmp_path / "plan"
         path.write_text(json.dumps(plan))

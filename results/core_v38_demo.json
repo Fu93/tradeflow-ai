@@ -1,0 +1,75 @@
+{
+  "version": "3.8-rc2",
+  "demo": true,
+  "review_required": true,
+  "automatic_execution": false,
+  "recorded_at": 1798761600,
+  "valid_until_exclusive": 1798761900,
+  "clock": 1,
+  "currency": "USD",
+  "target_days": 18,
+  "budget": 125000,
+  "allowed": [
+    "delivery"
+  ],
+  "flags": [
+    "payment_before_receipt"
+  ],
+  "suggestion": {
+    "action": "bid",
+    "seller": "C",
+    "price": 850,
+    "terms": [],
+    "total": 85196,
+    "units": 100,
+    "cash": 85000,
+    "funding": 196,
+    "delay": 0,
+    "lead": 14,
+    "pay": 7
+  },
+  "immediate": {
+    "action": "accept",
+    "seller": "B",
+    "price": 976,
+    "terms": [],
+    "total": 99000,
+    "units": 100,
+    "cash": 99000,
+    "funding": 0,
+    "delay": 0,
+    "lead": 17,
+    "pay": 30
+  },
+  "forecast": {
+    "deal": 0.43455,
+    "walk": 0.1232625,
+    "samples": 80000,
+    "source": "synthetic"
+  },
+  "expected_cost": 93001,
+  "expected_exits": 0.12326,
+  "quotes": {
+    "A": {
+      "price": 940,
+      "locked": [],
+      "through": 3,
+      "turn": 0,
+      "previous": 1
+    },
+    "B": {
+      "price": 976,
+      "locked": [],
+      "through": 2,
+      "turn": 1,
+      "previous": 850
+    },
+    "C": {
+      "price": 1000,
+      "locked": [],
+      "through": 1,
+      "turn": 0,
+      "previous": 1
+    }
+  }
+}

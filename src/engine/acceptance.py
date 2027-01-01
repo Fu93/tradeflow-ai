@@ -9,6 +9,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from math import isfinite
 from src.engine.packages import natural
+from src.config.heuristics import ONE_HALF, PILOT_FIELD_SUPPORT
 
 
 @dataclass(frozen=True)
@@ -72,7 +73,7 @@ class Calibration:
                 wins[cell] += accepted
         rates: dict[tuple, float] = {}
         for k in sorted(total, key=len):
-            prior = rates[k[:-1]] if k else 0.5
+            prior = rates[k[:-1]] if k else ONE_HALF
             mass = 30 if k else 2
             rates[k] = (wins[k] + mass * prior) / (total[k] + mass)
         self.rates = rates
@@ -89,9 +90,9 @@ class Calibration:
         if market != self.market or at < self.cutoff:
             raise ValueError("Wrong calibration market or date")
         group, full = bid.keys()
-        if self.total[group] < 30:
+        if self.total[group] < PILOT_FIELD_SUPPORT:
             return None
-        key = full if self.total[full] >= 30 else group
+        key = full if self.total[full] >= PILOT_FIELD_SUPPORT else group
         rate = self.rates[key]
         n, shift = self.offset.get(bid.seller, (0, 0.0))
         p = max(0.0, min(1.0, rate + shift))
@@ -120,7 +121,7 @@ class SellerCalibration(Calibration):
         self.prior = normalize(prior)
         self.cells = {}
         for k, mean in self.rates.items():
-            lo, hi = -32.0, 32.0
+            lo, hi = float(-32), float(32)
             for _ in range(48):
                 mid = (lo + hi) / 2
                 curve = tuple(1 / (1 + exp(-mid - v)) for v in effects)
@@ -132,7 +133,7 @@ class SellerCalibration(Calibration):
         logs: dict[str, list[float]] = {}
         for _, _, b, y in rows:
             group, full = b.keys()
-            key = full if self.total[full] >= 30 else group
+            key = full if self.total[full] >= PILOT_FIELD_SUPPORT else group
             weights = logs.setdefault(b.seller, list(prior))
             for i, p in enumerate(self.cells[key]):
                 weights[i] += log(p if y else 1 - p)
@@ -143,7 +144,7 @@ class SellerCalibration(Calibration):
         if base is None:
             return None
         group, full = bid.keys()
-        key = full if self.total[full] >= 30 else group
+        key = full if self.total[full] >= PILOT_FIELD_SUPPORT else group
         weights = self.personal.get(bid.seller, self.prior)
         p = sum(w * q for w, q in zip(weights, self.cells[key], strict=True))
         return Estimate(p, base.population, base.support, base.seller_samples)

@@ -15,7 +15,7 @@ from src.sim.exchange import market, settle, train
 from src.sim.intel_report import interval
 from src.sim.market import Vendor
 
-MODES = ("original", "hold", "clearance", "patient", "midpoint", "short", "indifferent")
+MODES: tuple[str, ...] = ("original", "hold", "clearance", "patient", "midpoint", "short", "indifferent")
 SEEDS = range(3881, 3893)
 N = 250
 
@@ -91,7 +91,7 @@ if __name__ == "__main__":
     reference = Negotiator(train(), 75)
     load()
     groups: dict[str, list] = {k: [] for k in MODES}
-    extras = {m: [] for m in MODES}
+    extras: dict[str, list] = {m: [] for m in MODES}
     with get_context("fork").Pool(4) as pool:
         for mode, seed, details, means in pool.imap(batch, [(m, s, args.closing) for m in MODES for s in SEEDS]):
             groups[mode].append(means)

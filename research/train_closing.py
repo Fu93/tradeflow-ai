@@ -54,7 +54,7 @@ if __name__ == "__main__":
         tasks = [(mode, seed) for mode in groups for seed in (3896, 3897)]
         results = pool.map(fit, tasks)
     for mode in groups:
-        totals = defaultdict(lambda: [0, 0, 0])
+        totals: dict[tuple, list[int]] = defaultdict(lambda: [0, 0, 0])
         for k, counts in results:
             if k == mode:
                 for key, c in counts.items():

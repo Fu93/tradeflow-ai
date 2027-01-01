@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from src.engine.exchange import Book, Negotiator, Position, Proposal, Decision
 from src.engine.inquiry import Channel, conservative
 from src.engine.packages import natural
+from src.config.heuristics import PILOT_STRONG_REPLY, PILOT_WEAK_REPLY
 from src.engine.response_table import Menus, load
 
 VOLUME = ("volume",)
@@ -84,7 +85,7 @@ class Review:
             n = order.quantity
             up = (reference - score) * n
             down = (reference - low[proposal]) * n
-            value = 0.12 * up + 0.04 * down - self.channel.charge
+            value = PILOT_STRONG_REPLY * up + PILOT_WEAK_REPLY * down - self.channel.charge
             if value > 0 and down >= -30 * n and up > down:
                 options.append(Opportunity(proposal, up, down, value))
         return max(options, key=lambda x: x.question_value, default=None)

@@ -750,3 +750,10 @@ MARKET_CACHE_SIZE = 4096
 # Shadow package funding uses ACT/365 simple interest at an annual basis-point rate.
 PACKAGE_YEAR_DAYS = 365
 BASIS_POINTS_PER_UNIT = 10_000
+
+# Rationale: assumed joint probabilities of a positive volume reply and each
+# value regime in the research arm. No paid question in the review pilot.
+PILOT_STRONG_REPLY = 0.12
+PILOT_WEAK_REPLY = 0.04
+# Rationale: with fewer than thirty replies, back off to the wider market cell.
+PILOT_FIELD_SUPPORT = 30

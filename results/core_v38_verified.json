@@ -1,0 +1,68 @@
+{
+  "initial_pairs": 30000,
+  "closing": {
+    "original": {
+      "pairs": 3000,
+      "worst_five_percent": 150,
+      "cover_in_tail": 23,
+      "new_cover_in_tail": 23,
+      "max_extra_cost": 242.18
+    },
+    "hold": {
+      "pairs": 3000,
+      "worst_five_percent": 150,
+      "cover_in_tail": 47,
+      "new_cover_in_tail": 47,
+      "max_extra_cost": 267.19
+    },
+    "clearance": {
+      "pairs": 3000,
+      "worst_five_percent": 150,
+      "cover_in_tail": 60,
+      "new_cover_in_tail": 60,
+      "max_extra_cost": 355.92
+    },
+    "patient": {
+      "pairs": 3000,
+      "worst_five_percent": 150,
+      "cover_in_tail": 19,
+      "new_cover_in_tail": 19,
+      "max_extra_cost": 242.18
+    },
+    "midpoint": {
+      "pairs": 3000,
+      "worst_five_percent": 150,
+      "cover_in_tail": 45,
+      "new_cover_in_tail": 45,
+      "max_extra_cost": 369.57
+    },
+    "short": {
+      "pairs": 3000,
+      "worst_five_percent": 150,
+      "cover_in_tail": 23,
+      "new_cover_in_tail": 23,
+      "max_extra_cost": 335.18
+    },
+    "indifferent": {
+      "pairs": 3000,
+      "worst_five_percent": 150,
+      "cover_in_tail": 26,
+      "new_cover_in_tail": 26,
+      "max_extra_cost": 278.21
+    },
+    "rounded": {
+      "pairs": 3000,
+      "worst_five_percent": 150,
+      "cover_in_tail": 47,
+      "new_cover_in_tail": 47,
+      "max_extra_cost": 369.57
+    },
+    "half": {
+      "pairs": 3000,
+      "worst_five_percent": 150,
+      "cover_in_tail": 24,
+      "new_cover_in_tail": 24,
+      "max_extra_cost": 242.18
+    }
+  }
+}
