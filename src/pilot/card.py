@@ -4,6 +4,77 @@ from datetime import datetime, timezone
 from html import escape
 
 
+JOINT_LABELS = {
+    "rc2": "一般市場（RC2）",
+    "hold": "很少讓步",
+    "clearance": "清庫存",
+    "rounded": "對半還價",
+    "patient": "耐心等待",
+}
+
+
+def weights(values):
+    return "、".join(f"{v:.1%}" for v in values)
+
+
+def supplier_note(read):
+    reason = {
+        "few": "有效首輪回覆不足",
+        "ordinary": "一般市場的權重最高",
+        "uncertain": "沒有其他模型達到門檻",
+        "supported": "這個模型的權重最高且達到門檻",
+    }[read["reason"]]
+    if read["conflict"]:
+        reason += "。這家供應商最近的回覆與市場訊號相反，保留個別比重"
+    elif read["corroborated"]:
+        reason += "。至少兩家供應商近期都支持市場變化，這次直接依市場判斷"
+    current = ""
+    if read["current"]:
+        current = f"含本單首次還價，該回覆在各模型的機率為 {weights(read['likelihood'])}。"
+    return (
+        f"<p>採用 {JOINT_LABELS[read['selected']]}。{reason}。"
+        f"這家供應商可用回覆共 {read['matched']} 次，個別判斷占 {read['weight']:.1%}，"
+        f"市場占 {1 - read['weight']:.1%}。{current}</p>"
+        f"<p>個別權重　{weights(read['local'])}<br>綜合權重　{weights(read['combined'])}</p>"
+    )
+
+
+def joint_note(info):
+    labels = "、".join(JOINT_LABELS[k] for k in info["profiles"])
+    evidence = []
+    for (seat, obs), rates in zip(info["history"], info["likelihoods"], strict=True):
+        if not obs:
+            evidence.append("<li>無有效回覆，只降低舊資料影響。</li>")
+            continue
+        terms, gap, event = obs
+        category = {"deal": "成交", "walk": "退出", "stall": "維持原價", "split": "接近對半"}.get(event)
+        if category is None:
+            category = "讓步區間 " + escape(event.removeprefix("cut"))
+        evidence.append(
+            f"<li>{escape(seat or '其他')}，{'原交期' if terms == 'price' else '延後交期'}，"
+            f"要求折扣約 {gap}%，{category}。各模型機率 {weights(rates)}。</li>"
+        )
+    choices = "".join(f"<h3>供應商 {escape(k)}</h3>{supplier_note(v)}" for k, v in info["suppliers"].items())
+    return (
+        f"<h2>市場和各家供應商怎麼看？</h2><p>下列數字依序代表{labels}。"
+        f"市場權重為 {weights(info['population'])}。權重用來挑選模型，成交機率另行估算。</p>{choices}"
+        f"<details><summary>核對最近 {len(info['history'])} 筆訂單</summary>"
+        f"<p>起始權重 {weights(info['prior'])}。每筆訂單先讓市場權重往起點回調 {info['reset']:.1%}，"
+        f"個別權重回調 {info['local_reset']:.1%}。再乘以該回覆在各模型的機率，除以總和。"
+        f"最低機率按最高的 1/{info['ratio']} 設下限。未聯絡的供應商只做回調。</p>"
+        f"<p>個別比重為回覆數除以（回覆數＋{info['pool']}）。市場單一模型達 {info['dominant']:.0%} 時，"
+        f"個別比重最多 {info['local_cap']:.0%}。累積 {info['minimum']} 次有效首輪回覆後，"
+        f"其他模型綜合權重達 {info['threshold']:.0%} 才能取代 RC2。</p>"
+        f"<p>若市場有明確方向，最近 {info['recent']} 筆至少兩家回覆在該市場出現的機率達一般市場的 "
+        f"{info['support']} 倍，就直接採用市場模型。但同一家在最近 {info['conflict_age']} 筆或本單有相反證據時，"
+        f"保留原個別比重。相反證據指另一模型的機率達市場模型的 {info['conflict']} 倍。"
+        f"支持的供應商為 {escape('、'.join(info['supporters']) or '無')}。</p>"
+        "<p>下列代號依本單座位重新對應。讓步區間 0 至 7 按開價降幅劃分，"
+        "分界為 0.5%、1%、2%、3%、4%、6%、10%，含上界。</p>"
+        f"<ol>{''.join(evidence)}</ol></details>"
+    )
+
+
 def market_note(info):
     names = {"rc2": "RC2", "hold": "很少讓步", "clearance": "清庫存", "rounded": "接近對半"}
     outcomes = {
@@ -141,6 +212,8 @@ def audit_panel(audit):
                 f"{1 - w:.1%} × {pool[1] / pool[0]:.1%} ≈ {row['accept_rate']:.1%}。"
                 f"退出率同法計算，約 {row['walk_rate']:.1%}。分組 {escape(str(row['key']))}</p>"
             )
+        if "supplier_read" in row:
+            html += supplier_note(row["supplier_read"])
         if "confidence" in row:
             html += confidence_note(row["confidence"])
         if "desk_risk" in row:
@@ -300,6 +373,9 @@ def render(data):
             "partial": "部分讓步",
             "large": "讓步超過一半",
         }
+        if d["strategy"] == "joint":
+            strategy = "市場與個別供應商"
+            note += joint_note(d["market"])
         if d["strategy"] == "stream":
             strategy = "市場變化試算"
             note += market_note(d["market"])
@@ -314,10 +390,13 @@ def render(data):
                     f"原價 {money(obs['ask'])}，我方出 {money(obs['bid'])}，回覆 {money(obs['reply'])}，"
                     f"讓了價差的 {obs['closed']:.1%}（{signal[obs['signal']]}）"
                 )
-            note += (
-                f"<p><strong>{escape(seat)}</strong>　" + (" → ".join(moves) or "還沒有回覆，先參考整體樣本。") + "</p>"
+            empty = (
+                "尚未回覆，參考市場和已確認的往來紀錄。" if d["strategy"] == "joint" else "還沒有回覆，先參考整體樣本。"
             )
-        if d["strategy"] == "stream":
+            note += f"<p><strong>{escape(seat)}</strong>　" + (" → ".join(moves) or empty) + "</p>"
+        if d["strategy"] == "joint":
+            note += "<p>本單確認後才會更新跨單紀錄。推演中的還價只用來比較方案。</p>"
+        elif d["strategy"] == "stream":
             note += "<p>前面訂單的首輪回覆用來選模型，本單的讓價紀錄用來估計下一步。</p>"
         elif d["strategy"] in ("reader", "adaptive"):
             note += (

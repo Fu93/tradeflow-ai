@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import replace
 
 from src.engine.drift import Observation, Window as MarketWindow, opening
+from src.config.heuristics import DRIFT_WINDOW
+from src.engine.joint import JointMenus, observe
 from src.engine.exchange import Negotiator, Proposal
 from src.engine.packages import natural
 from src.engine.reading import profile
@@ -18,10 +20,11 @@ class QuoteLoop:
     A transition consumes one buyer turn, independent of wall time.
     """
 
-    def __init__(self, snapshot, plan, now, *, demo=False, market: MarketWindow | None = None):
+    def __init__(self, snapshot, plan, now, *, demo=False, market: MarketWindow | JointMenus | None = None):
         self.pos, self.order, self.excluded = prepare(snapshot, plan, now, demo=demo)
         self.strategy = plan.get("strategy", "rc2")
         self.market = market
+        self.first_seat: str | None = None
         self.first_reply: Observation | None = None
         self.closed_at: int | None = None
         self.agent = Negotiator(response_model(self.strategy, market), plan["exit_cost"])
@@ -37,7 +40,9 @@ class QuoteLoop:
         best = self.ranked[0]
         move = best.proposal.move
         extra = {}
-        if self.market is not None:
+        if isinstance(self.market, JointMenus):
+            extra["market"] = self.market.report(pos)
+        elif self.market is not None:
             extra["market"] = self.market.explain()
         if self.strategy == "adaptive":
             extra["confidence"] = confidence_for(self.agent.responses, pos, best.proposal)
@@ -79,6 +84,16 @@ class QuoteLoop:
             data["excluded"] = dict(self.excluded)
         return data
 
+    def _opening(self, pos, sent, event, price=None):
+        if self.market is None or pos.board.clock != 0 or not sent.move.bid:
+            return
+        if isinstance(self.market, JointMenus):
+            q = pos.board.check(sent.move)
+            self.first_reply = observe(q.local, sent.move.price, sent.bundle, event, price)
+            self.first_seat = q.seller if self.first_reply else None
+        else:
+            self.first_reply = opening(pos, sent, event, price)
+
     def receive(self, sent: Proposal, *, clock: int, at: int, event: str, price=None, hold=None):
         """The caller supplies the actual authorized action and the confirmed response time."""
         natural(clock, at)
@@ -93,8 +108,7 @@ class QuoteLoop:
                 raise ValueError("Settlement must match the confirmed action")
             if not sent.move.bid and sent.move.seller and at >= pos.timing.get(sent.move.seller).expires_at:
                 raise ValueError("Expired purchase")
-            if self.market is not None and clock == 0:
-                self.first_reply = opening(pos, sent, event)
+            self._opening(pos, sent, event)
             self.closed_at = at
             self.closed = True
             self.ranked = []
@@ -110,8 +124,7 @@ class QuoteLoop:
             pos = replace(pos, timing=replace(pos.timing, windows=windows))
         after = pos.advance(sent, price, declined=event == "decline", elapsed=at - pos.timing.now)
         ranked = self.agent.rank(after)
-        if self.market is not None and clock == 0:
-            self.first_reply = opening(pos, sent, "walk" if event == "exit" else event, price)
+        self._opening(pos, sent, "walk" if event == "exit" else event, price)
         live = {q.seller for q in after.board.quotes}
         for w in pos.timing.windows:
             if w.seller not in live:
@@ -143,13 +156,16 @@ class MarketSession:
         return self._window.explain()
 
     def start(self, snapshot, plan, now):
+        return self._start(snapshot, plan, now, "stream", self._window)
+
+    def _start(self, snapshot, plan, now, strategy, model):
         if self._current is not None:
             raise ValueError("Finish the current order first")
         if now < self._last_time or plan["deal_id"] in self._completed:
             raise ValueError("Stale or duplicate order")
-        if plan.get("strategy", "stream") != "stream":
-            raise ValueError("Expected stream strategy")
-        loop = QuoteLoop(snapshot, dict(plan, strategy="stream"), now, demo=self._demo, market=self._window)
+        if plan.get("strategy", strategy) != strategy:
+            raise ValueError(f"Expected {strategy} strategy")
+        loop = QuoteLoop(snapshot, dict(plan, strategy=strategy), now, demo=self._demo, market=model)
         scope = (loop.currency, loop.order.quantity)
         if self._scope is not None and scope != self._scope:
             raise ValueError("Use a separate market for this currency or volume")
@@ -158,12 +174,50 @@ class MarketSession:
         self._current = loop
         return loop
 
+    def _remember(self, loop):
+        self._window = self._window.after(loop.first_reply)
+
     def finish(self):
         loop = self._current
         if loop is None or not loop.closed or loop.closed_at is None:
             raise ValueError("Only a confirmed closed order can enter market history")
-        self._window = self._window.after(loop.first_reply)
+        self._remember(loop)
         self._last_time = loop.closed_at
         self._completed.add(self._deal)
         self._current = None
         return self.evidence()
+
+
+class SupplierSession(MarketSession):
+    """Separate session per buyer and comparable segment. Never assume desk IDs persist.
+
+    Supply a stable buyer-controlled pseudonym for each alias. The bounded linkage
+    stays here. Public reports use only current seats and anonymized market events.
+    """
+
+    def __init__(self, *, demo: bool = False) -> None:
+        super().__init__(demo=demo)
+        self._past: list[tuple[str | None, Observation | None]] = []
+        self._keys: dict[str, str] = {}
+
+    def evidence(self):
+        return JointMenus([(None, obs) for _, obs in self._past]).explain()
+
+    def start(self, snapshot, plan, now, *, supplier_keys=None):
+        if (
+            type(supplier_keys) is not dict
+            or set(supplier_keys) != set(plan["offers"])
+            or any(type(x) is not str or not x.strip() or x != x.strip() for x in supplier_keys.values())
+            or len(set(supplier_keys.values())) != len(supplier_keys)
+        ):
+            raise ValueError("Provide a unique stable supplier key for each seat")
+        mapping = {key: seat for seat, key in supplier_keys.items()}
+        model = JointMenus([(mapping.get(key), obs) for key, obs in self._past])
+        loop = self._start(snapshot, plan, now, "joint", model)
+        self._keys = dict(supplier_keys)
+        return loop
+
+    def _remember(self, loop):
+        key = self._keys[loop.first_seat] if loop.first_seat is not None else None
+        self._past = (self._past + [(key, loop.first_reply)])[-DRIFT_WINDOW:]
+        self._keys = {}

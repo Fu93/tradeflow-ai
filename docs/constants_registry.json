@@ -1073,6 +1073,82 @@
       "category": "d",
       "justification": "Treat opening concessions within three points of half the gap as midpoint replies."
     },
+    "JOINT_CUT_BPS": {
+      "value": [50, 100, 200, 300, 400, 600, 1000],
+      "category": "d",
+      "justification": "Group non-midpoint first concessions by basis points of opening price."
+    },
+    "JOINT_PRIOR": {
+      "value": [
+        0.6,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "category": "d",
+      "justification": "Start most weight on ordinary conditions, with equal mass on the four alternatives."
+    },
+    "JOINT_RESET": {
+      "value": 0.06,
+      "category": "d",
+      "justification": "Allow the market to change before each new order and discount stale evidence."
+    },
+    "JOINT_LOCAL_RESET": {
+      "value": 0.025,
+      "category": "d",
+      "justification": "Discount individual evidence more slowly because we contact each seller less frequently."
+    },
+    "JOINT_RATIO": {
+      "value": 30,
+      "category": "d",
+      "justification": "Bound the likelihood ratio to limit the effect of an unusual single observation."
+    },
+    "JOINT_THRESHOLD": {
+      "value": 0.65,
+      "category": "d",
+      "justification": "Require substantial support for one specialist to override ordinary RC2 pricing."
+    },
+    "JOINT_MIN": {
+      "value": 4,
+      "category": "d",
+      "justification": "Require four observed replies before using a specialist."
+    },
+    "JOINT_POOL": {
+      "value": 3,
+      "category": "d",
+      "justification": "Blend each local profile with three observations of market-level support."
+    },
+    "JOINT_DOMINANT": {
+      "value": 0.9,
+      "category": "d",
+      "justification": "Strong population evidence can temporarily outweigh a stale supplier assessment."
+    },
+    "JOINT_LOCAL_CAP": {
+      "value": 0.25,
+      "category": "d",
+      "justification": "Retain at most one quarter local weight when the market filter strongly agrees."
+    },
+    "JOINT_RECENT": {
+      "value": 12,
+      "category": "d",
+      "justification": "Count recent corroborating evidence from different suppliers."
+    },
+    "JOINT_SUPPORT": {
+      "value": 1.25,
+      "category": "d",
+      "justification": "Minimum likelihood ratio over ordinary to corroborate a shared change."
+    },
+    "JOINT_CONFLICT_AGE": {
+      "value": 6,
+      "category": "d",
+      "justification": "Protect suppliers with contradictory evidence in the last six orders."
+    },
+    "JOINT_CONFLICT": {
+      "value": 5,
+      "category": "d",
+      "justification": "Treat a fivefold advantage for another explanation as a strong contradiction."
+    },
     "DRIFT_WINDOW": {
       "value": 24,
       "category": "d",

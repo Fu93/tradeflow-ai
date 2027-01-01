@@ -230,17 +230,29 @@ class MenuProvider(Protocol):
     def menu(self, state: State, bundle: Bundle): ...
 
 
+class SellerMenus:
+    """Resolve a public quote to a price table at every real or projected node."""
+
+    limits: Limits
+
+    def for_seller(self, seller: str, state: State, bundle: Bundle) -> MenuProvider:
+        raise NotImplementedError
+
+
 class Negotiator:
     """Two-step lookahead with priced counter branches and a shared deadline."""
 
-    def __init__(self, responses: MenuProvider, walk_cost: float):
+    def __init__(self, responses: MenuProvider | SellerMenus, walk_cost: float):
         if not isfinite(walk_cost) or walk_cost < 0:
             raise ValueError("Invalid exit penalty")
         self.responses = responses
         self.walk_cost = walk_cost
 
     def menu(self, seller: str, state: State, bundle: Bundle):
-        return self.responses.menu(state, bundle)
+        model = self.responses
+        if isinstance(model, SellerMenus):
+            model = model.for_seller(seller, state, bundle)
+        return model.menu(state, bundle)
 
     def options(self, position: Position, quote: Quote, *, rival: bool) -> tuple[Bundle, ...]:
         return position.options(quote)

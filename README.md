@@ -71,6 +71,12 @@ A small price cut can come from a firm seller or a patient one. An experimental 
 
 The updated buyer beat RC2 in both batches when sellers shifted together toward firm pricing, clearance or midpoint bargaining. With firm and patient suppliers mixed together, it spent $1.44 and $1.65 more per order than RC2. RC2 remains the default. [Replay 128 orders](docs/demo/drift.html) · [See the evidence](docs/DRIFT.md) · [Study protocol](docs/DRIFT_PROTOCOL.md)
 
+### Can one supplier buck the trend?
+
+The experimental buyer tracks a market and each returning supplier separately. When multiple suppliers change together, it can switch sooner while keeping a different view of a seller whose replies point the other way. Across 96 simulated reversals, average time to follow the new pattern fell from **22.34 to 13.09 orders** compared with the previous market rule.
+
+It beat RC2 in both batches of all three market-wide reversals. Only the shift from midpoint bargaining to firm pricing consistently beat both RC2 and the average-rate buyer. Linking supplier histories alone did not reliably lower costs. [Replay three suppliers](docs/demo/joint.html) · [Paired results](docs/JOINT.md) · [Method and controls](docs/JOINT_PROTOCOL.md)
+
 ## Which part actually helps?
 
 We gave different versions of TradeFlow the same simulated orders and changed one part of the decision at a time.

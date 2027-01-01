@@ -7,6 +7,7 @@ from src.engine.exchange import Book, Negotiator, Position
 from src.engine.inquiry import conservative
 from src.engine.response_table import LIMITS
 from src.engine.closing import ClosingMenus
+from src.engine.joint import JointMenus
 from src.engine.trace import audit
 from src.engine.timing import RiskLimit, Timing, Window
 from src.engine.confidence import ConfidenceMenus
@@ -159,6 +160,8 @@ def prepare(snap: dict, plan: dict, now: int, *, demo: bool = False):
 
 
 def response_model(strategy, market=None):
+    if strategy == "joint" and isinstance(market, JointMenus):
+        return market
     if strategy == "stream":
         if market is None:
             raise ValueError("Open stream orders through MarketSession")
@@ -239,7 +242,10 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, 
         quote = board.check(move)
         if quote is None:
             raise ValueError("Missing quote")
-        count, deal, walk, _ = menu.forecast(quote.local, move.price, best.proposal.bundle)
+        source = (
+            menu.for_seller(quote.seller, quote.local, best.proposal.bundle) if isinstance(menu, JointMenus) else menu
+        )
+        count, deal, walk, _ = source.forecast(quote.local, move.price, best.proposal.bundle)
         forecast = dict(deal=deal, walk=walk, samples=count, source="synthetic")
         if board.clock + 1 == V3_DEPTH:
             # Explicit exit always loses this seller, even with a price hold.
@@ -282,7 +288,9 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, 
     if isinstance(menu, ConfidenceMenus):
         extra["confidence"] = confidence_for(menu, pos, best.proposal)
     trace = audit(pos, order, menu, exit_cost, ranked)
-    if market is not None:
+    if isinstance(menu, JointMenus):
+        extra["market"] = menu.report(pos)
+    elif market is not None:
         extra["market"] = market.explain()
         trace["inputs"].update(strategy="stream", market_history=market.explain()["history"])
     return dict(

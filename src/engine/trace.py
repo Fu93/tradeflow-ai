@@ -10,6 +10,7 @@ from src.engine.closing import ClosingMenus, closing_keys
 from src.engine.exchange import Decision, Negotiator, Position, Proposal, downside_blocked, risk_blocked
 from src.engine.confidence import ConfidenceMenus
 from src.engine.reading import ReadingMenus
+from src.engine.joint import JointMenus
 from src.engine.market import Move
 from src.engine.packages import Order
 from src.engine.response_table import features
@@ -66,7 +67,7 @@ def _purchase(pos: Position) -> Decision:
 def _explain(
     pos: Position,
     d: Decision,
-    model: ClosingMenus | ReadingMenus,
+    model: ClosingMenus | ReadingMenus | JointMenus,
     agent: Negotiator,
     units: int,
     depth: int,
@@ -85,8 +86,13 @@ def _explain(
         return row
     if q is None or depth < 1:
         raise ValueError("Invalid bid branch")
-    if isinstance(model, ReadingMenus):
-        mode, key, level, local, pooled, weight, result = model.estimate(q.local, p.move.price, p.bundle)
+    if isinstance(model, JointMenus):
+        row["supplier_read"] = model.assess(q.seller, q.local, p.bundle)
+        source_model = model.for_seller(q.seller, q.local, p.bundle)
+    else:
+        source_model = model
+    if isinstance(source_model, ReadingMenus):
+        mode, key, level, local, pooled, weight, result = source_model.estimate(q.local, p.move.price, p.bundle)
         n, accept, walk, cuts = result
         key = list(key)
         source = "reading"
@@ -94,7 +100,7 @@ def _explain(
             row["confidence"] = model.assess(q.local, p.move.price, p.bundle)
         row.update(local=list(local), pooled=list(pooled), weight=weight, accept_rate=accept, walk_rate=walk)
     else:
-        source, mode, key, level, (n, accept, walk, cuts) = _cell(model, q.local, p)
+        source, mode, key, level, (n, accept, walk, cuts) = _cell(source_model, q.local, p)
     if pos.timing and pos.timing.risk:
         row["desk_risk"] = pos.timing.risk.risk(q.local.ask, p.move.price)
     row.update(
@@ -158,7 +164,11 @@ def _explain(
 
 
 def audit(
-    pos: Position, order: Order, model: ClosingMenus | ReadingMenus, exit_cost: float, ranked: list[Decision]
+    pos: Position,
+    order: Order,
+    model: ClosingMenus | ReadingMenus | JointMenus,
+    exit_cost: float,
+    ranked: list[Decision],
 ) -> dict:
     """One reproducible public record per round. All amounts in minor currency units."""
     agent = Negotiator(model, exit_cost)
@@ -175,7 +185,9 @@ def audit(
     )
     if pos.timing:
         inputs["timing"] = pos.timing.public()
-    if isinstance(model, ConfidenceMenus):
+    if isinstance(model, JointMenus):
+        inputs.update(strategy="joint", market_history=model.explain()["history"])
+    elif isinstance(model, ConfidenceMenus):
         inputs["strategy"] = "adaptive"
     elif isinstance(model, ReadingMenus):
         inputs["strategy"] = "reader" if model.read else "ev"
@@ -216,6 +228,7 @@ def audit(
         for action in s.actions():
             if action.kind == "bid" and board.clock < V3_DEPTH:
                 for bundle in pos.options(q):
+                    source_model = model.for_seller(q.seller, s, bundle) if isinstance(model, JointMenus) else model
                     if downside_blocked(pos, q):
                         unavailable.append(
                             dict(seller=q.seller, price=action.price, delivery=bool(bundle), reason="loss")
@@ -224,7 +237,7 @@ def audit(
                         unavailable.append(
                             dict(seller=q.seller, price=action.price, delivery=bool(bundle), reason="risk")
                         )
-                    elif model.forecast(s, action.price, bundle) is None:
+                    elif source_model.forecast(s, action.price, bundle) is None:
                         omitted = dict(seller=q.seller, price=action.price, delivery=bool(bundle))
                         if isinstance(model, ConfidenceMenus):
                             info = model.assess(s, action.price, bundle)

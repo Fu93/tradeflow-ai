@@ -8,6 +8,7 @@ from pathlib import Path
 from src.config.heuristics import V3_DEPTH
 from src.engine.closing import ClosingMenus
 from src.engine.drift import Window as MarketWindow
+from src.engine.joint import JointMenus
 from src.engine.exchange import Book, Negotiator, Position
 from src.engine.inquiry import conservative
 from src.engine.market import Market, Quote
@@ -93,9 +94,13 @@ def verify(record: dict) -> int:
             ):
                 raise ValueError("Quote timing mismatch")
             strategy = inputs.get("strategy", "rc2")
-            if (strategy == "stream") != ("market" in record):
+            if (strategy in ("stream", "joint")) != ("market" in record):
                 raise ValueError("Missing or unexpected market evidence")
-            market = MarketWindow.restore(inputs.get("market_history")) if strategy == "stream" else None
+            market: JointMenus | MarketWindow | None = None
+            if strategy == "stream":
+                market = MarketWindow.restore(inputs.get("market_history"))
+            elif strategy == "joint":
+                market = JointMenus.restore(inputs.get("market_history"))
             reference = decision_record(pos, order, penalty, record["currency"], strategy=strategy, market=market)
             if not same({k: record[k] for k in reference}, reference):
                 raise ValueError("Decision mismatch")
