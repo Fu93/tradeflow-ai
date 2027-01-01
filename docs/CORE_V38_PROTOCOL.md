@@ -15,3 +15,7 @@ Preselect paired seeds 3861–3872 with 500 orders each. Normal cheap, consisten
 ## Behavior shifts
 
 The incremental benefit of the optional question did not pass. Keep the question-free variant for human review. In a separate challenge test all suppliers with high holdout, clearance, patience or midpoint responses from v3.2. Also shorten expiry by one slot, remove all benefits, and test an ordinary control. Use 12 fresh seeds 3881–3892 × 250 orders each. Report the same cash and risk outcomes against v3.4. No tuning on these results.
+
+## Final-round repair
+
+Clearance and midpoint sellers produced large losses. In seed 3895 replay, continuing after two counters often forfeited a favorable standing ask. A blanket last-bid veto reduced those losses but hurt holdout play. Retain the same menu through the first two seller responses. Fit the terminal branch separately using 3896–3897, 60% standard and 10% each clearance, midpoint, patient and hold tactics. Explicitly separate midpoint, stall and relative concession sizes using public history. New seeds 3901–3912, 250 orders per regime, add rounded counters and half-value concessions. Compare both the previous policy and v3.4. Keep all previous cost and risk criteria. Report paired tails and emergency cover. No promotional claims from the development traces.
