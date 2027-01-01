@@ -53,11 +53,10 @@ def evidence(book, histories, benefits):
     return data
 
 
-def trial(base, tables, seed, index, mode, *, replay=False):
-    case, book, histories, results = run(base, tables, seed, index, mode, mode == "standard")
+def score(results, latest_days):
     arms = {}
     for key, (r, count) in results.items():
-        assert r.cost.required == 100 and r.lead <= case.packages.order.latest_days
+        assert r.cost.required == 100 and r.lead <= latest_days
         arms[key] = dict(
             cents=r.cost.cash + r.cost.funding + r.cost.delay,
             questions=count,
@@ -67,6 +66,12 @@ def trial(base, tables, seed, index, mode, *, replay=False):
             cover=r.winner.move.seller is None,
             bundle=r.winner.bundle,
         )
+    return arms
+
+
+def trial(base, tables, seed, index, mode, *, replay=False):
+    case, book, histories, results = run(base, tables, seed, index, mode, mode == "standard")
+    arms = score(results, case.packages.order.latest_days)
     info = evidence(book, histories, case.benefits)
     row = dict(seed=seed, index=index, arms=arms, info=info)
     if replay:

@@ -1,14 +1,15 @@
 """Independent equal-fee questionnaire and delivery-protection replication."""
 
+import json
 from dataclasses import replace
 from multiprocessing import get_context
-import json
 
 from src.engine.exchange import Book
-from src.engine.intel import Question, prepare
+from src.engine.intel import Question, available, prepare
 from src.sim.exchange import LIMITS, play, settle
 from src.sim.intel import MODEL, build, probe, world
-from src.sim.intel_report import ROOT, paired, describe_arms, interval
+from src.sim.intel_report import ROOT, describe_arms, interval, paired
+from src.sim.intel_trials import score
 
 FIXED = replace(
     MODEL,
@@ -44,7 +45,7 @@ def study(base, tables, seed, index):
         hits = 0
         n = 0
         for name, history in h.items():
-            issues = tuple(b[0] for b in catalog.contracts[name] if len(b) == 1)
+            issues = available(catalog, name)
             truth = [getattr(case.benefits[name], i) for i in issues]
             if len(truth) > 1 and truth.count(max(truth)) == 1:
                 top = model.infer(issues, history).top
@@ -52,18 +53,7 @@ def study(base, tables, seed, index):
                 hits += int(truth.index(max(truth)) == top.index(max(top)))
         ranks[key] = (hits, n)
     assert results["active"][1] == results["fixed"][1]
-    arms = {
-        k: dict(
-            cents=r.cost.cash + r.cost.funding + r.cost.delay,
-            questions=count,
-            walks=r.walks,
-            late=r.late,
-            prepaid=r.pay < r.lead,
-            cover=r.winner.move.seller is None,
-            bundle=r.winner.bundle,
-        )
-        for k, (r, count) in results.items()
-    }
+    arms = score(results, case.packages.order.latest_days)
     return dict(arms=arms, ranks=ranks)
 
 
@@ -74,6 +64,14 @@ def batch(seed):
 def report(blocks):
     rows = [r for block in blocks for r in block]
     seed_delta = [paired(b, "fixed")["net"][0] for b in blocks]
+
+    def difference(block):
+        return (
+            100
+            * sum(r["ranks"]["active"][0] - r["ranks"]["fixed"][0] for r in block)
+            / sum(r["ranks"]["active"][1] for r in block)
+        )
+
     accuracy = {
         k: sum(r["ranks"][k][0] for r in rows) / sum(r["ranks"][k][1] for r in rows) for k in ("fixed", "active")
     }
@@ -83,6 +81,8 @@ def report(blocks):
         simulation=True,
         arms=describe_arms(rows),
         accuracy=accuracy,
+        eligible=sum(r["ranks"]["active"][1] for r in rows),
+        accuracy_gain_pp=interval([difference(block) for block in blocks], 2.364624),
         active_vs_fixed=paired(rows, "fixed"),
         active_vs_slack=paired(rows),
         per_seed=seed_delta,

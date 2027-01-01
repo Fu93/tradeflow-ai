@@ -42,6 +42,8 @@ def paired(rows, ref="slack", arm="active"):
         wins=sum(d > 0 for d in delta),
         ties=delta.count(0),
         losses=sum(d < 0 for d in delta),
+        fee_only_losses=sum(b["cents"] == a["cents"] and a["questions"] > b["questions"] for b, a in pairs),
+        gross_losses=sum(b["cents"] < a["cents"] for b, a in pairs),
         walk_pp=interval([100 * ((a["walks"] > 0) - (b["walks"] > 0)) for b, a in pairs]),
         late_pp=interval([100 * (a["late"] - b["late"]) for b, a in pairs]),
         prepaid_pp=interval([100 * (a["prepaid"] - b["prepaid"]) for b, a in pairs]),
@@ -108,6 +110,7 @@ def summary(rows):
 def report(directory):
     groups = defaultdict(list)
     by_seed = {}
+    ranking_by_seed = {}
     for seed, mode, n, folder in jobs(directory):
         with (folder / f"{mode}-{seed}.jsonl").open() as f:
             rows = [json.loads(line) for line in f]
@@ -116,9 +119,15 @@ def report(directory):
         groups[mode].extend(rows)
         if mode == "standard":
             by_seed[seed] = paired(rows)["net"]
+            records = [s for row in rows for s in row["info"] if s["actual"]]
+            ranking_by_seed[seed] = [v["accuracy"] for v in classification(records)]
     data = {k: summary(rows) for k, rows in groups.items()}
     main = data["standard"]
     main["seeds"] = by_seed
+    main["ranking_seeds"] = ranking_by_seed
+    main["ranking_gain_pp"] = [
+        interval([100 * (acc[-1] - acc[j]) for acc in ranking_by_seed.values()], 2.364624) for j in range(3)
+    ]
     assert len(SEEDS) == 8
     main["seed_interval"] = interval([x[0] for x in by_seed.values()], 2.364624)
     main["restricted_vs_slack"] = paired(groups["standard"], arm="restricted")

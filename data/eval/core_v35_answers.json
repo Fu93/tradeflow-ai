@@ -1,0 +1,28 @@
+{
+  "B": [
+    {
+      "question": {
+        "left": "volume",
+        "right": "delivery",
+        "discount_bps": 0
+      },
+      "answer": "right"
+    },
+    {
+      "question": {
+        "left": "payment",
+        "right": "delivery",
+        "discount_bps": 0
+      },
+      "answer": "right"
+    },
+    {
+      "question": {
+        "left": "delivery",
+        "right": null,
+        "discount_bps": 450
+      },
+      "answer": "left"
+    }
+  ]
+}
