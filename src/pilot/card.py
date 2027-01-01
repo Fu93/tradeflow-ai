@@ -4,6 +4,43 @@ from datetime import datetime, timezone
 from html import escape
 
 
+def confidence_note(info):
+    title = {
+        "reader": "採用讀牌",
+        "ev": "採用整體機率",
+        "blocked": "排除這個出價",
+        "purchase": "直接購買",
+        "unsupported": "無法估算",
+    }[info["choice"]]
+    why = {
+        "no_history": "這家供應商還沒有回覆",
+        "no_model": "缺少相應的預測資料",
+        "no_local_cell": "找不到足夠相似的讓價紀錄",
+        "refusal": "對方拒絕過新價，不能當成讓價訊號",
+        "few_cases": "可核對的案例太少",
+        "uncertain": "預測改善未超過抽樣波動",
+        "bias": "成交或退出機率偏差過大",
+        "both_optimistic": "兩種方法都過度高估成交機會",
+        "validated": "在另一批案例中，讀牌預測較準，偏差也在限度內",
+        "best_purchase": "比較可行方案後，直接買的評分最低或並列最低",
+    }[info["reason"]]
+    if info["reason"] == "uncertain" and info["gain"] < 0:
+        why = "同類案例中，讀牌的平均誤差比整體估計更大"
+    note = f"<p><strong>{title}</strong>　{why}。</p>"
+    if "n" in info:
+        note += f"<p>獨立驗證共 {info['n']:,} 筆相似模擬，至少需要 {info['minimum']} 筆。</p>"
+    if "gain" in info:
+        note += (
+            f"<p>讀牌相對整體的預測改善為 {info['gain']:+.5f}（負數代表更差），"
+            f"須大於兩倍標準誤 {info['margin']:.5f}。"
+            f"驗證時實際成交 {info['actual_accept']:.1%}、退出 {info['actual_exit']:.1%}。"
+            f"讀牌估計分別偏差 {info['accept_bias'] * 100:+.2f}、{info['exit_bias'] * 100:+.2f} 個百分點，"
+            f"容許幅度為 {info['accept_limit'] * 100:g}、{info['exit_limit'] * 100:g} 個百分點。"
+            f"整體估計的成交偏差為 {info['ev_accept_bias'] * 100:+.2f} 個百分點。正值代表高估。</p>"
+        )
+    return note
+
+
 def audit_panel(audit):
     if not audit:
         return "<aside>舊版紀錄缺少逐項計算，無法重新核對排名。</aside>"
@@ -59,6 +96,8 @@ def audit_panel(audit):
                 f"{1 - w:.1%} × {pool[1] / pool[0]:.1%} ≈ {row['accept_rate']:.1%}。"
                 f"退出率同法計算，約 {row['walk_rate']:.1%}。分組 {escape(str(row['key']))}</p>"
             )
+        if "confidence" in row:
+            html += confidence_note(row["confidence"])
         if "desk_risk" in row:
             html += f"<p>工作台的增量風險 {row['desk_risk']:.2%}，另按買方上限把關。</p>"
         for b in row["branches"]:
@@ -118,7 +157,12 @@ def audit_panel(audit):
     reasons = {"risk": "超過風險上限", "loss": "備援價差超限"}
     omitted = (
         "、".join(
-            label(dict(v, bid=True)) + "（" + reasons.get(v.get("reason"), "樣本不足") + "）"
+            label(dict(v, bid=True))
+            + (
+                confidence_note(v["confidence"]).replace("<p>", "<span>").replace("</p>", "</span>")
+                if "confidence" in v
+                else "（" + reasons.get(v.get("reason"), "樣本不足") + "）"
+            )
             for v in audit["unsupported"]
         )
         or "無"
@@ -211,6 +255,9 @@ def render(data):
             "partial": "部分讓步",
             "large": "讓步超過一半",
         }
+        if d["strategy"] == "adaptive":
+            strategy = "逐筆檢查讀牌"
+            note += confidence_note(d["confidence"])
         note += f"<h2>{strategy} · 本單看到了什麼？</h2>"
         for seat, read in d["profiles"].items():
             moves = []
@@ -222,7 +269,7 @@ def render(data):
             note += (
                 f"<p><strong>{escape(seat)}</strong>　" + (" → ".join(moves) or "還沒有回覆，先參考整體樣本。") + "</p>"
             )
-        if d["strategy"] == "reader":
+        if d["strategy"] in ("reader", "adaptive"):
             note += (
                 "<p>價差是原價減我方出價。只看這筆訂單，對半分價差單獨計算。"
                 "相似樣本不足 60 筆就擴大分組。相似組權重為筆數除以（筆數＋100），其餘用整體樣本。"

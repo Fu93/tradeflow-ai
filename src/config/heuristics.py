@@ -734,6 +734,11 @@ READING_SUPPORT = 60
 READING_SMALL_DENOM = 4
 READING_PROGRESS = 5
 READING_OPENING = 20
+
+# Selective reading on held-out forecasts, see docs/CONFIDENCE_PROTOCOL.md.
+CONFIDENCE_SUPPORT = 150
+CONFIDENCE_ACCEPT_TOL = 0.1
+CONFIDENCE_EXIT_TOL = 0.05
 # Rationale: bound the branching cost of receding-horizon search.
 V3_DEPTH = 3
 # Rationale: equally weighted hypotheses about floor / opening, before evidence.

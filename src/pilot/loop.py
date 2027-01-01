@@ -7,7 +7,7 @@ from dataclasses import replace
 from src.engine.exchange import Negotiator, Proposal
 from src.engine.packages import natural
 from src.engine.reading import profile
-from src.pilot.review import decision_record, prepare, response_model
+from src.pilot.review import confidence_for, decision_record, prepare, response_model
 
 
 class QuoteLoop:
@@ -32,7 +32,11 @@ class QuoteLoop:
         pos = self.pos
         best = self.ranked[0]
         move = best.proposal.move
+        extra = {}
+        if self.strategy == "adaptive":
+            extra["confidence"] = confidence_for(self.agent.responses, pos, best.proposal)
         return dict(
+            **extra,
             closed=False,
             review_required=True,
             automatic_execution=False,

@@ -59,6 +59,12 @@ C asks $10. You offer $8. C comes back at $9.60, closing 20% of the gap. The buy
 
 **The reader saved $2.17 and $2.55 per order in two standard-market simulations.** The first estimate is uncertain. Against suppliers who rarely moved, the second batch cost $0.42 more. Both agents used expected value and planned ahead. Only one used the pattern of concessions to estimate the next reply. RC2 remains the default. [Study design](docs/READING_PROTOCOL.md) · [Results](results/reading.json) · [Run the Python loop](research/reading_demo.py)
 
+### When should the buyer trust the read?
+
+The experimental agent checks whether past concessions helped predict similar replies in a separate simulation. When the evidence is weak, it uses the market average for that bid. It relied on the read for **45% of bids made after a supplier had replied**.
+
+Across two fresh batches, it saved $7.48 and $6.50 per order against RC2 in clearance markets. In ordinary markets it cost $2.20 and $0.54 more than RC2. **It did not consistently beat both RC2 and the average-rate agent.** [Try seven scenarios](docs/demo/confidence.html) · [See the paired results](docs/CONFIDENCE.md) · [Check the method](docs/CONFIDENCE_PROTOCOL.md)
+
 ## Which part actually helps?
 
 We gave different versions of TradeFlow the same simulated orders and changed one part of the decision at a time.

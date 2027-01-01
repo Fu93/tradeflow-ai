@@ -9,6 +9,7 @@ from src.engine.response_table import LIMITS
 from src.engine.closing import ClosingMenus
 from src.engine.trace import audit
 from src.engine.timing import RiskLimit, Timing, Window
+from src.engine.confidence import ConfidenceMenus
 from src.engine.reading import ReadingMenus, profile
 from src.engine.hazard_fit import load_hazard_fit
 from src.engine.packages import Order
@@ -158,9 +159,18 @@ def prepare(snap: dict, plan: dict, now: int, *, demo: bool = False):
 
 
 def response_model(strategy):
+    if strategy == "adaptive":
+        return ConfidenceMenus()
     if strategy not in ("rc2", "reader", "ev"):
         raise ValueError("Unknown decision strategy")
     return ClosingMenus() if strategy == "rc2" else ReadingMenus(strategy == "reader")
+
+
+def confidence_for(menu, pos, proposal):
+    if not proposal.move.bid:
+        return dict(choice="purchase", reason="best_purchase")
+    quote = pos.board.check(proposal.move)
+    return menu.assess(quote.local, proposal.move.price, proposal.bundle)
 
 
 def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
@@ -263,6 +273,8 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, 
     extra: dict = {}
     if strategy != "rc2":
         extra.update(strategy=strategy, profiles={q.seller: profile(q.local) for q in board.quotes})
+    if isinstance(menu, ConfidenceMenus):
+        extra["confidence"] = confidence_for(menu, pos, best.proposal)
     return dict(
         **extra,
         version=VERSION + "-timed" if pos.timing else VERSION,

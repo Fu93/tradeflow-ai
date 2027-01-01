@@ -109,7 +109,7 @@ def build():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--play", choices=["reader", "ev", "rc2"])
+    parser.add_argument("--play", choices=["reader", "ev", "rc2", "adaptive"])
     args = parser.parse_args()
     if args.play:
         play(args.play)

@@ -8,6 +8,7 @@ from math import fsum, isclose
 from src.config.heuristics import BASIS_POINTS_PER_UNIT, OPT_TOL, V3_BID_PERCENT, V3_DEPTH
 from src.engine.closing import ClosingMenus, closing_keys
 from src.engine.exchange import Decision, Negotiator, Position, Proposal, downside_blocked, risk_blocked
+from src.engine.confidence import ConfidenceMenus
 from src.engine.reading import ReadingMenus
 from src.engine.market import Move
 from src.engine.packages import Order
@@ -89,6 +90,8 @@ def _explain(
         n, accept, walk, cuts = result
         key = list(key)
         source = "reading"
+        if isinstance(model, ConfidenceMenus):
+            row["confidence"] = model.assess(q.local, p.move.price, p.bundle)
         row.update(local=list(local), pooled=list(pooled), weight=weight, accept_rate=accept, walk_rate=walk)
     else:
         source, mode, key, level, (n, accept, walk, cuts) = _cell(model, q.local, p)
@@ -172,7 +175,9 @@ def audit(
     )
     if pos.timing:
         inputs["timing"] = pos.timing.public()
-    if isinstance(model, ReadingMenus):
+    if isinstance(model, ConfidenceMenus):
+        inputs["strategy"] = "adaptive"
+    elif isinstance(model, ReadingMenus):
         inputs["strategy"] = "reader" if model.read else "ev"
     unavailable = []
     purchases = []
@@ -220,7 +225,11 @@ def audit(
                             dict(seller=q.seller, price=action.price, delivery=bool(bundle), reason="risk")
                         )
                     elif model.forecast(s, action.price, bundle) is None:
-                        unavailable.append(dict(seller=q.seller, price=action.price, delivery=bool(bundle)))
+                        omitted = dict(seller=q.seller, price=action.price, delivery=bool(bundle))
+                        if isinstance(model, ConfidenceMenus):
+                            info = model.assess(s, action.price, bundle)
+                            omitted.update(reason=info["reason"], confidence=info)
+                        unavailable.append(omitted)
         purchases[-1]["extension"] = extension
     purchases.append(_price(pos, Proposal(Move(None, board.emergency)), units))
     # Equivalent paths can share a continuation only within this one public position.
