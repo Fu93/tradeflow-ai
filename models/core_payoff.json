@@ -1,0 +1,254 @@
+{
+  "clearance/high/abstain": [
+    28,
+    4,
+    295,
+    0,
+    0
+  ],
+  "clearance/high/both": [
+    11,
+    5,
+    169,
+    0,
+    0
+  ],
+  "clearance/high/market": [
+    29,
+    19,
+    445,
+    0,
+    0
+  ],
+  "clearance/high/supplier": [
+    0,
+    0,
+    22,
+    0,
+    0
+  ],
+  "clearance/low/base": [
+    557,
+    164,
+    562,
+    69,
+    30
+  ],
+  "clearance/mid/abstain": [
+    756,
+    81,
+    1805,
+    9,
+    18
+  ],
+  "clearance/mid/both": [
+    45,
+    14,
+    168,
+    0,
+    0
+  ],
+  "clearance/mid/market": [
+    141,
+    29,
+    773,
+    0,
+    0
+  ],
+  "clearance/mid/supplier": [
+    103,
+    22,
+    158,
+    3,
+    1
+  ],
+  "hold/high/abstain": [
+    46,
+    1839,
+    25,
+    21,
+    387
+  ],
+  "hold/high/both": [
+    12,
+    581,
+    5,
+    0,
+    10
+  ],
+  "hold/high/market": [
+    57,
+    2211,
+    28,
+    4,
+    179
+  ],
+  "hold/high/supplier": [
+    8,
+    136,
+    2,
+    0,
+    11
+  ],
+  "hold/low/base": [
+    1253,
+    3356,
+    405,
+    226,
+    1141
+  ],
+  "hold/mid/abstain": [
+    879,
+    6633,
+    174,
+    225,
+    2270
+  ],
+  "hold/mid/both": [
+    59,
+    338,
+    4,
+    0,
+    11
+  ],
+  "hold/mid/market": [
+    164,
+    1690,
+    43,
+    2,
+    135
+  ],
+  "hold/mid/supplier": [
+    106,
+    608,
+    9,
+    6,
+    93
+  ],
+  "patient/high/abstain": [
+    0,
+    36,
+    0,
+    5,
+    38
+  ],
+  "patient/high/both": [
+    1,
+    3,
+    0,
+    0,
+    4
+  ],
+  "patient/high/market": [
+    14,
+    96,
+    1,
+    7,
+    68
+  ],
+  "patient/high/supplier": [
+    0,
+    0,
+    0,
+    0,
+    4
+  ],
+  "patient/low/base": [
+    812,
+    1247,
+    115,
+    167,
+    2277
+  ],
+  "patient/mid/abstain": [
+    384,
+    1603,
+    69,
+    252,
+    1771
+  ],
+  "patient/mid/both": [
+    1,
+    4,
+    0,
+    0,
+    7
+  ],
+  "patient/mid/market": [
+    41,
+    245,
+    4,
+    37,
+    260
+  ],
+  "patient/mid/supplier": [
+    12,
+    17,
+    0,
+    0,
+    108
+  ],
+  "rounded/high/abstain": [
+    5,
+    71,
+    13,
+    801,
+    58
+  ],
+  "rounded/high/both": [
+    0,
+    17,
+    0,
+    399,
+    0
+  ],
+  "rounded/high/market": [
+    0,
+    32,
+    6,
+    512,
+    6
+  ],
+  "rounded/high/supplier": [
+    21,
+    7,
+    0,
+    468,
+    3
+  ],
+  "rounded/low/base": [
+    429,
+    446,
+    134,
+    1735,
+    234
+  ],
+  "rounded/mid/abstain": [
+    106,
+    306,
+    127,
+    1482,
+    282
+  ],
+  "rounded/mid/both": [
+    3,
+    20,
+    0,
+    168,
+    0
+  ],
+  "rounded/mid/market": [
+    0,
+    38,
+    0,
+    278,
+    5
+  ],
+  "rounded/mid/supplier": [
+    136,
+    35,
+    0,
+    1025,
+    5
+  ]
+}

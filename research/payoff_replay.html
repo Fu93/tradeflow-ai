@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-Hant">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TradeFlow ｜ 值得再壓價嗎？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#153745;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#103346;color:white;border-top:5px solid #4ac7a6}header b{letter-spacing:.09em;color:#99ead2;font-size:.87rem}
+main,header div{max-width:960px;margin:auto;padding:24px 4%}h1,h2,h3,p{margin:.3em 0}h1{font-size:clamp(1.55rem,4vw,2.1rem)}h2{font-size:1.18rem}
+nav,section,details{background:white;border:1px solid #d0dfdb;border-radius:14px;margin-bottom:14px;padding:18px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:15px}nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+button,select{background:#fff;color:#123446;max-width:100%;font:inherit;cursor:pointer;border:1px solid #becfcd;border-radius:7px;padding:7px 10px}
+select{background:#056956;color:white}button:hover{background:#eef9f7}article{background:#eef4f4;border-radius:9px;padding:12px}
+article strong{display:block;font-size:1.3rem}small,.sub,footer{font-size:.89rem;color:#4e6574}article span{float:right}
+.full{grid-column:1/-1}#verdict{padding:12px 16px;background:#daf3e8;border-left:4px solid #008567}#verdict.wait{background:#fff0d9;border-color:#cb7226}
+#bar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px}input{width:100%;min-width:0;accent-color:#008066}
+#chance{font-size:1.25rem;font-weight:750;color:#006453}summary{font-weight:700;cursor:pointer}
+.row{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #e0e9e5;padding:6px 0}.row:last-child{border:0}
+.row b{white-space:nowrap}.row.total{color:#00634f;font-weight:700;font-size:1.1rem}
+table{border-collapse:collapse;font-size:.9rem;text-align:right;width:100%}th,td{white-space:nowrap;padding:7px;border-bottom:1px solid #dfe9e5}
+td:first-child,th:first-child{text-align:left}tr.hit{background:#e1f7ee}.scroll{overflow:auto}footer{margin:22px 0}
+@media(max-width:650px){section{grid-template-columns:1fr;gap:9px}section,details,nav{padding:12px}.row{font-size:.93rem}.row.total{font-size:1rem}article{padding:10px}#bar{gap:6px}button{padding:5px 7px}}
+</style>
+<header><div><b>TRADEFLOW　 /　採購議價實驗</b><h1>這一手，值得改出價嗎？</h1>
+<p>比較保守方案與讀牌方案。拖動滑桿，看看要多有把握，買方才值得改變決定。</p></div></header>
+<main>
+<nav><label for="case">選一筆模擬談判</label><select id="case"></select></nav>
+<section>
+<div id="caption" class="full sub"></div>
+<article><small>保守方案 · RC2</small><strong id="safe"></strong><div>預期支出<span id="safeCost"></span></div></article>
+<article><small>讀牌方案</small><strong id="read"></strong><div>預期支出<span id="readCost"></span></div></article>
+<div class="full"><label for="p"><b>假設這次讀對的機率</b></label>
+<div id="bar"><output id="chance" for="p"></output><input id="p" type="range" min="0" max="100" step="any"><button id="reset">還原估計</button></div>
+<p class="sub" id="threshold"></p></div>
+<div><h2>如果改出價</h2><div id="conditional"></div></div>
+<div><h2>把機率和代價一起算</h2><div id="math"></div></div>
+<div class="full" id="verdict" aria-live="polite"></div>
+<div class="full sub">錯失的機會是所有「改出價更便宜」情境的加權節省，只算一次。兩個方案都用 RC2 推演下一步。退出代價影響決策評分，另計於預期支出之外。</div>
+</section>
+<details id="answer"><summary>揭曉這一手的模擬結果</summary><p id="observed"></p>
+<p class="sub">固定同一筆訂單，兩個動作各試一次，之後都交給 RC2。此處只比較本次選擇，和每輪都重算的整單實驗分開看。調整滑桿不會改變已發生的結果。</p></details>
+<details id="evidence"><summary>分數從哪裡來？逐種打法查看</summary>
+<div id="source"></div>
+<p class="sub">同一家供應商的兩個出價共用一種打法。比較兩家時，以各自的機率相乘。滑桿只改變命中與失誤的比重，維持失誤之間的相對比例。下表為不同打法下的平均支出。</p>
+<div class="scroll"><table><thead><tr><th>假設</th><th>機率</th><th>RC2</th><th>讀牌</th><th>退出代價差</th><th>淨優勢</th></tr></thead><tbody id="worlds"></tbody></table></div></details>
+<footer>每張訂單 100 件，金額為美元。以下案例取自第一批第一條模擬序列（7101），每種市場依序取採用或拒絕讀牌且實際有利或不利的第一例。範例用來理解判斷，整體勝負請看完整報告。</footer>
+</main>
+<script>
+const data=/*data*/;
+const $=id=>document.getElementById(id),pct=v=>(v*100).toFixed(2)+"%",cash=v=>(v<-.005?"−":"")+"$"+(Math.abs(v)/100).toFixed(2);
+const modes={sell:"強硬轉清庫存",tighten:"清庫存轉強硬",split:"對半轉強硬",mixed:"固定強硬與耐心型",single:"只有一家變化",iid:"每筆隨機抽打法",rapid:"每四筆反轉",standard:"一般市場",fixed:"三種固定打法",shuffled:"每筆重新洗牌",loss:"從強硬轉隨機"};
+const nameOf={rc2:"一般",hold:"強硬",clearance:"清庫存",rounded:"對半還價",patient:"耐心等待"};
+function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
+function describe(o){return (o.seller||"備援")+(o.bid?" 出價 ":" 買入 ")+cash(o.price)+(o.terms.length?" · 延後交貨 7 天":"")}
+function row(label,value,cls=""){let d=node("div","");d.className="row "+cls;d.append(node("span",label),node("b",cash(value)));return d}
+data.forEach((r,i)=>$("case").add(new Option(modes[r.mode]+" ｜ 第 "+r.order+" 單 · 第 "+r.turn+" 輪",i)));
+let r;
+function select(){
+ r=data[Number($("case").value)];
+ $("answer").open=false;
+ const keys=Object.keys(r.scenarios[0].world);
+ $("safe").textContent=describe(r.safe);$("read").textContent=describe(r.read);
+ $("caption").textContent="當時的判斷　"+keys.map(k=>k+" 可能偏向"+nameOf[r.estimates[k].profile]).join("、");
+ $("source").replaceChildren(...keys.map(k=>{
+  const e=r.estimates[k];return node("p",k+" 過去同組模擬案例，次數各加一再換算為比例。本單已有首次還價時會再更新。"+r.profiles.map((n,i)=>nameOf[n]+" "+e.counts[i]+" 次（本輪 "+pct(e.probabilities[i])+"）").join("、"));
+ }));
+ const diff=r.trial.safe_trial-r.trial.read_trial;
+ $("observed").textContent="原始建議"+(r.take?"採用讀牌":"保留 RC2")+"。這一手"+(r.trial.hit?"讀對":"讀錯")+"了。RC2 花 "+cash(r.trial.safe_trial)+"，讀牌方案花 "+cash(r.trial.read_trial)+"，改出價會"+(diff>0?"少":"多")+"花 "+cash(Math.abs(diff))+"。";
+ reset();
+}
+function reset(){$("p").value=r.value.probability*100;draw()}
+function draw(){
+ const v=r.value,p=Number($("p").value)/100;
+ $("chance").textContent=pct(p);
+ $("threshold").textContent="原始估計 "+pct(v.probability)+"。"+(v.break_even===null?"此例沒有單一的風險打平門檻。":"計入退出代價後，打平需要 "+pct(v.break_even)+"。")+"還要確認預期支出會下降。";
+ let up=0,down=0,charge=0,safe=0,read=0;
+ $("worlds").replaceChildren(...r.scenarios.map(w=>{
+   const m=w.mass*(w.correct?p/v.probability:(1-p)/(1-v.probability));
+   up+=m*Math.max(0,w.saving);down+=m*Math.max(0,-w.saving);charge+=m*w.charge;
+   safe+=m*w.safe_cost;read+=m*w.read_cost;
+   const tr=node("tr","");if(w.correct)tr.className="hit";
+   const label=Object.entries(w.world).map(([s,k])=>s+" "+nameOf[k]).join("、")+(w.correct?" ✓":"");
+   for(const value of [label,pct(m),cash(w.safe_cost),cash(w.read_cost),cash(w.charge),cash(w.net)])tr.append(node("td",value));
+   return tr;
+ }));
+ $("safeCost").textContent=cash(safe);$("readCost").textContent=cash(read);
+ $("conditional").replaceChildren(row(v.right_gain>=0?"讀對，平均少花":"讀對，平均多花",Math.abs(v.right_gain)),row(v.wrong_loss>=0?"讀錯，平均多花":"讀錯，平均少花",Math.abs(v.wrong_loss)),row("最不利打法的平均損失",v.worst_loss),node("small","以上尚未乘上命中率。單筆損失可能更高。"));
+ const net=up-down-charge,take=net>1e-12&&up-down>1e-12;
+ $("math").replaceChildren(row("保守可能錯過的節省",up),row("減　改出價可能多付",down),row("減　退出代價差",charge),row("讀牌淨優勢",net,"total"));
+ $("verdict").className="full"+(take?"":" wait");
+ $("verdict").replaceChildren(node("b",take?"值得改出價":"保留 RC2"),node("p",take?"支出和計入退出代價的評分都較低。":(up<=down?"改出價的平均支出沒有下降。":"預期節省還不足以抵銷退出代價。")));
+}
+$("p").oninput=draw;$("case").onchange=select;$("reset").onclick=reset;select();
+</script></html>

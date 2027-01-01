@@ -11,6 +11,7 @@ from src.engine.exchange import Decision, Negotiator, Position, Proposal, downsi
 from src.engine.confidence import ConfidenceMenus
 from src.engine.reading import ReadingMenus
 from src.engine.joint import JointMenus
+from src.engine.payoff import PayoffMenus, PayoffAgent
 from src.engine.market import Move
 from src.engine.packages import Order
 from src.engine.response_table import features
@@ -87,7 +88,10 @@ def _explain(
     if q is None or depth < 1:
         raise ValueError("Invalid bid branch")
     if isinstance(model, JointMenus):
-        row["supplier_read"] = model.assess(q.seller, q.local, p.bundle)
+        if isinstance(model, PayoffMenus):
+            row["profile"] = model.estimate(q.seller, q.local, p.bundle)["profile"]
+        else:
+            row["supplier_read"] = model.assess(q.seller, q.local, p.bundle)
         source_model = model.for_seller(q.seller, q.local, p.bundle)
     else:
         source_model = model
@@ -139,7 +143,8 @@ def _explain(
             key = (after.board, after.timing, tuple(sorted(after.locked.items())), depth)
             if key not in cache:
                 next_move = agent.rank(after, lookahead=False)[0] if depth > 1 else _purchase(after)
-                cache[key] = _explain(after, next_move, model, agent, units, depth - 1, cache)
+                future = agent.responses if isinstance(agent.responses, ClosingMenus) else model
+                cache[key] = _explain(after, next_move, future, agent, units, depth - 1, cache)
             nxt = cache[key]
             b.update(then=nxt, cost=nxt["expected"], exits=nxt["exits"] + int(event == "exit"))
         branches.append(b)
@@ -171,7 +176,7 @@ def audit(
     ranked: list[Decision],
 ) -> dict:
     """One reproducible public record per round. All amounts in minor currency units."""
-    agent = Negotiator(model, exit_cost)
+    agent = Negotiator(ClosingMenus() if isinstance(model, PayoffMenus) else model, exit_cost)
     board = pos.board
     units = order.quantity
     inputs: dict = dict(
@@ -258,3 +263,22 @@ def audit(
         unsupported=unavailable,
         ranking=rows,
     )
+
+
+def payoff_audit(pos, order, agent: PayoffAgent):
+    """Verify both nominations and every conditional action cost used by the gate."""
+    base = agent.baseline.responses
+    if not isinstance(base, ClosingMenus):
+        raise ValueError("Expected an RC2 continuation")
+    safe = audit(pos, order, base, agent.walk_cost, agent.safe_rank)
+    read = audit(pos, order, agent.responses, agent.walk_cost, agent.read_rank) if agent.read_rank else None
+    picked, other = (read, safe) if agent.last["take"] else (safe, read)
+    if picked is None:
+        raise ValueError("Missing selected ranking")
+    picked["inputs"].update(strategy="payoff", market_history=agent.responses.explain()["history"])
+    cache: dict = {}
+    checks = {}
+    for name, decisions in agent.repriced.items():
+        model = base if name == "rc2" else agent.responses.models[name]
+        checks[name] = [_explain(pos, d, model, agent.baseline, order.quantity, 2, cache) for d in decisions]
+    return picked, dict(alternative=other, checks=checks)

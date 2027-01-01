@@ -802,3 +802,7 @@ TRUST_SELLER_WINDOW = 4
 TRUST_SELLER_MIN = 3
 TRUST_FRESH = 6
 TRUST_VETO = 5
+
+
+# Rationale: reject sparse pre-bid calibration groups, see docs/PAYOFF_PROTOCOL.md.
+PAYOFF_MIN = 60

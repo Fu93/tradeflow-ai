@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from dataclasses import replace
 
 from src.engine.drift import Observation, Window as MarketWindow, opening
 from src.config.heuristics import DRIFT_WINDOW
 from src.engine.joint import JointMenus, observe
 from src.engine.trust import TrustMenus
+from src.engine.payoff import PayoffAgent, PayoffMenus
 from src.engine.exchange import Negotiator, Proposal
 from src.engine.packages import natural
 from src.engine.reading import profile
@@ -28,7 +30,12 @@ class QuoteLoop:
         self.first_seat: str | None = None
         self.first_reply: Observation | None = None
         self.closed_at: int | None = None
-        self.agent = Negotiator(response_model(self.strategy, market), plan["exit_cost"])
+        model = response_model(self.strategy, market)
+        self.agent = (
+            PayoffAgent(model, plan["exit_cost"])
+            if isinstance(model, PayoffMenus)
+            else Negotiator(model, plan["exit_cost"])
+        )
         self.currency = plan["currency"]
         self.demo = demo
         self.closed = False
@@ -45,6 +52,10 @@ class QuoteLoop:
             extra["market"] = self.market.report(pos)
         elif self.market is not None:
             extra["market"] = self.market.explain()
+        expected, exits = best.expected * self.order.quantity, best.exits
+        if isinstance(self.agent, PayoffAgent):
+            extra["payoff"] = deepcopy(self.agent.last)
+            expected, exits = self.agent.totals(best, self.order.quantity)
         if self.strategy == "adaptive":
             extra["confidence"] = confidence_for(self.agent.responses, pos, best.proposal)
         return dict(
@@ -66,8 +77,8 @@ class QuoteLoop:
                 price=move.price,
                 terms=list(best.proposal.bundle),
             ),
-            expected_cost=round(best.expected * self.order.quantity),
-            risk_charge=round(best.exits * self.agent.walk_cost * self.order.quantity),
+            expected_cost=round(expected),
+            risk_charge=round(exits * self.agent.walk_cost * self.order.quantity),
         )
 
     def explain(self):
@@ -230,3 +241,9 @@ class TrustSession(SupplierSession):
     """Opt in to the forecast check for returning suppliers. RC2 remains the fallback."""
 
     model_type = TrustMenus
+
+
+class PayoffSession(SupplierSession):
+    """Compare the current read against RC2 in order currency before each bid."""
+
+    model_type = PayoffMenus

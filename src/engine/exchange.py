@@ -248,6 +248,9 @@ class Negotiator:
         self.responses = responses
         self.walk_cost = walk_cost
 
+    def continuation(self) -> Negotiator:
+        return self
+
     def menu(self, seller: str, state: State, bundle: Bundle):
         model = self.responses
         if isinstance(model, SellerMenus):
@@ -296,7 +299,7 @@ class Negotiator:
         ) -> tuple[float, float, float]:
             best = (float("inf"), 0.0, 0.0)
             for b in options:
-                for price, accept, walk, counters in self.menu(name, state, b):
+                for price, accept, walk, counters in self.continuation().menu(name, state, b):
                     amount = accept * cost(name, b, price)
                     failed = 1 - accept - (sum(prob for prob, _ in counters) if keep else 0)
                     amount += failed * outside
@@ -385,7 +388,7 @@ class Negotiator:
             after = pos.advance(p, reply, declined=declined, elapsed=wait)
             key = (after.board, after.timing, tuple(sorted(after.locked.items())))
             if key not in continuations:
-                continuations[key] = self.rank(after, lookahead=False)[0]
+                continuations[key] = self.continuation().rank(after, lookahead=False)[0]
             return continuations[key]
 
         for q in pos.board.quotes:

@@ -83,6 +83,12 @@ The buyer replays earlier orders, predicting each reply before revealing it. A s
 
 This check reduced reliance on random patterns but slowed adaptation to market reversals from 14.11 to 27.30 orders on the new simulations. No main scenario consistently beat both baselines in both batches. RC2 remains the default. [Replay a decision](docs/demo/trust.html) · [Results in Chinese](docs/TRUST.md) · [Method and controls](docs/TRUST_PROTOCOL.md)
 
+### Is it worth changing the offer?
+
+In one simulated order the buyer estimated a 58% chance of reading the suppliers correctly. Changing the offer could save $26.62 on average if right and cost $17.43 extra if wrong. After allowing for the extra exit risk, the estimated advantage was **$2.92 per order**. [Change the probability and see when the buyer switches](docs/demo/payoff.html).
+
+Across two new batches, three of five main scenarios consistently beat both RC2 and the average-rate buyer on procurement cost. Only the shift from firm pricing to clearance passed in both batches after also assigning $75 per actual exit. The model sometimes overstated savings. RC2 remains the default. [Paired results](docs/PAYOFF.md) · [Decision rule and evidence](docs/PAYOFF_PROTOCOL.md)
+
 ## Which part actually helps?
 
 We gave different versions of TradeFlow the same simulated orders and changed one part of the decision at a time.

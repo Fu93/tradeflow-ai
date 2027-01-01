@@ -1073,6 +1073,11 @@
       "category": "d",
       "justification": "Treat opening concessions within three points of half the gap as midpoint replies."
     },
+    "PAYOFF_MIN": {
+      "value": 60,
+      "category": "d",
+      "justification": "Require sixty prior simulated seat assessments per payoff calibration group."
+    },
     "TRUST_MARKET_WARMUP": {
       "value": 4,
       "category": "d",

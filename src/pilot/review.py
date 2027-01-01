@@ -8,7 +8,8 @@ from src.engine.inquiry import conservative
 from src.engine.response_table import LIMITS
 from src.engine.closing import ClosingMenus
 from src.engine.joint import JointMenus
-from src.engine.trace import audit
+from src.engine.trace import audit, payoff_audit
+from src.engine.payoff import PayoffAgent, PayoffMenus
 from src.engine.timing import RiskLimit, Timing, Window
 from src.engine.confidence import ConfidenceMenus
 from src.engine.reading import ReadingMenus, profile
@@ -196,7 +197,13 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
 def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, *, strategy="rc2", market=None) -> dict:
     """Price the confirmed public position. Replay has no desk or wall clock dependency."""
     menu = response_model(strategy, market)
-    ranked = Negotiator(menu, exit_cost).rank(pos)
+    payoff = PayoffAgent(menu, exit_cost) if isinstance(menu, PayoffMenus) else None
+    if payoff:
+        ranked = payoff.rank(pos)
+        if not payoff.last["take"]:
+            menu = payoff.baseline.responses
+    else:
+        ranked = Negotiator(menu, exit_cost).rank(pos)
     board = pos.board
 
     def explain(decision):
@@ -287,10 +294,16 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, 
         extra.update(strategy=strategy, profiles={q.seller: profile(q.local) for q in board.quotes})
     if isinstance(menu, ConfidenceMenus):
         extra["confidence"] = confidence_for(menu, pos, best.proposal)
-    trace = audit(pos, order, menu, exit_cost, ranked)
-    if isinstance(menu, JointMenus):
+    expected, exits = best.expected * order.quantity, best.exits
+    if payoff:
+        trace, details = payoff_audit(pos, order, payoff)
+        extra.update(payoff=payoff.last, payoff_audit=details, market=payoff.responses.report(pos))
+        expected, exits = payoff.totals(best, order.quantity)
+    else:
+        trace = audit(pos, order, menu, exit_cost, ranked)
+    if not payoff and isinstance(menu, JointMenus):
         extra["market"] = menu.report(pos)
-    elif market is not None:
+    elif not payoff and market is not None:
         extra["market"] = market.explain()
         trace["inputs"].update(strategy="stream", market_history=market.explain()["history"])
     return dict(
@@ -308,8 +321,8 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, 
         immediate=explain(direct),
         forecast=forecast,
         audit=trace,
-        expected_cost=round(best.expected * order.quantity),
-        expected_exits=round(best.exits, 5),
+        expected_cost=round(expected),
+        expected_exits=round(exits, 5),
         quotes={
             q.seller: dict(
                 price=q.local.ask,

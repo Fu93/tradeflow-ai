@@ -10,6 +10,7 @@ from src.engine.closing import ClosingMenus
 from src.engine.drift import Window as MarketWindow
 from src.engine.joint import JointMenus
 from src.engine.trust import TrustMenus
+from src.engine.payoff import PayoffMenus
 from src.engine.exchange import Book, Negotiator, Position
 from src.engine.inquiry import conservative
 from src.engine.market import Market, Quote
@@ -95,10 +96,14 @@ def verify(record: dict) -> int:
             ):
                 raise ValueError("Quote timing mismatch")
             strategy = inputs.get("strategy", "rc2")
-            if (strategy in ("stream", "joint", "trust")) != ("market" in record):
+            if (strategy in ("stream", "joint", "trust", "payoff")) != ("market" in record):
                 raise ValueError("Missing or unexpected market evidence")
             market: JointMenus | MarketWindow | None = None
-            if strategy == "stream":
+            if (strategy == "payoff") != ("payoff" in record) or (strategy == "payoff") != ("payoff_audit" in record):
+                raise ValueError("Missing or unexpected payoff comparison")
+            if strategy == "payoff":
+                market = PayoffMenus.restore(inputs.get("market_history"))
+            elif strategy == "stream":
                 market = MarketWindow.restore(inputs.get("market_history"))
             elif strategy == "trust":
                 market = TrustMenus.restore(inputs.get("market_history"))

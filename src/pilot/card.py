@@ -222,6 +222,85 @@ def confidence_note(info):
     return note
 
 
+def payoff_note(report):
+    def money(x):
+        return f"{x / 100:,.2f}"
+
+    def bid(item):
+        if item is None:
+            return "沒有可比較的讀牌方案"
+        return (
+            escape(item["seller"] or "備援")
+            + (" 出價 " if item["bid"] else " 買入 ")
+            + money(item["price"])
+            + ("，延後交貨 7 天" if item["terms"] else "")
+        )
+
+    reason = {
+        "no_read": "沒有符合條件的讀牌，沿用 RC2",
+        "same": "兩種方法選了相同動作，沿用 RC2",
+        "unsupported": "有情境缺乏估價資料，沿用 RC2",
+        "worth": "預期支出較低，計入退出代價後仍有利，採用讀牌方案",
+        "protect": "至少一項未能省錢，沿用 RC2",
+    }
+    why = {
+        "no_read": "缺乏可用的跨單判斷",
+        "sparse": "同組案例太少",
+        "refusal": "本單曾明確拒絕",
+        "conflict": "首次還價與原判斷衝突",
+        "displaced": "校準後其他打法更可能",
+        "candidate": "可試算",
+    }
+    text = (
+        f"<h2>這一手值得改嗎？</h2><p>{reason[report['reason']]}。</p>"
+        f"<p>RC2　{bid(report['safe'])}<br>讀牌　{bid(report['read'])}</p>"
+    )
+    v = report["value"]
+    if v:
+        threshold = v["break_even"]
+        balance = (
+            f"計入退出代價後，打平需要 {threshold:.2%} 的命中率，另需預期支出下降。"
+            if threshold is not None
+            else "兩種情況未形成一正一負的取捨，直接比較預期差額。"
+        )
+        text += (
+            f"<p>估計讀對的機率為 {v['probability']:.2%}。{balance}</p>"
+            f"<p>讀對時平均省 {money(v['right_gain'])}，讀錯時平均多花 {money(v['wrong_loss'])}。"
+            "負數表示方向相反。這兩個數字都尚未乘上機率。</p>"
+            f"<p>整單預期支出　RC2 {money(v['safe_cost'])}，讀牌 {money(v['read_cost'])}。</p>"
+            f"<p>保守可能錯失 {money(v['opportunity'])}，減去改出價可能多付的 {money(v['downside'])}，"
+            f"平均省 {money(v['expected_saving'])}。再扣除退出風險差額 {money(v['extra_charge'])}，"
+            f"淨優勢為 {money(v['net'])}。機會成本已計入一次。</p>"
+            f"<p>各打法平均成本中，最大不利差額為 {money(v['worst_loss'])}。單筆損失仍可能更高。</p>"
+            "<details><summary>逐種打法核對兩個方案</summary>"
+            "<p>同一家只套用一種打法。比較不同家時，假設兩家獨立。下一步都用 RC2 推演。"
+            "表中支出未含退出代價，淨優勢已扣除差額，顯示值經四捨五入。</p>"
+            "<div style='overflow:auto'><table><thead><tr><th>假設</th><th>機率</th><th>RC2</th>"
+            "<th>讀牌</th><th>淨優勢</th></tr></thead><tbody>"
+        )
+        for r in report["scenarios"]:
+            names = "、".join(escape(k) + " " + JOINT_LABELS[n] for k, n in r["world"].items())
+            text += (
+                f"<tr><td>{names}{'（命中）' if r['correct'] else ''}</td><td>{r['mass']:.3%}</td>"
+                f"<td>{money(r['safe_cost'])}</td><td>{money(r['read_cost'])}</td><td>{money(r['net'])}</td></tr>"
+            )
+        text += "</tbody></table></div></details>"
+    text += (
+        "<details><summary>校準用的舊模擬紀錄</summary>"
+        "<p>按領先打法、權重區間和上一版檢查結果分組。低於 65% 為低，90% 起為高。"
+        f"每組至少 {report['minimum']} 次。各種打法的次數各加一後除以新總數，本單首次還價可再更新一次。"
+        "依序為一般、強硬、清庫存、對半、耐心。</p>"
+    )
+    for k, info in report["estimates"].items():
+        text += f"<p>{escape(k)}　{why[info['reason']]}，試算模型為 {JOINT_LABELS[info['profile']]}。"
+        if info["group"]:
+            text += f"組別 {escape(info['group'])}，次數 {escape(str(info['counts']))}。"
+        if info["probabilities"]:
+            text += f"本輪機率 {weights(info['probabilities'])}。"
+        text += "</p>"
+    return text + "</details>"
+
+
 def audit_panel(audit):
     if not audit:
         return "<aside>舊版紀錄缺少逐項計算，無法重新核對排名。</aside>"
@@ -277,6 +356,8 @@ def audit_panel(audit):
                 f"{1 - w:.1%} × {pool[1] / pool[0]:.1%} ≈ {row['accept_rate']:.1%}。"
                 f"退出率同法計算，約 {row['walk_rate']:.1%}。分組 {escape(str(row['key']))}</p>"
             )
+        if "profile" in row:
+            html += f"<p>本輪試算採用 {JOINT_LABELS[row['profile']]}。</p>"
         if "supplier_read" in row:
             html += supplier_note(row["supplier_read"])
         if "confidence" in row:
@@ -438,6 +519,15 @@ def render(data):
             "partial": "部分讓步",
             "large": "讓步超過一半",
         }
+        if d["strategy"] == "payoff":
+            strategy = "出價得失試算"
+            note = payoff_note(d["payoff"]) + "<h2>選定方案所用的單一模型</h2>" + note
+            note += "<p>以下估價與回覆率按該方案的原始模型列出。上方決策已另外考慮讀錯的可能。</p>"
+            note += (
+                "<details><summary>上一版如何判斷？此處僅用於分組校準</summary>"
+                + joint_note(d["market"])
+                + "</details>"
+            )
         if d["strategy"] in ("joint", "trust"):
             strategy = "市場與個別供應商"
             note += joint_note(d["market"])
@@ -457,11 +547,11 @@ def render(data):
                 )
             empty = (
                 "尚未回覆，參考市場和已確認的往來紀錄。"
-                if d["strategy"] in ("joint", "trust")
+                if d["strategy"] in ("joint", "trust", "payoff")
                 else "還沒有回覆，先參考整體樣本。"
             )
             note += f"<p><strong>{escape(seat)}</strong>　" + (" → ".join(moves) or empty) + "</p>"
-        if d["strategy"] in ("joint", "trust"):
+        if d["strategy"] in ("joint", "trust", "payoff"):
             note += "<p>本單確認後才會更新跨單紀錄。推演中的還價只用來比較方案。</p>"
         elif d["strategy"] == "stream":
             note += "<p>前面訂單的首輪回覆用來選模型，本單的讓價紀錄用來估計下一步。</p>"
@@ -513,6 +603,13 @@ def render(data):
         f"<td>{details.get(k, v['through'])}</td></tr>"
         for k, v in d["quotes"].items()
     )
+    alternate = ""
+    if d.get("payoff_audit", {}).get("alternative"):
+        alternate = (
+            "<details><summary>另一套模型的原始排名與分支</summary>"
+            + audit_panel(d["payoff_audit"]["alternative"])
+            + "</details>"
+        )
     return f"""<!doctype html>
 <html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
@@ -539,7 +636,7 @@ footer{{color:#475d68;font-size:.9rem}}@media(max-width:680px){{.grid{{grid-temp
 <div class="grid">{panel(first, "建議動作")}{panel(now, "立即採購的比較基準")}</div>
 <h2>估計最終成本　{money(d["expected_cost"])}</h2>
 <p>預估值按各種回覆的機率計算，包含後續還價與備援採購成本。</p>
-{note}{audit_panel(d.get("audit"))}<details open><summary>報價、回覆與期限</summary><table><thead><tr>
+{note}{audit_panel(d.get("audit"))}{alternate}<details open><summary>報價、回覆與期限</summary><table><thead><tr>
 <th>供應商</th><th>單價</th><th>已談輪數</th><th>{timing_header}</th></tr></thead><tbody>{rows}</tbody></table></details>
 <footer>建立於 {stamp(d["recorded_at"])}<br>自 {stamp(d["valid_until_exclusive"])} 起或任一條件變動時失效。
 使用前請核對工作台最新報價、付款與交期。</footer></main></html>"""
