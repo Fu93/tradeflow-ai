@@ -187,6 +187,9 @@ class Negotiator:
     def menu(self, seller: str, state: State, bundle: Bundle):
         return self.responses.menu(state, bundle)
 
+    def options(self, position: Position, quote: Quote, *, rival: bool) -> tuple[Bundle, ...]:
+        return position.options(quote)
+
     def rank(self, position: Position) -> list[Decision]:
         book, board = position.book, position.board
         trained = self.responses.limits
@@ -265,7 +268,11 @@ class Negotiator:
                     best = min(
                         best,
                         final_bid(
-                            rival.seller, rival.local, position.options(rival), rival.through > next_time, alternate
+                            rival.seller,
+                            rival.local,
+                            self.options(position, rival, rival=True),
+                            rival.through > next_time,
+                            alternate,
                         ),
                     )
                 if ask is not None:
@@ -279,7 +286,7 @@ class Negotiator:
                 return best[2], best[1]
 
             lost, lost_exits = continuation((), None, 0)
-            for b in position.options(q):
+            for b in self.options(position, q, rival=False):
                 for price, accept, walk, counters in self.menu(name, q.local, b):
                     amount = accept * cost(name, b, price)
                     failed = 1 - accept - (sum(prob for prob, _ in counters) if keep else 0)

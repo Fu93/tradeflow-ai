@@ -95,7 +95,17 @@ def answer(q: Question, private: Preferences, rng: Random, mode: str) -> str:
     return "left" if left else "right"
 
 
-def probe(case: Case, book: Book, seed: int, index: int, mode: str, placebo: bool = False, *, model: Model = MODEL):
+def probe(
+    case: Case,
+    book: Book,
+    seed: int,
+    index: int,
+    mode: str,
+    placebo: bool = False,
+    *,
+    model: Model = MODEL,
+    responder=answer,
+):
     histories = {}
     for j, name in enumerate(book.contracts):
         issues = available(book, name)
@@ -114,7 +124,7 @@ def probe(case: Case, book: Book, seed: int, index: int, mode: str, placebo: boo
             if q is None:
                 break
             rng = Random(f"response/{seed}/{index}/{name}/{wave}")
-            history += (Observation(q, answer(q, private, rng, mode)),)
+            history += (Observation(q, responder(q, private, rng, mode)),)
         histories[name] = history
     return histories
 
