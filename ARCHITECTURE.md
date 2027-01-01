@@ -1,4 +1,18 @@
-# Architecture of the live desk and negotiation experiments
+# How TradeFlow makes a recommendation
+
+A buyer asks for 100 units by day 21. One supplier can deliver on day 10. Could the buyer give that supplier an extra week to get a lower price?
+
+```mermaid
+flowchart TD
+    Needs["Buyer sets quantity, budget and delivery target"] --> Compare["Compare the full cost of each offer"]
+    Compare --> Trade["Check possible bids and changes to delivery"]
+    Trade --> Review["Show the buyer the cost and risk of each choice"]
+    Review -->|Buy now| Buy["Buyer approves the purchase separately"]
+    Review -->|Keep negotiating| Reply["Supplier replies or a quote expires"]
+    Reply --> Compare
+```
+
+The buyer can try this flow with [simulated suppliers](docs/demo/negotiation.html). In the [review pilot](docs/CORE_V38.md), TradeFlow reads confirmed quotes and prepares a recommendation. The buyer handles supplier contact and purchasing separately.
 
 ## Start with Core v3
 

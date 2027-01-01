@@ -1,22 +1,50 @@
 # TradeFlow AI
 
-**Should you take the current quote or risk one more bid?** TradeFlow compares supplier offers, prices delivery concessions and recommends a next move before quotes expire. The buyer makes the purchase decision.
+**Why would you pay $9.50 per item when another supplier offers $9.40?**
 
-[Play offline](docs/demo/negotiation.html) · [Watch 60 seconds](docs/demo/negotiation-lab.mp4) · [Engineering case study](docs/NEGOTIATION_LAB.md) · [繁體中文](docs/README.zh-TW.md) · [Architecture](ARCHITECTURE.md) · [MIT](LICENSE)
+TradeFlow helps a buyer compare the full cost of an order, find terms worth trading and decide when to stop negotiating. It revisits the options after each reply. The buyer decides whether to place the order.
 
-![TradeFlow compares three supplier quotes and previews a $7.12 bid with a seven-day delivery extension](docs/screenshots/negotiation-lab.png)
+[繁體中文](docs/README.zh-TW.md) · [One-page case](docs/demo/TradeFlow-EN.pdf) · [Play offline](docs/demo/negotiation.html) · [Watch 60 seconds](docs/demo/negotiation-lab.mp4) · [Architecture](ARCHITECTURE.md) · [MIT](LICENSE)
+
+## Buying 100 units in 21 days
+
+Consider two offers from the first simulation. A has the lower price. B can deliver sooner but wants payment up front.
+
+| Cost in USD | Supplier A | Supplier B |
+|---|---:|---:|
+| Price per unit | $9.40 | $9.50 |
+| Goods for 100 units | $940.00 | $950.00 |
+| Freight | $48.40 | $39.74 |
+| Other costs | $17.50 for five days late | $3.13 for paying early |
+| **Total if you buy now** | **$1,005.90** | **$992.87** |
+
+**B costs $13.03 less.** If a late delivery cost you nothing, A would be $4.47 cheaper. [Change the cost of a delay](docs/demo/brief.html) to see when the decision flips.
+
+## How the negotiation works
+
+1. **Set the limits.** You need 100 units, want delivery by day 21 and can spend up to $1,320 in cash.
+2. **Find a trade.** B can deliver on day 10. Offering delivery on day 17 gives B another week in exchange for a possible discount.
+3. **Respond to each offer.** The buyer bids $7.12 and B asks for $8.85. The buyer offers $7.52 and B drops to $7.99. B takes the third bid of $7.83.
+4. **Check the bill.** The goods cost $783. Adding $39.74 for freight and $4.38 for paying early brings this simulated order to **$827.12**.
+
+Like a poker player reading a bet, the buyer can see the counteroffer but has to guess how far the seller might move. Each bid uses time. A seller may counter, accept or leave, and another offer may expire while you wait. TradeFlow compares the cost of buying now with the possible outcomes of another bid, including a backup purchase.
+
+## When is it worth stopping?
+
+On a different clearance order, taking the last offer would have cost **$978.41**. TradeFlow tried one more bid. Both offers expired and the buyer paid **$1,200** for backup. Stopping one turn earlier would have saved **$221.59**.
+
+We compared two ways of negotiating on the same orders in **27,000 paired simulations across nine markets**. Compared with a conservative strategy, TradeFlow cost $1.77 less per order on average in the standard market and $0.23 more in clearance. [See the case and the full comparison](docs/NEGOTIATION_LAB.md#the-cost-of-waiting).
 
 ## Try a negotiation
 
-Download [negotiation.html](docs/demo/negotiation.html) with GitHub’s **Download raw file** button and open it locally. Choose English or Traditional Chinese. You and the agent face the same simulated suppliers.
+Download the [cost comparison](docs/demo/brief.html) or [negotiation simulator](docs/demo/negotiation.html) with GitHub’s **Download raw file** button and open it locally in English or Traditional Chinese. Follow the suggested bids once, then replay the same order and pick a different time to buy.
 
-| Case | Decision |
-|---|---|
-| Delivery trade | A asks $9.40 and B asks $9.50. Which costs less after freight and delivery? |
-| Supplier exit | A leaves. Would you order 110 units from C when you only need 100? |
-| Clearance risk | Both quotes expire this turn. Take the current price or try one last bid? |
+![Compare three offers and try a different delivery date](docs/screenshots/negotiation-lab.png)
 
 ## Results
+
+<details>
+<summary>How we tested the strategy and the acceptance forecasts</summary>
 
 **Predicting acceptance.** Adding seller history reduced Brier loss by **8.09%** on 37,363 held-out eBay second bids, from 0.17141 to 0.15755 against a baseline using price gaps and concessions. Most of the gain came from returning sellers. [Data](https://www.nber.org/research/data/best-offer-sequential-bargaining) · [Replication](results/core_v38_replication.json)
 
@@ -28,9 +56,9 @@ Download [negotiation.html](docs/demo/negotiation.html) with GitHub’s **Downlo
 | Midpoint counters | +2.28 | +0.13 to +4.43 |
 | Clearance | -0.23 | -2.32 to +1.85 |
 
-The standard market averaged $1.77 less per order. In clearance, the $0.23 average cost increase missed the release threshold. [See how one expiring quote changed the outcome](docs/NEGOTIATION_LAB.md#the-cost-of-waiting).
-
 [All nine markets](results/core_v38_closing.json) · [Evaluation design](docs/NEGOTIATION_LAB.md#evaluation) · [Release checks](results/core_v38_release.json)
+
+</details>
 
 ## Run locally
 

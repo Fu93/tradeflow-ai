@@ -114,3 +114,21 @@ def test_local_ui_and_language_switch():
         assert page.locator(".result .price").all_inner_texts() == ["$1,200.00", "$1,200.00"]
         assert not errors
         browser.close()
+
+
+def test_buyer_brief_compares_the_first_two_quotes_offline():
+    with sync_playwright() as driver:
+        browser = driver.chromium.launch()
+        page = browser.new_page(offline=True)
+        page.goto(OUTPUT.with_name("brief.html").as_uri())
+        for width in (320, 1280):
+            page.set_viewport_size({"width": width, "height": 920})
+            assert page.evaluate("document.body.scrollWidth <= innerWidth")
+            assert "$13.03" in page.inner_text("#difference")
+            assert page.locator(".win").get_attribute("id") == "b"
+            page.locator("#days").press("Home")
+            assert "$4.47" in page.inner_text("#difference")
+            assert page.locator(".win").get_attribute("id") == "a"
+            page.click("#reset")
+            page.click("#language")
+        browser.close()

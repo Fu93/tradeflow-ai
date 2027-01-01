@@ -125,7 +125,7 @@ footer details{margin:0;max-width:780px}
 <script>
 const lab=/*SCENARIOS*/;
 const $=id=>document.getElementById(id), money=n=>'$'+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-let zh=false, game=0, at=0, choice=0, historyLog=[], done=false;
+let zh=location.hash==='#zh', game=0, at=0, choice=0, historyLog=[], done=false;
 const t=(en,z)=>zh?z:en;
 function action(a){
   if(!a.seller)return t('Use backup','採用備援');
@@ -167,8 +167,8 @@ function line(label, value){
   return `<div class="row line"><span>${label}</span><b>${value}</b></div>`;
 }
 function components(a){
-  return line(t('Cash incl. freight','現金含運費'),money(a.cash))+line(t('Financing','資金成本'),money(a.funding))+
-    line(t('Late delivery','超過目標日成本'),money(a.delay));
+  return line(t('Goods and freight','貨款與運費'),money(a.cash))+line(t('Cost of paying early','提早付款的資金成本'),money(a.funding))+
+    line(t('Late delivery','晚到的損失'),money(a.delay));
 }
 function terms(a){
   const text=t(`${a.units} units · Delivery day ${a.lead} · Pay day ${a.pay}`,`${a.units} 件 · 第 ${a.lead} 天交貨 · 第 ${a.pay} 天付款`);
@@ -183,15 +183,15 @@ function results(c){
       ${terms(a)}<details open><summary>${t('Final cost','最終成本')}</summary>${components(a)}</details></section>`;
   };
   return `<div class="panel banner row"><b>${title}</b><button class="sub" id="again">${t('Try another path','重玩此案例')}</button></div>
-    <div class="result">${side(t('Your order','你的訂單'),historyLog)}${side('TradeFlow · RC2',agent)}</div>
+    <div class="result">${side(t('Your order','你的訂單'),historyLog)}${side('TradeFlow',agent)}</div>
     <div class="panel" style="margin-top:18px"><h2>${t('What changed?','關鍵差異')}</h2>
     <p class="explain">${[
       t('The agent offered seven more delivery days to B. Two counters later, B accepted $7.83 per unit. The day-zero payment adds financing cost. Try the same supplier without the extension.',
-        '引擎給 B 額外七天交期，兩次還價後以每件 $7.83 成交。下單當天付款增加了資金成本。試試維持 B 的原交期。'),
+        'TradeFlow 多給 B 七天交貨，兩次還價後以每件 $7.83 成交。下單當天付款增加了資金成本。試試維持 B 的原交期。'),
       t('A walked away. The agent switched to C, whose minimum of 110 units and day-25 delivery raise the cost above the quoted price.',
-        'A 退出後引擎改選 C。最低採購量 110 件，加上第 25 天才交貨，使總成本高於單純按單價估算的金額。'),
+        'A 退出後 TradeFlow 改選 C。最低採購量 110 件，加上第 25 天才交貨，使總成本高於單純按單價估算的金額。'),
       t('Both quotes expired after the agent’s third bid. Backup cost $1,200. Taking B’s $9.64 offer on that turn would have cost $978.41.',
-        '引擎第三次出價後，兩份報價都已到期，備援採購花了 $1,200。當時若接受 B 的 $9.64 報價，總成本為 $978.41。')
+        'TradeFlow 第三次出價後，兩份報價都已到期，備援採購花了 $1,200。當時若接受 B 的 $9.64 報價，總成本為 $978.41。')
     ][game]}</p>
     <p class="explain">${t('Replay this order with the same simulated suppliers and try a different first move.','重玩這筆訂單，向同一組模擬供應商試試不同的第一步。')}</p>
     <button id="next" class="sub" style="margin-top:14px">${t('Next case →','下個案例 →')}</button></div>`;
@@ -202,40 +202,58 @@ function quotes(c,n){
     <td><b class="badge ${q.seller}">${q.seller}</b><span class="name">${names[q.seller]}</span></td>
     <td>${money(q.ask)}</td><td>${q.moq}</td>
     <td class="${q.lead_days>c.order.target_days?'off':''}">${q.lead_days}</td>
-    <td class="optional">${q.pay_day}</td><td class="${q.through===n.clock?'off':''}">${q.through===n.clock?t('Now','現在'):q.through+1}</td>
+    <td class="optional">${q.pay_day}</td><td class="${q.through===n.clock?'off':''}">${q.through===n.clock?t('Now','本輪'):t(q.through+1,'第'+(q.through+1)+'輪')}</td>
     <td>${money(q.total)}</td></tr>`).join('');
-  const cols=zh?['供應商','單價','最少','交貨日','付款日','末輪','總成本']:['Supplier','Ask','MOQ','Lead · d','Pay day','Last turn','Total'];
-  return `<section class="panel"><div class="row"><h2>${t('Standing quotes','有效報價')}</h2><small>${t('USD · All costs included','美元 · 含附加成本')}</small></div>
+  const cols=zh?['供應商','單價','最低量','交貨日','付款日','有效至','總成本']:['Supplier','Price','Min. qty','Arrival','Pay day','Last turn','Total'];
+  return `<section class="panel"><div class="row"><h2>${t('Buy now','現在買要花多少？')}</h2><small>${t('USD · Arrival and payment in days','美元 · 交貨與付款以天計')}</small></div>
     ${rows?`<table><thead><tr>${cols.map((x,i)=>`<th class="${i===4?'optional':''}">${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`:
-    `<p class="explain">${t('No supplier quotes remain. Only the backup is available.','所有報價已失效，只能使用備援。')}</p>`}</section>`;
+    `<p class="explain">${t('No supplier quotes remain. Only the backup is available.','所有報價已失效，只能使用備援。')}</p>`}
+    <p class="explain" id="guide">${guide(c,n)}</p></section>`;
+}
+function guide(c,n){
+  if(n.clock===0)return [
+    t('A has the lowest price. B costs less after freight and delay. Can you give B an extra week for a discount?',
+      'A 的單價最低，算上運費和晚到的損失，B 的總成本更低。多給 B 七天交貨，能換到折扣嗎？'),
+    t('C has the lowest price per unit but requires you to buy 110. Compare totals for the quantities you actually have to buy.',
+      'C 的單價最低，但至少得買 110 件。多買 10 件還划算嗎？'),
+    t('Both offers expire after the third turn. Each bid uses one turn, even if the supplier says no.',
+      '兩份報價都只保留到第三輪。每出一次價就用掉一輪，對方拒絕也算。')
+  ][game];
+  if(!n.quotes.length)return t('The remaining option is the backup order at ','只剩備用供應商，總共要付 ')+money(c.cover)+t('.','。');
+  if(n.clock===3)return t('All three bids are used. Compare the remaining offers and buy now.','三次出價都用完了，請從剩下的方案中選擇。');
+  if(n.quotes.every(q=>q.through===n.clock))return t('All offers expire this turn. If the bid fails, backup costs ','所有報價本輪到期。出價失敗就得向備用供應商採購，總共要付 ')+money(c.cover)+t('.','。');
+  const last=historyLog.at(-1);
+  return last.outcome==='walk'
+    ? t('One supplier has left. Compare the remaining offers before you bid again.','一家供應商已退出。再出價前，先比較其他供應商的總成本。')
+    : t('Compare the new offer with the other suppliers. Is another bid worth the risk?', '把新的報價和其他供應商比一比。再談一次，值得冒險嗎？');
 }
 function actions(n){
   const buttons=n.actions.map((a,i)=>{
     const locked=historyLog.some(prev=>prev.seller===a.seller&&prev.delivery);
     const terms=locked?t('7-day extension locked','已鎖定延後 7 天'):a.delivery?t('Delivery +7 days','交期延後 7 天'):a.bid?t('Price only','僅調價格'):t('Close now','立即結案');
-    const badge=i===n.pick?`<em>${t('Agent pick','引擎首選')}</em>`:!a.bid?`<span class="pill plain">${t('Buy now','立即購買')}</span>`:'';
+    const badge=i===n.pick?`<em>${t('Suggested','建議方案')}</em>`:!a.bid?`<span class="pill plain">${t('Buy now','立即購買')}</span>`:'';
     return `<button type="button" class="choice" aria-pressed="${i===choice}" data-action="${i}">
     <span class="dot"></span><span>${action(a)}</span><small>${terms}</small>${badge}</button>`;
   }).join('');
-  return `<section class="panel"><div class="row"><h2>${t('Choose your move','選擇下一步')}</h2>
+  return `<section class="panel"><div class="row"><h2>${t('Choose your move','你想怎麼談？')}</h2>
     <small>${t(`${n.actions.length} of ${n.considered} evaluated moves`,`顯示 ${n.actions.length} / ${n.considered} 個方案`)}</small></div>
     <div class="options">${buttons}</div></section>`;
 }
 function detail(n){
   const a=n.actions[choice];
   const pct=v=>(100*v).toFixed(1)+'%';
-  const forecast=a.bid?`<hr><div class="tiny">${t('Predicted response','預測回覆')}</div>
+  const forecast=a.bid?`<hr><div class="tiny">${t('How might the supplier respond?','對方可能怎麼回？')}</div>
     <div class="bar" aria-hidden="true"><i style="flex:${a.deal}"></i><i style="flex:${1-a.deal-a.walk}"></i><i style="flex:${a.walk}"></i></div>
-    <div class="key"><span>${t('Accept','接受')} ${pct(a.deal)}</span><span>${t('Other','其他')} ${pct(1-a.deal-a.walk)}</span><span>${t('Exit','退出')} ${pct(a.walk)}</span></div>`:'';
-  return `<aside id="preview" aria-live="polite"><div class="row"><span class="tiny">${t('Decision preview','動作預覽')}</span>
-    <span class="pill">${choice===n.pick?t('Agent pick','引擎首選'):t('Your selection','你的選擇')}</span></div>
+    <div class="key"><span>${t('Accept','接受')} ${pct(a.deal)}</span><span>${t('Other','其他')} ${pct(1-a.deal-a.walk)}</span><span>${t('Leave','退出')} ${pct(a.walk)}</span></div>`:'';
+  return `<aside id="preview" aria-live="polite"><div class="row"><span class="tiny">${t('Your choice','方案試算')}</span>
+    <span class="pill">${choice===n.pick?t('Suggested','建議方案'):t('Selected','你的選擇')}</span></div>
     <h2>${a.seller?t('Supplier ','供應商 ')+a.seller:t('Backup','備援採購')}</h2>
     <div class="price">${money(a.price)}<small>${t('per unit','每件')}</small></div>
     ${terms(a)}${forecast}<hr>
     ${line(a.bid?t('Cost if accepted','若成交的成本'):t('Purchase cost','採購成本'),money(a.total))}
-    ${a.bid?line(t('Expected final cost','預估最終成本'),money(a.expected)):''}
-    ${line(t('Risk-adjusted cost','風險調整後成本'),money(a.score))}
-    <details><summary>${t('How is this priced?','計算方式')}</summary>${components(a)}
+    ${a.bid?line(t('Average across possible replies','考慮各種回覆後的平均成本'),money(a.expected)):''}
+    <details><summary>${t('Cost breakdown and risks','成本明細與風險')}</summary>${components(a)}
+    ${line(t('Score including exit risk','計入退出風險後的評分'),money(a.score))}
     <p>${a.bid?t(`The estimate uses ${a.samples.toLocaleString('en-US')} simulated bids. Other responses include counters and deadlines. Expected cost includes continuation and backup. The score adds expected supplier exits at $75 each.`,
     `估算基於 ${a.samples.toLocaleString('en-US')} 筆模擬出價。其他回覆包含還價或到期。預期成本計入後續議價與備援，風險調整另計每次退出 $75 的預期代價。`):
     t('Immediate purchase ends the negotiation.','立即採購會結束議價。')}</p></details>
@@ -250,8 +268,8 @@ function render(){
     .map((name,i)=>`<option value="${i}" ${i===game?'selected':''}>${name}</option>`).join('');
   $('lang').textContent=t('繁中','EN');
   document.documentElement.lang=t('en','zh-Hant');
-  const heading=done?t('Compare the two orders','比較兩筆訂單'):t('Can you beat the agent?','你能比引擎省更多嗎？');
-  const step=n.clock<3?t(`Bid ${n.clock+1} of 3`,`第 ${n.clock+1} / 3 次出價`):t('Purchase only','僅可購買');
+  const heading=done?t('Compare the two orders','比較兩筆訂單'):t('Buy now or keep negotiating?','現在買，還是再談一輪？');
+  const step=n.clock<3?t(`Bid ${n.clock+1} of 3`,`第 ${n.clock+1} / 3 次出價`):t('Time to buy','最後採購');
   $('main').innerHTML=`<div class="row intro"><div><div class="tag">${t('Procurement simulation','採購模擬')}　/　CORE ${lab.version.toUpperCase()}</div>
   <h1 tabindex="-1" id="heading">${heading}</h1>
   <p>${t(`Buy ${o.quantity} units · Target day ${o.target_days} · Cash limit ${money(o.budget)}`,`採購 ${o.quantity} 件 · 交期目標 ${o.target_days} 天 · 現金上限 ${money(o.budget)}`)}</p></div>
@@ -259,7 +277,7 @@ function render(){
   ${done?results(c):`<div class="layout"><div class="stack">
     ${historyLog.length?`<section class="history" aria-live="polite">${log(historyLog)}</section>`:''}
     ${quotes(c,n)}${actions(n)}</div>${detail(n)}</div>`}
-  <footer><details><summary>${t('Rules & model assumptions','規則與模型假設')}</summary>
+  <footer><details><summary>${t('How to play and compare costs','玩法與成本怎麼算')}</summary>
   <p>${t(`Try to minimize total cost. Each bid spends one turn. A counter locks the offered terms. A quote on its last turn may be lost even if the seller counters. After three bids buy a valid quote or use the ${money(c.cover)} backup. A fourth turn allows purchase only.`,
   `目標是最低總成本。每次出價消耗一輪，對方還價後條件鎖定。在報價最後一輪還價可能失去該報價。三次出價後只能購買有效報價或使用 ${money(c.cover)} 的備援。`)}</p>
   <p>${t(`Minimum order quantities (MOQ) apply. Cash includes freight. Prepayment costs ${o.annual_bps/100}% annually. Delivery after day ${o.target_days} costs ${money(o.late_per_day)} per extra day. The agent minimizes risk-adjusted cost. The final comparison uses total cost before the exit penalty.`,
