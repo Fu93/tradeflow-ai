@@ -70,15 +70,15 @@ class Calibration:
             for cell in ((), *bid.keys()):
                 total[cell] += 1
                 wins[cell] += accepted
-        rates = {}
+        rates: dict[tuple, float] = {}
         for k in sorted(total, key=len):
             prior = rates[k[:-1]] if k else 0.5
             mass = 30 if k else 2
             rates[k] = (wins[k] + mass * prior) / (total[k] + mass)
         self.rates = rates
         self.total = total
-        residual = defaultdict(float)
-        counts = Counter()
+        residual: dict[str, float] = defaultdict(float)
+        counts: Counter[str] = Counter()
         for bid, accepted in events.values():
             residual[bid.seller] += accepted - rates[bid.keys()[-1]]
             counts[bid.seller] += 1
@@ -129,7 +129,7 @@ class SellerCalibration(Calibration):
                 else:
                     hi = mid
             self.cells[k] = curve
-        logs = {}
+        logs: dict[str, list[float]] = {}
         for _, _, b, y in rows:
             group, full = b.keys()
             key = full if self.total[full] >= 30 else group

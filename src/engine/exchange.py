@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from functools import cache, lru_cache
 from itertools import combinations
 from math import isfinite
+from typing import Protocol
 
 from src.config.heuristics import MARKET_CACHE_SIZE, V3_DEPTH
 from src.engine.adaptive import Planner
@@ -175,10 +176,16 @@ class Responses:
         return tuple(rows)
 
 
+class MenuProvider(Protocol):
+    limits: Limits
+
+    def menu(self, state: State, bundle: Bundle): ...
+
+
 class Negotiator:
     """Two-step lookahead with priced counter branches and a shared deadline."""
 
-    def __init__(self, responses: Responses, walk_cost: float):
+    def __init__(self, responses: MenuProvider, walk_cost: float):
         if not isfinite(walk_cost) or walk_cost < 0:
             raise ValueError("Invalid exit penalty")
         self.responses = responses
