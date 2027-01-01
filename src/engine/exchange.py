@@ -12,6 +12,7 @@ from src.config.heuristics import MARKET_CACHE_SIZE, V3_DEPTH
 from src.engine.adaptive import Planner
 from src.engine.market import Market, Move, Quote, RangeModel
 from src.engine.packages import Cost, Packages, Terms, natural
+from src.engine.timing import Timing
 from src.engine.v3 import State
 
 Bundle = tuple[str, ...]
@@ -108,6 +109,11 @@ class Position:
     book: Book
     board: Market
     locked: dict[str, Bundle]
+    timing: Timing | None = None
+
+    def __post_init__(self):
+        if self.timing and {w.seller for w in self.timing.windows} != {q.seller for q in self.board.quotes}:
+            raise ValueError("Each live seller needs exactly one timing assumption")
 
     def options(self, q: Quote) -> tuple[Bundle, ...]:
         if q.local.turn:
@@ -126,17 +132,21 @@ class Position:
         contract.cost(p.move.price)
         return contract
 
-    def advance(self, p: Proposal, reply: int | None) -> Position:
+    def advance(self, p: Proposal, reply: int | None, *, declined: bool = False) -> Position:
         contract = self.check(p)
         if contract is None or not p.move.bid:
             raise ValueError("Cannot continue a finished purchase")
-        board = self.board.advance(p.move, reply)
+        timing = self.timing
+        if timing is not None:
+            board, timing = timing.advance(self.board, p.move, reply, declined)
+        else:
+            board = self.board.advance(p.move, reply)
         locked = {
-            q.seller: p.bundle if q.seller == p.move.seller else self.locked[q.seller]
+            q.seller: p.bundle if q.seller == p.move.seller and reply is not None else self.locked[q.seller]
             for q in board.quotes
             if q.local.turn
         }
-        return Position(self.book, board, locked)
+        return Position(self.book, board, locked, timing)
 
 
 @dataclass(frozen=True)
@@ -145,6 +155,18 @@ class Decision:
     expected: float
     exits: float
     score: float
+
+
+def purchase(pos: Position) -> Decision:
+    """Cheapest feasible immediate purchase, keeping emergency cover on ties."""
+    emergency = pos.board.emergency
+    best = Decision(Proposal(Move(None, emergency)), emergency, 0, emergency)
+    for q in pos.board.quotes:
+        bundle = pos.locked.get(q.seller, ())
+        value = pos.book.contracts[q.seller][bundle].cost(q.local.ask).per_unit
+        if value < best.score:
+            best = Decision(Proposal(Move(q.seller, q.local.ask), bundle), value, 0, value)
+    return best
 
 
 class Responses:
@@ -219,15 +241,14 @@ class Negotiator:
         def standing(q: Quote) -> float:
             return cost(q.seller, position.locked.get(q.seller, ()), q.local.ask)
 
-        direct = Decision(Proposal(Move(None, emergency)), emergency, 0, emergency)
-        for q in board.quotes:
-            amount = standing(q)
-            if amount < direct.score:
-                p = Proposal(Move(q.seller, q.local.ask), position.locked.get(q.seller, ()))
-                direct = Decision(p, amount, 0, amount)
+        direct = purchase(position)
         ranked = [direct]
         if board.clock == V3_DEPTH:
             return ranked
+        if position.timing is not None:
+            # Fixed-slot shortcuts below cannot price supplier-specific waits.
+            ranked.extend(self._timed_bids(position, lookahead))
+            return self._sorted(ranked)
         leaf = not lookahead or board.clock + 1 == V3_DEPTH
         next_time = board.clock + 1
 
@@ -307,6 +328,61 @@ class Negotiator:
                             exits += prob * w
                     action = Proposal(Move(name, price, True), b)
                     ranked.append(Decision(action, amount, exits, amount + penalty * exits))
+        return self._sorted(ranked)
+
+    def _timed_bids(self, pos: Position, lookahead: bool):
+        # The response tables predict price behaviour, never latency or quote holds.
+        # Reprice the public board for each response using the same transitions as settlement.
+        timing = pos.timing
+        assert timing is not None
+        further_bid = lookahead and pos.board.clock + 1 < V3_DEPTH
+        continuations: dict = {}
+
+        @cache
+        def standing(q: Quote) -> float:
+            contract = pos.book.contracts[q.seller][pos.locked.get(q.seller, ())]
+            return contract.cost(q.local.ask).per_unit
+
+        def later(p: Proposal, reply: int | None, declined: bool = False):
+            after = pos.advance(p, reply, declined=declined)
+            key = (after.board, after.timing, tuple(sorted(after.locked.items())))
+            if key not in continuations:
+                continuations[key] = self.rank(after, lookahead=False)[0]
+            return continuations[key]
+
+        for q in pos.board.quotes:
+            if not further_bid:
+                # At the horizon we can only buy. Every price facing this seller
+                # shares the same wait and rival quotes. Replay still uses advance().
+                window = timing.get(q.seller)
+                at = timing.now + window.reply_seconds
+                rivals = (standing(r) for r in pos.board.quotes if r != q and at < timing.get(r.seller).expires_at)
+                outside = min(pos.board.emergency, min(rivals, default=pos.board.emergency))
+                valid = at < window.expires_at
+                refused_cost = min(outside, standing(q)) if valid and window.hold == "confirmed" else outside
+            for bundle in self.options(pos, q, rival=False):
+                contract = pos.book.contracts[q.seller][bundle]
+                for price, accept, walk, counters in self.menu(q.seller, q.local, bundle):
+                    p = Proposal(Move(q.seller, price, True), bundle)
+                    amount, exits = accept * contract.cost(price).per_unit, walk
+                    decline = 1 - accept - walk - sum(m for m, _ in counters)
+                    if further_bid:
+                        paths = [(walk, None, False), (decline, None, True)]
+                        paths.extend((m, ask, False) for m, ask in counters)
+                        for mass, reply, refused in paths:
+                            if mass > 0:
+                                nxt = later(p, reply, refused)
+                                amount += mass * nxt.expected
+                                exits += mass * nxt.exits
+                    else:
+                        amount += walk * outside
+                        amount += max(0.0, decline) * refused_cost
+                        for mass, ask in counters:
+                            amount += mass * (min(outside, contract.cost(ask).per_unit) if valid else outside)
+                    yield Decision(p, amount, exits, amount + self.walk_cost * exits)
+
+    @staticmethod
+    def _sorted(ranked: list[Decision]) -> list[Decision]:
         return sorted(
             ranked,
             key=lambda d: (

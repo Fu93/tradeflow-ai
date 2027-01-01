@@ -1,0 +1,127 @@
+[
+  {
+    "reply_seconds": 0,
+    "hold": "unknown",
+    "fixed_bid": 783,
+    "available_on_refusal": [
+      "A",
+      "C"
+    ],
+    "purchase_on_refusal": 100590,
+    "expected_at_fixed_bid": 84296,
+    "suggested_seller": "B",
+    "suggested_price": 783,
+    "expected_at_suggestion": 84296
+  },
+  {
+    "reply_seconds": 0,
+    "hold": "released",
+    "fixed_bid": 783,
+    "available_on_refusal": [
+      "A",
+      "C"
+    ],
+    "purchase_on_refusal": 100590,
+    "expected_at_fixed_bid": 84296,
+    "suggested_seller": "B",
+    "suggested_price": 783,
+    "expected_at_suggestion": 84296
+  },
+  {
+    "reply_seconds": 0,
+    "hold": "confirmed",
+    "fixed_bid": 783,
+    "available_on_refusal": [
+      "A",
+      "B",
+      "C"
+    ],
+    "purchase_on_refusal": 84321,
+    "expected_at_fixed_bid": 82855,
+    "suggested_seller": "B",
+    "suggested_price": 752,
+    "expected_at_suggestion": 81595
+  },
+  {
+    "reply_seconds": 1800,
+    "hold": "unknown",
+    "fixed_bid": 783,
+    "available_on_refusal": [
+      "A",
+      "C"
+    ],
+    "purchase_on_refusal": 100590,
+    "expected_at_fixed_bid": 84296,
+    "suggested_seller": "B",
+    "suggested_price": 783,
+    "expected_at_suggestion": 84296
+  },
+  {
+    "reply_seconds": 1800,
+    "hold": "released",
+    "fixed_bid": 783,
+    "available_on_refusal": [
+      "A",
+      "C"
+    ],
+    "purchase_on_refusal": 100590,
+    "expected_at_fixed_bid": 84296,
+    "suggested_seller": "B",
+    "suggested_price": 783,
+    "expected_at_suggestion": 84296
+  },
+  {
+    "reply_seconds": 1800,
+    "hold": "confirmed",
+    "fixed_bid": 783,
+    "available_on_refusal": [
+      "A",
+      "B",
+      "C"
+    ],
+    "purchase_on_refusal": 84321,
+    "expected_at_fixed_bid": 82855,
+    "suggested_seller": "B",
+    "suggested_price": 752,
+    "expected_at_suggestion": 81595
+  },
+  {
+    "reply_seconds": 3600,
+    "hold": "unknown",
+    "fixed_bid": 783,
+    "available_on_refusal": [
+      "A"
+    ],
+    "purchase_on_refusal": 100590,
+    "expected_at_fixed_bid": 84296,
+    "suggested_seller": "B",
+    "suggested_price": 783,
+    "expected_at_suggestion": 84296
+  },
+  {
+    "reply_seconds": 3600,
+    "hold": "released",
+    "fixed_bid": 783,
+    "available_on_refusal": [
+      "A"
+    ],
+    "purchase_on_refusal": 100590,
+    "expected_at_fixed_bid": 84296,
+    "suggested_seller": "B",
+    "suggested_price": 783,
+    "expected_at_suggestion": 84296
+  },
+  {
+    "reply_seconds": 3600,
+    "hold": "confirmed",
+    "fixed_bid": 783,
+    "available_on_refusal": [
+      "A"
+    ],
+    "purchase_on_refusal": 100590,
+    "expected_at_fixed_bid": 84296,
+    "suggested_seller": "B",
+    "suggested_price": 783,
+    "expected_at_suggestion": 84296
+  }
+]

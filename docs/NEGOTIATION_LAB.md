@@ -18,6 +18,14 @@ The agent evaluates 25 choices. Its preferred bid gives B seven extra delivery d
 
 B counters at $8.85, then $7.99 and accepts $7.83. This particular path costs $827.12. The buyer paid at order time, so financing is included. A different first bid produces a different path.
 
+## Reply time and price holds
+
+A bid always uses one of the three chances. The pilot counts elapsed seconds separately. Set each offer's optional `reply_seconds` to zero for an immediate reply or omit it to assume `slot_seconds`. For a plain refusal, `hold` can be `confirmed`, `released` or `unknown` (default). Only a confirmed hold allows a return to the original price before `expires_at`. Withdrawals remove that supplier. A counter replaces the quote and requires a fresh hold confirmation. Other quotes expire independently. A binding bid accepted by the supplier closes the order.
+
+[Try the comparison](demo/brief.html#en). Give A three hours, B and C one hour. With a prompt refusal and a confirmed hold, the same $7.83 bid has an estimated cost of $828.55. If B and C expire, it rises to $842.96. Letting the planner choose a fresh bid gives $7.52 and $7.83 respectively. Without a confirmed hold, even an immediate refusal leaves only A and C as reliable alternatives.
+
+Run `python -S -m research.reply_timing` to reproduce [nine combinations](../results/reply_timing.json) in cents. Waits and holds are scenario inputs. The existing terminal model treats non-acceptances without a walkout as refusals here. Earlier tables model counters and exits without an independent refusal rate. The three original lab replays and historical benchmarks retain their fixed slots.
+
 ## Check any turn
 
 Open **Why this move?** before bidding or after the order closes. Choose a turn, inspect the ranked options and open a continuation to see how another bid was priced. Selecting a row for inspection leaves your move unchanged. **Save record** downloads the rounds you have seen, including any pending choice. [How to replay a record](DECISION_TRACE.md)

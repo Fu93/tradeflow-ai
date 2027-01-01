@@ -1,5 +1,5 @@
 {
-  "version": "3.8-rc2",
+  "version": "3.8-rc2-timed",
   "review_required": true,
   "automatic_execution": false,
   "clock": 1,
@@ -45,7 +45,7 @@
     "source": "synthetic"
   },
   "audit": {
-    "schema": "rc2-round-1",
+    "schema": "timed-round-1",
     "inputs": {
       "order": {
         "quantity": 100,
@@ -106,7 +106,30 @@
           },
           "extended": false
         }
-      ]
+      ],
+      "timing": {
+        "now": 1798761600,
+        "windows": [
+          {
+            "seller": "A",
+            "expires_at": 1798769100,
+            "reply_seconds": 3600,
+            "hold": "unknown"
+          },
+          {
+            "seller": "B",
+            "expires_at": 1798765500,
+            "reply_seconds": 3600,
+            "hold": "unknown"
+          },
+          {
+            "seller": "C",
+            "expires_at": 1798761900,
+            "reply_seconds": 3600,
+            "hold": "unknown"
+          }
+        ]
+      }
     },
     "grid": [
       75,
@@ -206,6 +229,11 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -228,6 +256,11 @@
             "counter": 983,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -250,6 +283,11 @@
             "counter": 947,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -272,6 +310,11 @@
             "counter": 912,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -294,6 +337,11 @@
             "counter": 860,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -322,10 +370,10 @@
         "freight": 1400,
         "funding": 0,
         "delay": 0,
-        "expected": 93801.29145276904,
-        "exits": 0.07168389245796039,
+        "expected": 93801.29145276907,
+        "exits": 0.0716838924579604,
         "risk": 537.629193434703,
-        "score": 94338.92064620374,
+        "score": 94338.92064620377,
         "table": "base",
         "mode": "price",
         "key": [
@@ -351,6 +399,10 @@
             "counter": null,
             "cost": 111538.43016250001,
             "exits": 1.1906875000000001,
+            "available": [
+              "A"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "A",
               "price": 752,
@@ -389,6 +441,8 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 1,
+                  "available": [],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -411,6 +465,10 @@
                   "counter": 917,
                   "cost": 118726.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 917,
@@ -433,6 +491,10 @@
                   "counter": 875,
                   "cost": 113635.99999999999,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 875,
@@ -455,6 +517,10 @@
                   "counter": 827,
                   "cost": 107819.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 827,
@@ -477,6 +543,10 @@
                   "counter": 778,
                   "cost": 101881.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 778,
@@ -500,8 +570,13 @@
             "event": "counter",
             "probability": 0.24391250515889393,
             "counter": 958,
-            "cost": 95761.08597285069,
+            "cost": 95761.08597285068,
             "exits": 0.0011312217194570137,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 938,
@@ -512,7 +587,7 @@
               "freight": 1400,
               "funding": 0,
               "delay": 0,
-              "expected": 95761.08597285069,
+              "expected": 95761.08597285068,
               "exits": 0.0011312217194570137,
               "risk": 8.484162895927602,
               "score": 95769.5701357466,
@@ -543,6 +618,10 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -565,6 +644,11 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -590,6 +674,11 @@
             "counter": 943,
             "cost": 95356.43564356436,
             "exits": 0.006600660066006601,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 924,
@@ -631,6 +720,10 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -653,6 +746,11 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -678,6 +776,11 @@
             "counter": 918,
             "cost": 93200.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 918,
@@ -700,6 +803,11 @@
             "counter": 895,
             "cost": 90800.0,
             "exits": 0.0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 878,
@@ -740,6 +848,11 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -771,10 +884,10 @@
         "freight": 0,
         "funding": 208,
         "delay": 0,
-        "expected": 94049.005,
+        "expected": 94049.00499999999,
         "exits": 0.0598875,
         "risk": 449.15625,
-        "score": 94498.16125,
+        "score": 94498.16124999999,
         "table": "base",
         "mode": "price",
         "key": [
@@ -799,6 +912,11 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -821,6 +939,11 @@
             "counter": 989,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -843,6 +966,11 @@
             "counter": 963,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -865,6 +993,11 @@
             "counter": 939,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -887,6 +1020,11 @@
             "counter": 909,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -943,6 +1081,11 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -965,6 +1108,11 @@
             "counter": 976,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -987,6 +1135,11 @@
             "counter": 931,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1009,6 +1162,11 @@
             "counter": 879,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1031,6 +1189,11 @@
             "counter": 827,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1088,6 +1251,10 @@
             "counter": null,
             "cost": 111538.43016250001,
             "exits": 1.1906875000000001,
+            "available": [
+              "A"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "A",
               "price": 752,
@@ -1126,6 +1293,8 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 1,
+                  "available": [],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -1148,6 +1317,10 @@
                   "counter": 917,
                   "cost": 118726.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 917,
@@ -1170,6 +1343,10 @@
                   "counter": 875,
                   "cost": 113635.99999999999,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 875,
@@ -1192,6 +1369,10 @@
                   "counter": 827,
                   "cost": 107819.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 827,
@@ -1214,6 +1395,10 @@
                   "counter": 778,
                   "cost": 101881.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 778,
@@ -1239,6 +1424,11 @@
             "counter": 966,
             "cost": 98000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 966,
@@ -1261,6 +1451,11 @@
             "counter": 958,
             "cost": 95975.0,
             "exits": 0.0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 938,
@@ -1302,6 +1497,11 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -1327,6 +1527,11 @@
             "counter": 946,
             "cost": 96000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 946,
@@ -1349,6 +1554,11 @@
             "counter": 931,
             "cost": 94163.95061728396,
             "exits": 0.0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 927,
@@ -1390,6 +1600,11 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -1449,6 +1664,11 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1471,6 +1691,11 @@
             "counter": 995,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1493,6 +1718,11 @@
             "counter": 981,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1515,6 +1745,11 @@
             "counter": 969,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1537,6 +1772,11 @@
             "counter": 953,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1566,8 +1806,8 @@
         "funding": 0,
         "delay": 0,
         "expected": 97128.44866161663,
-        "exits": 0.007487393179619483,
-        "risk": 56.15544884714612,
+        "exits": 0.0074873931796194775,
+        "risk": 56.15544884714608,
         "score": 97184.60411046377,
         "table": "base",
         "mode": "price",
@@ -1594,6 +1834,10 @@
             "counter": null,
             "cost": 111538.43016250001,
             "exits": 1.1906875000000001,
+            "available": [
+              "A"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "A",
               "price": 752,
@@ -1632,6 +1876,8 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 1,
+                  "available": [],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -1654,6 +1900,10 @@
                   "counter": 917,
                   "cost": 118726.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 917,
@@ -1676,6 +1926,10 @@
                   "counter": 875,
                   "cost": 113635.99999999999,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 875,
@@ -1698,6 +1952,10 @@
                   "counter": 827,
                   "cost": 107819.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 827,
@@ -1720,6 +1978,10 @@
                   "counter": 778,
                   "cost": 101881.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 778,
@@ -1745,6 +2007,11 @@
             "counter": 967,
             "cost": 98100.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 967,
@@ -1767,6 +2034,11 @@
             "counter": 964,
             "cost": 97800.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 964,
@@ -1789,6 +2061,11 @@
             "counter": 957,
             "cost": 97067.84660766962,
             "exits": 0.0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 956,
@@ -1831,6 +2108,11 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -1862,10 +2144,10 @@
         "freight": 0,
         "funding": 173,
         "delay": 0,
-        "expected": 95449.18132500001,
+        "expected": 95449.181325,
         "exits": 0.2727625,
         "risk": 2045.7187500000002,
-        "score": 97494.90007500001,
+        "score": 97494.900075,
         "table": "base",
         "mode": "price",
         "key": [
@@ -1890,6 +2172,11 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1912,6 +2199,11 @@
             "counter": 968,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1934,6 +2226,11 @@
             "counter": 913,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1956,6 +2253,11 @@
             "counter": 848,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -1978,6 +2280,11 @@
             "counter": 793,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2034,6 +2341,10 @@
             "counter": null,
             "cost": 111538.43016250001,
             "exits": 1.1906875000000001,
+            "available": [
+              "A"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "A",
               "price": 752,
@@ -2072,6 +2383,8 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 1,
+                  "available": [],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -2094,6 +2407,10 @@
                   "counter": 917,
                   "cost": 118726.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 917,
@@ -2116,6 +2433,10 @@
                   "counter": 875,
                   "cost": 113635.99999999999,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 875,
@@ -2138,6 +2459,10 @@
                   "counter": 827,
                   "cost": 107819.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 827,
@@ -2160,6 +2485,10 @@
                   "counter": 778,
                   "cost": 101881.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 778,
@@ -2185,6 +2514,11 @@
             "counter": 958,
             "cost": 97200.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 958,
@@ -2207,6 +2541,11 @@
             "counter": 934,
             "cost": 93118.29652996844,
             "exits": 0.00946372239747634,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 887,
@@ -2247,6 +2586,10 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -2269,6 +2612,11 @@
                   "counter": null,
                   "cost": 120000,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
                   "then": {
                     "seller": null,
                     "price": 1200,
@@ -2294,6 +2642,11 @@
             "counter": 899,
             "cost": 91300.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 899,
@@ -2316,6 +2669,11 @@
             "counter": 876,
             "cost": 89000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 876,
@@ -2372,6 +2730,11 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2394,6 +2757,11 @@
             "counter": 997,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2416,6 +2784,11 @@
             "counter": 993,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2438,6 +2811,11 @@
             "counter": 988,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2460,6 +2838,11 @@
             "counter": 981,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2531,6 +2914,10 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2553,6 +2940,11 @@
             "counter": 910,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2575,6 +2967,11 @@
             "counter": 858,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2597,6 +2994,11 @@
             "counter": 797,
             "cost": 97472.125042244,
             "exits": 0.016052720513687058,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 927,
@@ -2610,7 +3012,7 @@
               "expected": 97472.125042244,
               "exits": 0.016052720513687058,
               "risk": 120.39540385265293,
-              "score": 97592.52044609665,
+              "score": 97592.52044609666,
               "table": "base",
               "mode": "price",
               "key": [
@@ -2636,6 +3038,10 @@
                   "counter": null,
                   "cost": 104183.99999999999,
                   "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 797,
@@ -2658,6 +3064,10 @@
                   "counter": 966,
                   "cost": 104183.99999999999,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 797,
@@ -2680,6 +3090,10 @@
                   "counter": 958,
                   "cost": 104183.99999999999,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 797,
@@ -2702,6 +3116,10 @@
                   "counter": 946,
                   "cost": 104183.99999999999,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 797,
@@ -2724,6 +3142,10 @@
                   "counter": 931,
                   "cost": 104183.99999999999,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 797,
@@ -2747,8 +3169,13 @@
             "event": "counter",
             "probability": 0.013575,
             "counter": 745,
-            "cost": 94377.66817994221,
+            "cost": 94377.66817994222,
             "exits": 0.05860503508047875,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 878,
@@ -2759,10 +3186,10 @@
               "freight": 1400,
               "funding": 0,
               "delay": 0,
-              "expected": 94377.66817994221,
+              "expected": 94377.66817994222,
               "exits": 0.05860503508047875,
               "risk": 439.53776310359063,
-              "score": 94817.2059430458,
+              "score": 94817.20594304582,
               "table": "base",
               "mode": "price",
               "key": [
@@ -2788,6 +3215,10 @@
                   "counter": null,
                   "cost": 97882.0,
                   "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 745,
@@ -2810,6 +3241,10 @@
                   "counter": 958,
                   "cost": 97882.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 745,
@@ -2832,6 +3267,10 @@
                   "counter": 943,
                   "cost": 97882.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 745,
@@ -2854,6 +3293,10 @@
                   "counter": 918,
                   "cost": 97882.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 745,
@@ -2876,6 +3319,10 @@
                   "counter": 895,
                   "cost": 97882.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 745,
@@ -2935,6 +3382,10 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2957,6 +3408,11 @@
             "counter": 917,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -2979,6 +3435,11 @@
             "counter": 875,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3001,6 +3462,11 @@
             "counter": 827,
             "cost": 98687.68181818182,
             "exits": 0.016052720513687058,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 927,
@@ -3014,7 +3480,7 @@
               "expected": 98687.68181818182,
               "exits": 0.016052720513687058,
               "risk": 120.39540385265293,
-              "score": 98808.07722203447,
+              "score": 98808.07722203448,
               "table": "base",
               "mode": "price",
               "key": [
@@ -3040,6 +3506,10 @@
                   "counter": null,
                   "cost": 107819.0,
                   "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 827,
@@ -3062,6 +3532,10 @@
                   "counter": 966,
                   "cost": 107819.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 827,
@@ -3084,6 +3558,10 @@
                   "counter": 958,
                   "cost": 107819.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 827,
@@ -3106,6 +3584,10 @@
                   "counter": 946,
                   "cost": 107819.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 827,
@@ -3128,6 +3610,10 @@
                   "counter": 931,
                   "cost": 107819.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 827,
@@ -3153,6 +3639,11 @@
             "counter": 778,
             "cost": 96701.99374788781,
             "exits": 0.016052720513687058,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 927,
@@ -3192,6 +3683,10 @@
                   "counter": null,
                   "cost": 101881.0,
                   "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 778,
@@ -3214,6 +3709,10 @@
                   "counter": 966,
                   "cost": 101881.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 778,
@@ -3236,6 +3735,10 @@
                   "counter": 958,
                   "cost": 101881.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 778,
@@ -3258,6 +3761,10 @@
                   "counter": 946,
                   "cost": 101881.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 778,
@@ -3280,6 +3787,10 @@
                   "counter": 931,
                   "cost": 101881.0,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 778,
@@ -3339,6 +3850,10 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3361,6 +3876,11 @@
             "counter": 924,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3383,6 +3903,11 @@
             "counter": 891,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3405,6 +3930,11 @@
             "counter": 858,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3425,8 +3955,13 @@
             "event": "counter",
             "probability": 0.011975,
             "counter": 809,
-            "cost": 97958.34775261914,
+            "cost": 97958.34775261913,
             "exits": 0.016052720513687058,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 927,
@@ -3437,10 +3972,10 @@
               "freight": 1400,
               "funding": 0,
               "delay": 0,
-              "expected": 97958.34775261914,
+              "expected": 97958.34775261913,
               "exits": 0.016052720513687058,
               "risk": 120.39540385265293,
-              "score": 98078.74315647178,
+              "score": 98078.74315647177,
               "table": "base",
               "mode": "price",
               "key": [
@@ -3466,6 +4001,10 @@
                   "counter": null,
                   "cost": 105638.00000000001,
                   "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 809,
@@ -3488,6 +4027,10 @@
                   "counter": 966,
                   "cost": 105638.00000000001,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 809,
@@ -3510,6 +4053,10 @@
                   "counter": 958,
                   "cost": 105638.00000000001,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 809,
@@ -3532,6 +4079,10 @@
                   "counter": 946,
                   "cost": 105638.00000000001,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 809,
@@ -3554,6 +4105,10 @@
                   "counter": 931,
                   "cost": 105638.00000000001,
                   "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
                   "then": {
                     "seller": "A",
                     "price": 809,
@@ -3613,6 +4168,10 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3635,6 +4194,11 @@
             "counter": 930,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3657,6 +4221,11 @@
             "counter": 906,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3679,6 +4248,11 @@
             "counter": 883,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3701,6 +4275,11 @@
             "counter": 854,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3757,6 +4336,10 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3779,6 +4362,11 @@
             "counter": 935,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3801,6 +4389,11 @@
             "counter": 922,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3823,6 +4416,11 @@
             "counter": 911,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3845,6 +4443,11 @@
             "counter": 896,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3901,6 +4504,10 @@
             "counter": null,
             "cost": 99000.0,
             "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3923,6 +4530,11 @@
             "counter": 938,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3945,6 +4557,11 @@
             "counter": 933,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3967,6 +4584,11 @@
             "counter": 929,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,
@@ -3989,6 +4611,11 @@
             "counter": 922,
             "cost": 99000.0,
             "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
             "then": {
               "seller": "B",
               "price": 976,

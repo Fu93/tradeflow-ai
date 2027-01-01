@@ -90,7 +90,7 @@ def build(snap: dict, plan: dict, now: int, *, demo: bool = False) -> tuple[Mark
         stamp = datetime.fromisoformat(spec["received_at"])
         expiry = spec["expires_at"]
         natural(expiry)
-        if stamp.tzinfo is None or stamp.timestamp() > now or expiry < now:
+        if stamp.tzinfo is None or stamp.timestamp() > now or expiry <= now:
             raise ValueError("Quote stale or not yet observed")
         validity = card.get("quote_validity")
         if validity and (
@@ -98,7 +98,7 @@ def build(snap: dict, plan: dict, now: int, *, demo: bool = False) -> tuple[Mark
             or datetime.fromtimestamp(expiry, timezone.utc).date() > date.fromisoformat(validity["valid_until"])
         ):
             raise ValueError("Conflicting or overstated validity")
-        through = min(3, clock + (expiry - now) // slot)
+        through = min(3, clock + (expiry - now - 1) // slot)
         local = State(spec["opening"], ceiling, (cover,) * 4, tuple(tuple(pair) for pair in spec["history"]))
         if local.ask != cents(card["latest_quote"]):
             raise ValueError("History and current price disagree")

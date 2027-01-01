@@ -15,13 +15,14 @@ You need 100 units in 21 days. Three suppliers quote on this simulated order. Al
 | What happens next? | Total cost | Compared with buying now |
 |---|---:|---:|
 | B accepts your bid | $827.12 | Save $16.09 |
-| The bid fails, quotes from B and C expire, and you buy from A | $1,005.90 | Pay $162.69 more |
+| B declines immediately and honors $7.99 while the quote is valid | $843.21 | No difference |
+| B declines after both B and C have expired, so you buy from A | $1,005.90 | Pay $162.69 more |
 
-**One failed bid wipes out about ten discounts.** Sellers accepted 72 of 79 similar simulated bids. At those odds, one more bid saves just **$0.25 on average**, so TradeFlow suggests trying. Change 72 to 71 and buying now wins.
+**Declining a discount and losing a quote are separate events.** Before bidding, ask B, “If we can't agree on a discount, how long will you honor $7.99?” Check the other suppliers' deadlines when the reply arrives.
 
-In this simulation, B accepted. The buyer saved $16.09. On your own order, if an extra $162.69 would put you over budget, you have a good reason to take the current offer.
+Sellers accepted 72 of 79 similar simulated bids and none walked away. Keep the bid at $7.83 and treat the seven misses as refusals. If you can still take B’s price, bidding saves **$14.66 on average**. If both quotes expire while you wait, it saves **$0.25**. The original fixed-slot replay assumes the latter. B accepted in that run, so the buyer spent $827.12.
 
-[Move the slider from 72 to 71](docs/demo/brief.html#en). On GitHub, select **Download raw file** and open the HTML in a browser. Both demos work offline. Use the top-right button to switch languages.
+[Change the reply time and price hold](docs/demo/brief.html#en) · [Compare nine scenarios](docs/NEGOTIATION_LAB.md#reply-time-and-price-holds). On GitHub, select **Download raw file** and open the HTML in a browser. Both demos work offline.
 
 ## What does poker have to do with buying?
 
@@ -34,10 +35,10 @@ You can see your opponent's bets, even when their cards are hidden. In a negotia
 
 1. **Simulation.** Model how different suppliers respond to bids and delivery dates. Save the results in tables.
 2. **Probability.** Look up bids with similar price gaps, concessions and delivery terms. In this group, 72 of 79 succeeded, giving an estimated 91.1% chance of acceptance.
-3. **Decision tree.** List what you can do if the supplier accepts, counters or leaves. Here a counter would arrive as B's quote expires. The two outcomes are closing with B or buying from A.
+3. **Decision tree.** List what you can do if the supplier accepts, counters or leaves. The diagram assumes B and C expire while you wait. With an immediate reply, check whether B honors the old price and whether C is still available.
 4. **Expected value.** Apply those odds to this order. With 72 deals and seven purchases from A, the average cost is (72 × $827.12 + 7 × $1,005.90) ÷ 79 ≈ **$842.96**. That is about **$0.25** below the current $843.21.
 
-The $827.12 total includes $783 for goods, $39.74 for freight and $4.38 for paying early. No supplier walked away voluntarily in this group. The cost of switching after quotes expire is already included.
+The $827.12 total includes $783 for goods, $39.74 for freight and $4.38 for paying early. If B honors the old price and you can still buy in time, replace $1,005.90 with $843.21 in the formula. The average falls to **$828.55**.
 
 </details>
 

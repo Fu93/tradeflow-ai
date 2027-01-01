@@ -8,6 +8,7 @@ from src.engine.inquiry import conservative
 from src.engine.response_table import LIMITS
 from src.engine.closing import ClosingMenus
 from src.engine.trace import audit
+from src.engine.timing import Timing, Window
 from src.engine.packages import Order
 from src.pilot.confirmed import build
 
@@ -41,7 +42,16 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
     if not isinstance(plan["offers"], dict):
         raise ValueError("Invalid offers")
     for spec in plan["offers"].values():
-        if set(spec) != {"id", "event_id", "received_at", "expires_at", "opening", "terms", "confirmed", "history"}:
+        if set(spec) - {"reply_seconds", "hold"} != {
+            "id",
+            "event_id",
+            "received_at",
+            "expires_at",
+            "opening",
+            "terms",
+            "confirmed",
+            "history",
+        }:
             raise ValueError("Unexpected quote fields")
         if not all(isinstance(spec[k], str) and spec[k].strip() for k in ("id", "event_id", "received_at")):
             raise ValueError("Missing quote identity")
@@ -89,18 +99,23 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
     }
     if any(bundle not in selected.contracts[name] for name, bundle in locks.items()):
         raise ValueError("Unauthorized or overdue extension")
-    pos = Position(selected, board, locks)
-    # Invalidate when *any* seller's remaining usable slots change, even if
-    # the affected seller is only the fallback.
-    validity = []
-    for q in board.quotes:
-        expiry = plan["offers"][q.seller]["expires_at"]
-        validity.append(min(expiry, expiry - (q.through - board.clock) * plan["slot_seconds"] + 1))
+    # Each bid consumes one decision, including a reply within the same second.
+    # The historical slot duration is only a fallback estimate for missing reply times.
+    timing = Timing(
+        now,
+        tuple(
+            Window(
+                name, spec["expires_at"], spec.get("reply_seconds", plan["slot_seconds"]), spec.get("hold", "unknown")
+            )
+            for name, spec in sorted(plan["offers"].items())
+        ),
+    )
+    pos = Position(selected, board, locks, timing)
     return dict(
         **decision_record(pos, packages.order, plan["exit_cost"], plan["currency"]),
         demo=demo,
         recorded_at=now,
-        valid_until_exclusive=min(validity),
+        valid_until_exclusive=timing.valid_until(board.clock),
     )
 
 
@@ -156,7 +171,7 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str) 
         count, deal, walk, _ = menu.forecast(quote.local, move.price, best.proposal.bundle)
         forecast = dict(deal=deal, walk=walk, samples=count, source="synthetic")
         if board.clock + 1 == V3_DEPTH:
-            # Losing the thread also expires other quotes on their last slot.
+            # Explicit exit always loses this seller, even with a price hold.
             # Rank again with no bids left, preserving each surviving contract.
             after = pos.advance(best.proposal, None)
             fallback = Negotiator(menu, exit_cost).rank(after)[0]
@@ -166,8 +181,21 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str) 
                 "fallback_total": round(fallback.expected * order.quantity),
                 "extra_if_lost": loss,
                 "score_margin": round(margin),
-                "expires_now": quote.through == board.clock,
+                "expires_now": (
+                    pos.timing.now + pos.timing.get(quote.seller).reply_seconds
+                    >= pos.timing.get(quote.seller).expires_at
+                    if pos.timing
+                    else quote.through == board.clock
+                ),
             }
+            if pos.timing and quote.local.remaining == 1 and deal + walk < 1 - 1e-10:
+                refusal = pos.advance(best.proposal, None, declined=True)
+                next_buy = Negotiator(menu, exit_cost).rank(refusal)[0]
+                forecast["if_declined"] = dict(
+                    total=round(next_buy.expected * order.quantity),
+                    seller=next_buy.proposal.move.seller,
+                    held=any(q.seller == quote.seller for q in refusal.board.quotes),
+                )
     if suggestion["lead"] > order.target_days:
         flags.append("beyond_target")
     if suggestion["pay"] < suggestion["lead"]:
@@ -177,7 +205,7 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str) 
     if currency != "USD" or order.quantity != 100 or any(not 910 <= q.local.opening <= 1090 for q in board.quotes):
         flags.append("outside_benchmark_scale")
     return dict(
-        version=VERSION,
+        version=VERSION + "-timed" if pos.timing else VERSION,
         review_required=True,
         automatic_execution=False,
         clock=board.clock,

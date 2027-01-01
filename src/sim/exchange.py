@@ -156,7 +156,7 @@ def settle(case: Case, policy: Negotiator, position: Position) -> Result:
             t = position.book.contracts[seller][action.bundle].terms
             return Result(cost, walks, tuple(trace), t.lead_days, t.pay_day, t.lead_days > order.target_days)
         walks += int(outcome == "walk")
-        position = position.advance(action, reply)
+        position = position.advance(action, reply, declined=outcome == "deadline")
 
 
 def describe(case: Case, result: Result, allowed: Bundle) -> dict:

@@ -171,7 +171,8 @@ def test_terms_remain_locked_and_clock_expires(sample):
         review(*sample)
     plan["locked_delivery"] = []
     plan["offers"]["A"]["expires_at"] = t + 3602
-    assert review(*sample)["valid_until_exclusive"] == t + 3
+    # Exactly at expiry the quote is unavailable, even on a forecast branch.
+    assert review(*sample)["valid_until_exclusive"] == t + 2
     plan["clock"] = 3
     assert review(*sample)["forecast"] is None
 

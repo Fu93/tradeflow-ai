@@ -165,6 +165,20 @@ def test_buyer_brief_compares_the_first_two_quotes_offline():
             assert page.inner_text("#extra") == "$1,301.52"
             assert page.locator("#gainBar").bounding_box()["width"] < page.locator("#lossBar").bounding_box()["width"]
             assert page.evaluate("document.body.scrollWidth <= innerWidth")
+            page.select_option("#hold", "confirmed")
+            assert "$845.22" in page.inner_text("#formula")
+            page.select_option("#wait", "0")
+            assert "$0.00" in page.inner_text("#extra")
+            assert "A, B, C" in page.inner_text("#fallback")
+            page.locator("#wins").press("ArrowRight")
+            assert "$828.55" in page.inner_text("#formula")
+            assert "$14.66" in page.inner_text("#advice")
+            page.locator("#wins").press("Home")
+            assert page.locator("#gainBar").bounding_box()["width"] == 0
+            page.select_option("#hold", "unknown")
+            assert "A, C" in page.inner_text("#fallback")
+            assert "$162.69" in page.inner_text("#advice")
+            assert page.evaluate("document.body.scrollWidth <= innerWidth")
             page.click("details summary")
             page.click("#restore")
             page.click("#language")

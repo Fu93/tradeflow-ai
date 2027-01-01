@@ -39,11 +39,20 @@ def save(folder, case, source, prediction, *, validate=None):
         row = db.execute("SELECT source,prediction,observed FROM reviews WHERE case_id=?", (case,)).fetchone()
         if row:
             prior = json.loads(row[1])
+            # A retry inside the same validity window changes only the observation time.
+            # Compare every deadline, assumption and decision, retaining the original record.
+            retry = dict(prior, recorded_at=prediction["recorded_at"])
+            if "timing" in prior.get("audit", {}).get("inputs", {}):
+                audit = prior["audit"]
+                inputs = audit["inputs"]
+                timing = dict(inputs["timing"], now=prediction["recorded_at"])
+                retry["audit"] = dict(audit, inputs=dict(inputs, timing=timing))
             if (
                 row[0] != source
                 or row[2] is not None
                 or prior["recorded_at"] > prediction["recorded_at"]
-                or ({**prior, "recorded_at": prediction["recorded_at"]} != prediction)
+                or prediction["recorded_at"] >= prior["valid_until_exclusive"]
+                or retry != prediction
             ):
                 raise ValueError("Case changed, stale or closed")
             return prior

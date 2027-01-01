@@ -87,7 +87,7 @@ def _explain(
     )
     branches = []
 
-    # A counter on the last valid slot expires just as a lost thread does.
+    # Distinguish refusal from withdrawal, including when the original quote survives.
     # Keep voluntary exits separate because only those carry an exit charge.
     def branch(event: str, prob: float, ask: int | None = None):
         if prob < -OPT_TOL:
@@ -96,9 +96,20 @@ def _explain(
             return
         b = dict(event=event, probability=prob, counter=ask, cost=row["total"], exits=0)
         if event != "accept":
-            after = pos.advance(p, ask)
+            after = pos.advance(p, ask, declined=event == "no_deal")
+            if pos.timing:
+                live = [r.seller for r in after.board.quotes]
+                window = pos.timing.get(q.seller)
+                b.update(available=live, wait_seconds=window.reply_seconds)
+                if event == "no_deal":
+                    expired = pos.timing.now + window.reply_seconds >= window.expires_at
+                    b["original_offer"] = "expired" if expired else window.hold
+                if ask is not None:
+                    b["event"] = "counter" if q.seller in live else "expired"
+                if event == "no_deal" and q.seller in live:
+                    b["event"] = "held"
             # Independently replay the continuation at the same planning horizon.
-            key = (after.board, tuple(sorted(after.locked.items())), depth)
+            key = (after.board, after.timing, tuple(sorted(after.locked.items())), depth)
             if key not in cache:
                 next_move = agent.rank(after, lookahead=False)[0] if depth > 1 else _purchase(after)
                 cache[key] = _explain(after, next_move, model, agent, units, depth - 1, cache)
@@ -135,6 +146,8 @@ def audit(pos: Position, order: Order, model: ClosingMenus, exit_cost: float, ra
         allow_delivery="delivery" in pos.book.limits.allowed,
         quotes=[],
     )
+    if pos.timing:
+        inputs["timing"] = dict(now=pos.timing.now, windows=[asdict(w) for w in pos.timing.windows])
     unavailable = []
     purchases = []
     for q in board.quotes:
@@ -177,7 +190,7 @@ def audit(pos: Position, order: Order, model: ClosingMenus, exit_cost: float, ra
     rows = [_explain(pos, d, model, agent, units, 2, cache) for d in ranked]
     _same(min(p["total"] for p in purchases), next(r["total"] for r in rows if not r["bid"]))
     return dict(
-        schema="rc2-round-1",
+        schema="timed-round-1" if pos.timing else "rc2-round-1",
         inputs=inputs,
         grid=list(V3_BID_PERCENT),
         exit_fee=exit_cost * units,

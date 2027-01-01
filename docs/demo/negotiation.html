@@ -221,7 +221,8 @@ function quotes(c,n){
   return `<section class="panel"><div class="row"><h2>${t('Buy now','現在買要花多少？')}</h2><small>${t('USD · Arrival and payment in days','美元 · 交貨與付款以天計')}</small></div>
     ${rows?`<table><thead><tr>${cols.map((x,i)=>`<th class="${i===4?'optional':''}">${x}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`:
     `<p class="explain">${t('No supplier quotes remain. Only the backup is available.','所有報價已失效，只能使用備援。')}</p>`}
-    <p class="explain" id="guide">${guide(c,n)}</p></section>`;
+    <p class="explain" id="guide">${guide(c,n)}</p>
+    <small>${t('This replay assumes a full time slot per bid. A fast reply with a confirmed price hold can leave the old offer available.', '這組對照實驗假設每次出價都等滿一個時段。若對方提早回覆且確認保留原價，期限內仍可按原價買。')}</small></section>`;
 }
 function guide(c,n){
   if(n.clock===0)return [
@@ -263,7 +264,7 @@ function lastBidRisk(n,a){
   const upside=savings>0?t(`If accepted, you save ${money(savings)}. `,`談成可省 ${money(savings)}。`):
     savings<0?t(`Even if accepted, you pay ${money(-savings)} more. `,`即使談成也會多花 ${money(-savings)}。`):
     t('If accepted, you break even. ','談成跟現在買一樣貴。');
-  const risk=t(condition?'If this bid fails':'If this seller exits',condition?'若這次沒談成':'若這家供應商退出');
+  const risk=t(condition?'If the offer expires while you wait':'If this seller exits',condition?'若等到回覆時原價已到期':'若這家供應商退出');
   const warning=Math.abs(gap)<100?t(' The two scores are less than $1 apart.',' 兩個方案的評分差距不到 1 美元。'):'';
   return `<div id="lastRisk" class="notice">${upside}${risk}${t(
     `, the next purchase costs ${money(other)}, up ${money(other-now)} from buying now.`,

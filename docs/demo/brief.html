@@ -36,6 +36,12 @@ article b span{color:#157663}
 aside{background:#142f38;color:white;border-radius:10px;padding:18px 22px;margin:22px 0}
 aside output{color:#c1fa87}aside input{accent-color:#c1fa87}aside b{font-size:18px;color:#c1fa87}
 aside p{color:white}
+aside select{display:block;width:100%;min-width:0;color:#142f38;border:0;border-radius:6px;background:#f2faf7;padding:9px 5px;font:inherit}
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.terms label{min-width:0}
+.terms select{margin-top:4px}
+#fallback{padding:12px;background:#20434c;border-radius:7px}
+@media(max-width:620px){.terms{grid-template-columns:1fr}}
 aside .row{flex-wrap:wrap;gap:5px}
 aside h2{margin:0 0 10px}
 aside .gain{color:#c1fa87}
@@ -61,7 +67,7 @@ html[lang=en] .zh,html[lang=zh-Hant] .en,.paper{display:none}
 @page{size:A4;margin:0}
 @media print{
  .interactive,button{display:none}.paper{display:block}
- body{font-size:11pt;background:white;line-height:1.5}
+ body{font-size:10.5pt;background:white;line-height:1.45}
  main{padding:9mm 14mm 0;margin:0;max-width:none}
  h1{margin-top:5mm;font-size:24pt}h2{margin-top:4mm;font-size:15pt}
  table{font-size:10.5pt}td,th{padding:5px 11px}
@@ -111,18 +117,29 @@ html[lang=en] .zh,html[lang=zh-Hant] .en,.paper{display:none}
 </div>
 <aside>
 <h2 class="zh">03　再談一次，值得嗎？</h2><h2 class="en">03　Is one more bid worth it?</h2>
-<p class="zh">現在買要 843.21 美元。若 B 接受 7.83 美元，整單<b class="gain">省 16.09 美元</b>。若沒談成，B 和 C 的報價都會到期，改向 A 買得<b class="loss">多花 162.69 美元</b>。</p>
-<p class="en">Buying now costs $843.21. If B accepts $7.83, you <b class="gain">save $16.09</b>. If the bid fails, quotes from B and C expire. Buying from A <b class="loss">costs $162.69 extra</b>.</p>
-<p class="zh">失手一次，約抵掉十次折扣。79 筆相似的模擬出價中，有 72 筆談成。</p>
-<p class="en">One miss wipes out about ten discounts. Sellers accepted 72 of 79 similar simulated bids.</p>
+<p class="zh">現在買要 843.21 美元。B 若接受每件 7.83 美元，就省 16.09 美元。假如 B 拒絕，你還能按原價買嗎？</p>
+<p class="en">Buy now for $843.21 or bid $7.83 per unit to save $16.09. If B declines, can you still take the old price?</p>
+<div class="interactive">
+<div class="terms">
+<label><span class="zh">B 多久回覆？</span><span class="en">How soon does B reply?</span>
+<select id="wait"><option value="0"></option><option value="30"></option><option value="60" selected></option></select></label>
+<label><span class="zh">B 拒絕後會保留原價嗎？</span><span class="en">Does B keep the old price?</span>
+<select id="hold"><option value="unknown"></option><option value="confirmed"></option><option value="released"></option></select></label>
+</div>
+<p class="zh">假設 B、C 的報價還有 60 分鐘到期，A 全程有效。試選「立即回覆」和「確認保留」，看備案怎麼變。</p>
+<p class="en">Assume B and C expire in 60 minutes and A stays available. Try an immediate reply with the price held.</p>
+<p id="fallback" aria-live="polite"></p>
+</div>
 <div class="paper">
+<p class="zh">相似模擬中 79 次有 72 次談成。若立即回覆且保價，沒談成仍可花 843.21 美元買，平均省 14.66 美元。若回覆時 B、C 已到期，改向 A 買要 1,005.90 美元。</p>
+<p class="en">With 72 deals in 79 tries, a quick reply with the old price held saves $14.66 on average. If B and C expire by reply time, a refusal means buying from A for $1,005.90.</p>
 <p>(72 × $827.12 + 7 × $1,005.90) ÷ 79 ≈ <b>$842.96</b></p>
-<p class="zh">再談平均只省 0.25 美元。少成功一次，平均要花 845.22 美元，直接買更划算。</p>
-<p class="en">Bidding saves $0.25 on average. With 71 deals, it costs $845.22 on average. Buying now wins.</p>
+<p class="zh">在報價到期的情境下，再談平均只省 0.25 美元。少成功一次，平均要花 845.22 美元，直接買更划算。</p>
+<p class="en">With expiry, bidding saves $0.25 on average. With 71 deals, it costs $845.22 on average. Buying now wins.</p>
 </div>
 <div class="interactive">
 <div class="row">
-<label for="wins"><span class="zh">把 72 改成 71，看看結果</span><span class="en">Try changing 72 to 71</span> <output for="wins" id="count"></output></label>
+<label for="wins"><span class="zh">79 次裡談成幾次？</span><span class="en">Deals in 79 tries</span> <output for="wins" id="count"></output></label>
 <button id="restore"><span class="zh">還原估計</span><span class="en">Reset estimate</span></button>
 </div>
 <input id="wins" type="range" min="0" max="79" step="1" value="72">
@@ -135,11 +152,11 @@ html[lang=en] .zh,html[lang=zh-Hant] .en,.paper{display:none}
 <p id="advice" aria-live="polite"></p>
 <details>
 <summary><span class="zh">查看平均成本的算法與機率來源</span><span class="en">Check the average cost and the odds</span></summary>
-<p class="zh">談成要 827.12 美元，沒談成就花 1,005.90 美元。把 79 次的費用加起來，再除以 79，得到每次平均要花多少，也就是期望值。</p>
-<p class="en">A deal costs $827.12. Switching costs $1,005.90. Add up the cost of 79 tries and divide by 79 to get the average, or expected cost.</p>
+<p class="zh">談成要 827.12 美元，沒談成就用上方備案。把 79 次的費用加起來，再除以 79，得到每次平均要花多少，也就是期望值。</p>
+<p class="en">A deal costs $827.12. A refusal leads to the fallback above. Add up the cost of 79 tries and divide by 79 to get the average, or expected cost.</p>
 <p id="formula"></p>
-<p class="zh">原本的 72 次來自價差、讓步和交期等條件相似的模擬。拖動這裡的滑桿只會改變假設的成交次數。這一步沿用原案例每天 3.50 美元的延誤成本。</p>
-<p class="en">The original 72 deals came from simulations with similar price gaps, concessions and delivery terms. This slider changes only the assumed deal count. This step uses the original $3.50 daily delay cost.</p>
+<p class="zh">79 筆相似模擬裡有 72 筆成交、0 筆主動退出。這裡固定出價 7.83 美元，把未成交當作拒絕新價。時間與保價是情境假設。若 B 明確退出，就不能再按原價買。</p>
+<p class="en">Of 79 similar simulated bids, 72 succeeded and none ended in a walkout. This comparison fixes the bid at $7.83 and treats misses as refusals. Timing and holds are assumptions. A withdrawal always removes B.</p>
 </details>
 </div>
 </aside>
@@ -167,9 +184,27 @@ function update(){
 }
 function compareBid(){
   const wins=Number(el('wins').value), misses=79-wins;
-  const now=84321, deal=82712, fallback=100590;
+  const wait=Number(el('wait').value), hold=el('hold').value;
+  const expired=wait>=60;
+  const kept=!expired && hold==='confirmed';
+  const now=84321, deal=82712, fallback=kept?now:100590;
+  const reason=expired?
+    (en?'B and C have expired.':'回覆時 B、C 已到期。'):
+    kept?(en?'B still honors the price.':'B 仍保留原價。'):
+    hold==='unknown'?(en?'Check with B first. Its old price is unconfirmed.':'B 的原價未確認，請先查證。'):
+    (en?'B withdrew the old price.':'B 不保留原價。');
+  const live=expired?'A':kept?'A, B, C':'A, C';
+  el('fallback').textContent=reason+(en?' Options include ':' 可用報價有 ')+live+
+    (en?'. The cheapest is ':'。拒絕後最便宜的是 ')+(kept?'B':'A')+' '+money(fallback)+
+    (en?' (extra '+money(fallback-now)+').':'（多付 '+money(fallback-now)+'）。');
+  if(!expired && hold==='unknown'){
+    const heldAverage=money((wins*deal+misses*now)/79);
+    el('fallback').textContent+=en?
+      ' If B confirms the hold, the average cost would be '+heldAverage+'.':
+      ' 若確認保價，按下方成交次數估算，平均成本為 '+heldAverage+'。';
+  }
   const savings=wins*(now-deal), losses=misses*(fallback-now);
-  const scale=Math.max(savings,losses);
+  const scale=Math.max(1,savings,losses);
   const average=(wins*deal+misses*fallback)/79;
   const gap=now-average;
   el('accepted').textContent=en?'Savings on '+wins+(wins===1?' deal':' deals'):wins+' 次談成，合計省下';
@@ -182,13 +217,17 @@ function compareBid(){
   el('count').value=rate;
   el('wins').setAttribute('aria-valuetext',rate);
   el('formula').textContent='('+wins+' × '+money(deal)+' + '+misses+' × '+money(fallback)+') ÷ 79 ≈ '+money(average);
-  el('advice').textContent=en?
+  el('advice').textContent=gap===0?(en?'Both cost the same.':'兩個方案花費相同。'):en?
     (gap>0?'Bid again':'Buy now')+' to save '+money(Math.abs(gap))+' per order on average.':
     (gap>0?'再出一次價':'直接買')+'，平均能少花 '+money(Math.abs(gap))+'。';
 }
-el('wins').oninput=compareBid;
-el('restore').onclick=()=>{el('wins').value=72;compareBid()};
+el('wait').onchange=el('hold').onchange=el('wins').oninput=compareBid;
+el('restore').onclick=()=>{el('wins').value=72;el('wait').value='60';el('hold').value='unknown';compareBid()};
 function language(){
+  const waits=en?['Immediately','30 minutes','60 minutes (expiry)']:['立即回覆','30 分鐘','60 分鐘（到期）'];
+  const holds=en?['Unconfirmed','Held until expiry','Withdrawn']:['尚未確認','確認保留至到期','不保留'];
+  waits.forEach((v,i)=>el('wait').options[i].textContent=v);
+  holds.forEach((v,i)=>el('hold').options[i].textContent=v);
   compareBid();
   document.documentElement.lang=en?'en':'zh-Hant';
   el('language').textContent=en?'繁中':'English';

@@ -55,10 +55,21 @@ def audit_panel(audit):
                 "exit": "退出",
                 "expired": "還價時已到期",
                 "counter": "還價",
-                "no_deal": "未成交",
+                "no_deal": "拒絕新價，原價不可依賴",
+                "held": "拒絕新價，原價仍可買",
             }[b["event"]]
+            if reason := b.get("original_offer"):
+                event = "拒絕新價，" + {
+                    "confirmed": "原價仍可買",
+                    "released": "原價已撤回",
+                    "unknown": "保價未確認，暫不列入備案",
+                    "expired": "等到回覆時原價已到期",
+                }[reason]
             if b["counter"] is not None:
                 event += " " + amount(b["counter"])
+            if "available" in b:
+                live = "、".join(b["available"]) or "僅備援"
+                event += f"（等待 {b['wait_seconds']} 秒，可選 {escape(live)}）"
             nxt = b.get("then")
             if nxt:
                 event += " → " + label(nxt)
@@ -148,12 +159,19 @@ def render(data):
         <div class="total">若成交的總成本 <b>{money(item["total"])}</b></div></article>"""
 
     forecast = d["forecast"]
+    timing = d.get("audit", {}).get("inputs", {}).get("timing")
     note = ""
     if forecast:
         note = f"""<p>模型預測接受率 {forecast["deal"]:.1%}，退出率 {forecast["walk"]:.1%}。
         估算依據為 {forecast["samples"]:,} 筆相似的模擬出價。</p>"""
         if risk := forecast.get("last_bid"):
             condition = "未成交且報價到期" if risk["expires_now"] else "這家供應商退出"
+            if timing:
+                condition = "這家供應商退出或原價不再可用"
+            if refusal := forecast.get("if_declined"):
+                status_text = "仍可按原價買" if refusal["held"] else "不把原價當作可用選項"
+                next_seller = escape(refusal["seller"] or "備援")
+                note += f"<p>如果只拒絕新價，{status_text}。最低成本為 {next_seller} 的 {money(refusal['total'])}。</p>"
             note += f"""<aside><b style="float:none">最後一次出價</b>　若{condition}，
             下一輪最低可用採購成本為 {money(risk["fallback_total"])}，
             比現在直接買多 {money(risk["extra_if_lost"])}。
@@ -166,8 +184,19 @@ def render(data):
             賣家歷史共 {local["seller_samples"]} 筆。只供比較，未改變出價。</p>"""
         else:
             note += "<p>這個價格或輪次的歷史樣本不足。</p>"
+    timing_header = "最後時段"
+    details = {}
+    if timing:
+        timing_header = "到期時間 UTC ／ 預估等待 ／ 拒絕後原價"
+        holds = {"confirmed": "確認保留", "released": "不保留", "unknown": "未確認"}
+        for w in timing["windows"]:
+            details[w["seller"]] = f"{stamp(w['expires_at'])} ／ {w['reply_seconds']} 秒 ／ {holds[w['hold']]}"
+        note += """<p>出一次價用掉一次機會，立即回覆可以是 0 秒。等待時間是試算假設。
+        未確認保留的原價不列入拒絕後的備案。即使確認保留，到期或對方退出後也不能沿用。
+        收到新報價時請更新條件並重算。</p>"""
     rows = "".join(
-        f"<tr><td>{escape(k)}</td><td>{money(v['price'])}</td><td>{v['turn']}</td><td>{v['through']}</td></tr>"
+        f"<tr><td>{escape(k)}</td><td>{money(v['price'])}</td><td>{v['turn']}</td>"
+        f"<td>{details.get(k, v['through'])}</td></tr>"
         for k, v in d["quotes"].items()
     )
     return f"""<!doctype html>
@@ -190,13 +219,13 @@ th,td{{padding:8px 4px;border-bottom:1px solid #d5e0dc}}th:first-child,td:first-
 footer{{color:#475d68;font-size:.9rem}}@media(max-width:680px){{.grid{{grid-template-columns:1fr}}th,td{{font-size:14px}}}}
 </style><header><section><small>TRADEFLOW　/　CORE 3.8　 ·　{status}</small>
 <h1>採購覆核　·　{escape(d["currency"])}</h1>
-時段 {d["clock"]} / 3　 ·　交期目標 {d["target_days"]} 天　 ·　現金上限 {money(d["budget"])}
+已出價 {d["clock"]} / 3　 ·　交期目標 {d["target_days"]} 天　 ·　現金上限 {money(d["budget"])}
 </section></header><main>
 <b style="float:none">僅供人工覆核</b>　沒有發出訊息或下單。{warning}
 <div class="grid">{panel(first, "建議動作")}{panel(now, "立即採購的比較基準")}</div>
 <h2>估計最終成本　{money(d["expected_cost"])}</h2>
 <p>預估值按各種回覆的機率計算，包含後續還價與備援採購成本。</p>
-{note}{audit_panel(d.get("audit"))}<details open><summary>報價與剩餘時段</summary><table><thead><tr>
-<th>供應商</th><th>單價</th><th>還價次數</th><th>最後時段</th></tr></thead><tbody>{rows}</tbody></table></details>
+{note}{audit_panel(d.get("audit"))}<details open><summary>報價、回覆與期限</summary><table><thead><tr>
+<th>供應商</th><th>單價</th><th>還價次數</th><th>{timing_header}</th></tr></thead><tbody>{rows}</tbody></table></details>
 <footer>建立於 {stamp(d["recorded_at"])}<br>自 {stamp(d["valid_until_exclusive"])} 起或任一條件變動時失效。
 使用前請核對工作台最新報價、付款與交期。</footer></main></html>"""

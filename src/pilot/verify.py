@@ -13,6 +13,7 @@ from src.engine.market import Market, Quote
 from src.engine.packages import Order, Packages, Terms
 from src.engine.response_table import LIMITS
 from src.engine.trace import audit
+from src.engine.timing import Timing, Window
 from src.engine.v3 import State
 from src.pilot.review import decision_record
 
@@ -40,7 +41,11 @@ def public_position(inputs: dict) -> Position:
     book = conservative(Book(replace(board, clock=0, quotes=initial), Packages(order, terms), limits))
     if len(book.initial.quotes) != len(quotes):
         raise ValueError("Infeasible input")
-    return Position(book, board, locks)
+    timing = None
+    if "timing" in inputs:
+        spec = inputs["timing"]
+        timing = Timing(spec["now"], tuple(Window(**w) for w in spec["windows"]))
+    return Position(book, board, locks, timing)
 
 
 def same(left, right):
@@ -76,6 +81,11 @@ def verify(record: dict) -> int:
             penalty = inputs["exit_per_unit"]
             agent = Negotiator(model, penalty)
         if not lab:
+            if pos.timing and (
+                pos.timing.now != record["recorded_at"]
+                or pos.timing.valid_until(pos.board.clock) != record["valid_until_exclusive"]
+            ):
+                raise ValueError("Quote timing mismatch")
             reference = decision_record(pos, order, penalty, record["currency"])
             if not same({k: record[k] for k in reference}, reference):
                 raise ValueError("Decision mismatch")
@@ -99,7 +109,7 @@ def verify(record: dict) -> int:
         if p.move.bid and outcome in ("counter", "deadline", "walk"):
             if step == len(rounds) - 1:
                 raise ValueError("Missing next position")
-            pos = pos.advance(p, reply)
+            pos = pos.advance(p, reply, declined=outcome == "deadline")
         else:
             expected = "deal" if p.move.bid else "accept" if p.move.seller else "cover"
             if outcome != expected or step != len(rounds) - 1:

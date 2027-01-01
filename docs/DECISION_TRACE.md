@@ -47,8 +47,8 @@ python -S -m src.pilot.verify results/core_v38_demo.json
 
 正式試點可把原本 review 指令的標準輸出存入受保護的本機 JSON，再以上述方式重算。原有工作台的確認、有效期及人工核准流程仍須照常執行。含商業報價的紀錄須保持私密，供應商代號無法完全去除交易辨識風險。舊紀錄若沒有 audit 欄位就缺少重算資料。
 
-- **輸入**　audit.inputs 保存本輪仍有效的代號、原始合約、歷次出價、期限、鎖定條件和買方限制。金額以分表示，時間欄 clock 和 through 從零起算。每次退出對整單的代價來自每件設定乘以需求量。
-- **估計**　每個出價的 table、mode、key 可對照[一般表](../models/core_v38.json)或[最後一輪表](../models/core_v38_closing.json)的對應列。price 表示原交期，slack 表示延後。分組公式見[一般出價](../src/engine/response_table.py)與[最後出價](../src/engine/closing.py)。broader_by 表示略過的細分層數。branches 記錄各路徑，then 記錄在該分支採用的下一步。
+- **輸入**　audit.inputs 保存本輪仍有效的代號、原始合約、歷次出價、期限、鎖定條件和買方限制。金額以分表示，clock 記錄已出價次數。固定時段版的 through 代表最後可用時段。新版試點以 timing.now、各家的 expires_at、reply_seconds 和 hold 計算，through 僅供舊版時段對照。每次退出對整單的代價來自每件設定乘以需求量。
+- **估計**　每個出價的 table、mode、key 可對照[一般表](../models/core_v38.json)或[最後一輪表](../models/core_v38_closing.json)的對應列。price 表示原交期，slack 表示延後。分組公式見[一般出價](../src/engine/response_table.py)與[最後出價](../src/engine/closing.py)。broader_by 表示略過的細分層數。branches 記錄各路徑，then 記錄在該分支採用的下一步。新版未成交路徑另列 wait_seconds 和 available，分別是預計等待秒數與回覆後仍可選的供應商。original_offer 說明原價是否保留、未確認、已撤回或已到期。[核對等待時間與保價](CORE_V38.md#回覆快慢與保價)
 - **選擇**　ranking 保存各候選的預期支出、預期退出次數、風險成本及分數。模擬器的 chosen 從零起算，指向當時選取的方案，observed 記錄已經發生的回覆，待操作時為空。匯出檔沒有未來的賣方回覆或隱藏底價。
 - **驗證範圍**　[重算程式](../src/pilot/verify.py)用附帶的固定模型及公開條件重新產生排名、計算和相鄰輪次的狀態。它能發現輸入和結果不一致。原始報價是否真實、回覆是否確由供應商發出、檔案是否被整份替換及選用的歷史參考估計，都需另行核對。
 
