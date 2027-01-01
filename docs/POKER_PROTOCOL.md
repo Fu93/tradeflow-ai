@@ -18,3 +18,9 @@ Protocol for the new offline study, frozen before inspecting results. Engine and
 ## Independent repeat specified after the first panel
 
 The first 8,000 market/order rows showed a sign reversal for history in clearance and a positive planning effect in all markets. Without changing any strategy, repeat all eight policies, four markets and 125 orders with seeds 4201–4216. Do not rerun or pool the small LLM sample. The two directional claims are (1) positive history effect in standard and negative in clearance and (2) positive extra planning value conditional on history in each of the four markets. Require all six two-sided intervals to have the specified signs after Bonferroni correction (family alpha .05, df 15). Report unadjusted intervals too. These fresh draws test repeatability within this simulator, not transfer to other suppliers.
+
+## Does planning still help when suppliers bargain differently?
+
+After the repeat, freeze a further stress test using seeds 4401–4416 and 125 orders per stream. Reuse the eight buyers unchanged. All sellers in a market use one of four existing rules from the simulator, hold, patient, midpoint or rounded. The buyer receives no tactic label. These rules appeared in previous version comparisons. The orders are fresh.
+
+Compare planning one more bid to buying at the next reply in the forecast, once with concession features and once without them. In all arms the buyer replans after the actual reply. For these eight paired comparisons, use simultaneous two-sided 95% Bonferroni intervals on the 16 stream means (df 15, critical value 3.17710430). Require a positive lower bound in each comparison to claim consistent evidence across the four additional rules and both forecasts. Report adverse and inconclusive effects. Also inspect supplier exits, downside and costs including the illustrative $75 exit charge as descriptive checks. Keep markets separate and retain all orders.

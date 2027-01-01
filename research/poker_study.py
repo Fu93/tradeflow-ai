@@ -19,6 +19,8 @@ from src.sim.exchange import market, settle
 
 MODES = ("standard", "clearance", "short", "indifferent")
 REPEAT = range(4201, 4217)
+STYLES = ("hold", "patient", "midpoint", "rounded")
+STYLE_SEEDS = range(4401, 4417)
 N = 125
 EXIT_USD = 75
 ARMS = ("buy", "fixed", "pooled_now", "history_now", "pooled", "full", "no_exit", "guard")
@@ -70,7 +72,7 @@ def guarded(pos, ranked):
 
 def scenario(mode, seed, index):
     case = market(seed, index, "indifferent" if mode == "indifferent" else "standard")
-    if mode == "clearance":
+    if mode == "clearance" or mode in STYLES:
         return replace(case, vendors={k: Shift(**vars(v), tactic=mode) for k, v in case.vendors.items()})
     if mode == "short":
         quotes = tuple(replace(q, through=q.through - 1) for q in case.board.quotes)
@@ -124,8 +126,8 @@ def batch(job):
     return rows, times
 
 
-def run(path, workers, seeds=SEEDS):
-    jobs = [(mode, seed, N) for mode in MODES for seed in seeds]
+def run(path, workers, seeds=SEEDS, modes=MODES):
+    jobs = [(mode, seed, N) for mode in modes for seed in seeds]
     with path.open("x") as out, path.with_suffix(".timings").open("x") as timing:
         writer = csv.writer(out, lineterminator="\n")
         writer.writerow(FIELDS)
@@ -141,6 +143,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--workers", type=int, default=3)
-    parser.add_argument("--repeat", action="store_true")
+    panel = parser.add_mutually_exclusive_group()
+    panel.add_argument("--styles", action="store_true")
+    panel.add_argument("--repeat", action="store_true")
     args = parser.parse_args()
-    run(args.output, args.workers, REPEAT if args.repeat else SEEDS)
+    if args.styles:
+        run(args.output, args.workers, STYLE_SEEDS, STYLES)
+    else:
+        run(args.output, args.workers, REPEAT if args.repeat else SEEDS)
