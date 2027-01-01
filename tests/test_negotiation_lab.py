@@ -61,18 +61,27 @@ def test_every_path_replays_in_the_arena(example):
     assert seen == set(range(len(nodes)))
 
 
-def test_readme_claims_follow_reports():
+@pytest.mark.parametrize(
+    "path, separator, minus, translation",
+    [
+        ("README.md", "to", "-", "docs/README.zh-TW.md"),
+        ("docs/README.zh-TW.md", "至", "−", "../README.md"),
+    ],
+)
+def test_readme_claims_follow_reports(path, separator, minus, translation):
     def report(name):
         return json.loads(Path(f"results/core_v38_{name}.json").read_text())["groups"]
 
     test = report("replication")["all"]
     market = report("closing")
     improvement = 1 - test["brier"]["personal"] / test["brier"]["history"]
-    readme = Path("README.md").read_text(encoding="utf-8")
+    readme = Path(path).read_text(encoding="utf-8")
+    assert f"]({translation})" in readme
     assert f"{test['n']:,}" in readme and f"{improvement:.2%}" in readme
-    for mode in ("original", "clearance"):
+    for mode in ("original", "midpoint", "clearance"):
         mean, low, high = market[mode]["net"]
-        assert f"| {mean:+.2f} | {low:+.2f} to {high:+.2f} |" in readme
+        row = f"| {mean:+.2f} | {low:+.2f} {separator} {high:+.2f} |"
+        assert row.replace("-", minus) in readme
     assert f"{sum(v['wins'] + v['ties'] + v['losses'] for v in market.values()):,}" in readme
 
 

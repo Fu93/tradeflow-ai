@@ -8,7 +8,7 @@ TradeFlow 幫採購人員算出整筆訂單要花多少、還有哪些條件可�
 
 ## 先算一筆帳
 
-假設你要買 100 件商品，希望在 21 天內收到。先看其中兩家供應商的報價，金額都以美元計算。
+假設你要買 100 件商品，希望在 21 天內收到。第一筆模擬訂單有三家供應商，先比較其中兩家，金額都以美元計算。
 
 | 成本 | 供應商 A | 供應商 B |
 |---|---:|---:|
@@ -56,14 +56,19 @@ A 的貨款便宜 10 美元，但運費多了 8.66 美元，其他成本又多�
 
 ## 換你當採購
 
-在 GitHub 開啟[比價練習](demo/brief.html)或[議價模擬](demo/negotiation.html)，按 **Download raw file**，下載後用瀏覽器開啟。議價模擬可在右上角切換「繁中」。試著先照建議談一次，再重玩同一筆訂單，換個時間點收手，看看總成本差多少。
+在 GitHub 開啟[比價練習](demo/brief.html)或[議價模擬](demo/negotiation.html)，按 **Download raw file**，下載後用瀏覽器開啟。兩個檔案都能在右上角切換語言。
+
+- **比價練習**　把最後一個滑桿從 72 次成交調成 71 次，看看為什麼建議改變了。
+- **議價模擬**　先照建議談一次，再重玩同一筆訂單，換個時間點收手，看看總成本差多少。
 
 ![離線示範中的供應商報價與建議出價](screenshots/negotiation-lab-zh.png)
+
+## 驗證結果
 
 <details>
 <summary>想看研究方法、歷史資料與各市場的結果</summary>
 
-**預測接受機率**　以 37,363 筆 eBay 買方第二次出價做時間切分驗證。基準模型使用價差和讓步幅度，加入賣家歷史後，Brier 誤差從 0.17141 降到 0.15755，相對減少 **8.09%**。改善主要來自曾出現的賣家。[驗證數據](../results/core_v38_replication.json)
+**預測接受機率**　以 37,363 筆 eBay 買方第二次出價做時間切分驗證。基準模型使用價差和讓步幅度，加入賣家歷史後，Brier 誤差從 0.17141 降到 0.15755，相對減少 **8.09%**。改善主要來自曾出現的賣家。[資料來源](https://www.nber.org/research/data/best-offer-sequential-bargaining) · [驗證數據](../results/core_v38_replication.json)
 
 **模擬採購**　Core 3.8 RC2 與 v3.4 保守策略在九種市場進行 27,000 組配對模擬。以下每組 3,000 單，每單需要 100 件。正數代表 RC2 較省。
 
@@ -91,6 +96,22 @@ python -m research.release_v38
 ```
 
 第一個指令比對互動頁與引擎重新生成的結果。第二個建立一張獨立的示範覆核卡，輸出檔名須尚未存在。第三個讀取已存的研究數據並檢查門檻。若要重跑模擬，請見[重現與稽核](CORE_V38.md#重現與稽核)。
+
+</details>
+
+<details>
+<summary>查看程式與採購工作台</summary>
+
+| 想了解的問題 | 對應程式 |
+|---|---|
+| 哪些條件可以交換？ | [計算訂單成本](../src/engine/packages.py)及[檢查已談好的條件](../src/engine/exchange.py) |
+| 怎麼估算供應商的反應？ | [一般回覆](../src/engine/response_table.py)及[最後一輪](../src/engine/closing.py) |
+| 程式能看到供應商的底價嗎？ | [模擬器保管底價](../src/sim/exchange.py)，[測試逐條重演議價過程](../tests/test_negotiation_lab.py) |
+| 買方如何核對建議？ | [讀取已確認的報價](../src/pilot/confirmed.py)、[產生建議](../src/pilot/review.py)和[記錄結果](../src/pilot/journal.py) |
+
+採購工作台從供應商訊息中找出可能的報價，由買方確認金額。可選用語言模型協助辨認價格。這項功能和議價模擬分開評估。
+
+[操作影片](demo/tradeflow-demo.mp4) · [工作台設定](REFERENCE.md#quick-start-docker) · [40 則訊息的報價辨認測試](QUOTE_READER_EVAL.md) · [本機試用](OFFLINE_PILOT.md)
 
 </details>
 

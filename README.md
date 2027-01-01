@@ -2,13 +2,13 @@
 
 **Why would you pay $9.50 per item when another supplier offers $9.40?**
 
-TradeFlow helps a buyer compare the full cost of an order, find terms worth trading and decide when to stop negotiating. It revisits the options after each reply. The buyer decides whether to place the order.
+TradeFlow is a procurement assistant. It compares the full cost of each offer and suggests when to ask for a discount, offer more delivery time or accept the current price. After each reply, it weighs the options again. The buyer decides whether to order.
 
 [繁體中文](docs/README.zh-TW.md) · [One-page case](docs/demo/TradeFlow-EN.pdf) · [Play offline](docs/demo/negotiation.html) · [Watch 60 seconds](docs/demo/negotiation-lab.mp4) · [Architecture](ARCHITECTURE.md) · [MIT](LICENSE)
 
 ## Buying 100 units in 21 days
 
-Consider two offers from the first simulation. A has the lower price. B can deliver sooner but wants payment up front.
+In the first simulation, three suppliers quote for the same order. Start with two of them. A has the lower unit price. B can deliver sooner but wants payment up front.
 
 | Cost in USD | Supplier A | Supplier B |
 |---|---:|---:|
@@ -31,11 +31,16 @@ Consider two offers from the first simulation. A has the lower price. B can deli
 
 You see a poker player’s bets but their cards stay hidden. Here you see B move from $9.50 to $8.85 to $7.99. You still have to estimate how likely B is to accept $7.83 and what a failed bid would cost.
 
-1. **Estimate the odds.** The Python planner looks up simulated negotiations with similar price gaps, concessions and delivery terms. For the final bid, 72 of 79 comparable simulations ended in a deal.
-2. **Price both outcomes.** Buying now costs $843.21. Success costs $827.12, saving $16.09. If B declines, B and C expire and buying from A costs $1,005.90, an extra $162.69.
-3. **Compare expected costs.** Across those possible outcomes, bidding averages **(72 × $827.12 + 7 × $1,005.90) ÷ 79 ≈ $842.96**. That beats buying now by just $0.25. At 71 successes instead of 72, the average rises to $845.22 and buying now wins. [Try changing the odds](docs/demo/brief.html).
+1. **Estimate the odds.** The Python planner looks up simulated negotiations with similar price gaps, concessions and delivery terms. For the final bid, 72 of 79 comparable simulations ended in a deal, an estimated 91.1% chance of acceptance.
+2. **Price both outcomes.** Buying now costs $843.21. Success costs $827.12, saving $16.09. If B declines, the quotes from B and C expire. Buying from A then costs $1,005.90, an extra $162.69.
+3. **Compare expected costs.** Across those possible outcomes, bidding averages **(72 × 827.12 + 7 × 1,005.90) ÷ 79 ≈ $842.96**. That beats buying now by just $0.25. At 71 successes instead of 72, the average rises to $845.22 and buying now wins. [Try changing the odds](docs/demo/brief.html).
 
-Earlier turns also allow a counteroffer. The [planner](src/engine/exchange.py) looks ahead one more bid, accounts for the risk of losing suppliers and recalculates after each reply. The [response tables](src/engine/response_table.py) and [last-round estimates](src/engine/closing.py) run locally without a language model.
+<details>
+<summary>How does the software choose a bid?</summary>
+
+The planner first rules out options that break budget or contract limits. Earlier turns also allow a counteroffer. The [planner](src/engine/exchange.py) looks ahead one more bid, accounts for the risk of losing suppliers and recalculates after each reply. The [response tables](src/engine/response_table.py) and [last-round estimates](src/engine/closing.py) run locally without a language model. The offline demo lets you replay decisions that the Python planner calculated in advance.
+
+</details>
 
 ## When is it worth stopping?
 
@@ -45,7 +50,10 @@ We compared two ways of negotiating on the same orders in **27,000 paired simula
 
 ## Try a negotiation
 
-Download the [cost comparison](docs/demo/brief.html) or [negotiation simulator](docs/demo/negotiation.html) with GitHub’s **Download raw file** button and open it locally in English or Traditional Chinese. Follow the suggested bids once, then replay the same order and pick a different time to buy.
+Open the [cost comparison](docs/demo/brief.html) or [negotiation simulator](docs/demo/negotiation.html) on GitHub, select **Download raw file** and open the downloaded file in your browser. Use the top-right button to switch languages.
+
+- **Cost comparison** — Move the slider from 72 to 71 successful bids and see why the recommendation changes.
+- **Negotiation simulator** — Follow the suggested bids once, then replay the same order and pick a different time to buy.
 
 ![Compare three offers and try a different delivery date](docs/screenshots/negotiation-lab.png)
 
@@ -54,7 +62,7 @@ Download the [cost comparison](docs/demo/brief.html) or [negotiation simulator](
 <details>
 <summary>How we tested the strategy and the acceptance forecasts</summary>
 
-**Predicting acceptance.** Adding seller history reduced Brier loss by **8.09%** on 37,363 held-out eBay second bids, from 0.17141 to 0.15755 against a baseline using price gaps and concessions. Most of the gain came from returning sellers. [Data](https://www.nber.org/research/data/best-offer-sequential-bargaining) · [Replication](results/core_v38_replication.json)
+**Predicting acceptance.** The historical study measured how accurately we could predict a seller’s response. Adding seller history reduced Brier loss by **8.09%** on 37,363 held-out eBay second bids, from 0.17141 to 0.15755 against a baseline using price gaps and concessions. Most of the gain came from returning sellers. [Data](https://www.nber.org/research/data/best-offer-sequential-bargaining) · [Replication](results/core_v38_replication.json)
 
 **Simulated procurement.** In 27,000 paired simulations across nine markets, Core 3.8 RC2 and the conservative v3.4 policy faced identical starting orders. Each row covers 3,000 orders of 100 units. Positive values favor RC2.
 
@@ -64,13 +72,15 @@ Download the [cost comparison](docs/demo/brief.html) or [negotiation simulator](
 | Midpoint counters | +2.28 | +0.13 to +4.43 |
 | Clearance | -0.23 | -2.32 to +1.85 |
 
+The average cost increase in clearance missed the release threshold. The pilot keeps purchase decisions with the buyer.
+
 [All nine markets](results/core_v38_closing.json) · [Evaluation design](docs/NEGOTIATION_LAB.md#evaluation) · [Release checks](results/core_v38_release.json)
 
 </details>
 
 ## Run locally
 
-Python 3.12 and its standard library are sufficient. From the repository root, run any of these commands.
+These three commands use only Python 3.12 and its standard library. Run them from the repository root. For the review card, choose a new filename.
 
 ```sh
 python -m research.lab --check             # Verify the bundled decision trees
