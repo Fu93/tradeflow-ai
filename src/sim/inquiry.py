@@ -53,7 +53,15 @@ def inquiry(session, case, seed, index, mode, channel=OPEN):
         name = req.seller
         wave = sum(r.seller == name for r in records)
         rng = Random(f"response/{seed}/{index}/{name}/{wave}")
-        reply = respond(req.question, case.benefits[name], rng, mode)
+        if mode == "coherent":
+            # Correlated misrepresentation. Same hidden decision for both discount thresholds.
+            fake = Random(f"consistent/{seed}/{index}/{name}").random() < 0.45
+            weak = getattr(case.benefits[name], req.question.left) < req.question.discount_bps
+            reply = "left" if fake and weak else "right"
+            if wave:
+                reply = "left"
+        else:
+            reply = respond(req.question, case.benefits[name], rng, mode)
         records += (Record(name, Observation(req.question, reply)),)
     pos, pol = session.strategy(channel, records)
     return settle(case, pol, pos), trace

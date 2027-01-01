@@ -1,6 +1,8 @@
 """Exploratory replication with unseen streams and delayed channel changes."""
 
 import json
+import argparse
+from dataclasses import replace
 from multiprocessing import get_context
 from statistics import fmean, median
 
@@ -16,17 +18,21 @@ MONITOR = Monitor(0.40, 0.80, 6)
 SCENARIOS = ("standard", "promise", "reverse", "shift", "camouflage", "bluff")
 STREAMS = range(3631, 3651)
 N = 150
+DUAL = replace(MONITOR, check_rates=(0.15, 0.55))
+REPLICATION = range(3661, 3681)
 
 
 def stream(seed):
-    stats = {k: dict(raw=[], guard=[], alarm=None, skipped=0) for k in SCENARIOS}
-    monitors = dict.fromkeys(SCENARIOS, MONITOR)
+    dual = seed in REPLICATION
+    scenarios = SCENARIOS + ("coherent",) if dual else SCENARIOS
+    stats = {k: dict(raw=[], guard=[], alarm=None, skipped=0) for k in scenarios}
+    monitors = dict.fromkeys(scenarios, DUAL if dual else MONITOR)
     base, tables = models
     for i in range(N):
         case = world(seed, i, "standard")
         session = Session(Book(case.board, case.packages, LIMITS), base, tables, RULES)
         reference = settle(case, base, session.reference)
-        for k in SCENARIOS:
+        for k in scenarios:
             mode = ("standard" if i < N // 2 else "promise") if k == "shift" else k
             before = monitors[k]
             r, trace = inquiry(session, case, seed, i, mode)
@@ -51,9 +57,9 @@ def stream(seed):
     }
 
 
-def summarize(rows):
+def summarize(rows, seeds=STREAMS):
     out = {}
-    for k in SCENARIOS:
+    for k in rows[0]:
         data = [r[k] for r in rows]
         alarms = [d["alarm"] for d in data if d["alarm"] is not None]
         out[k] = dict(
@@ -65,11 +71,16 @@ def summarize(rows):
             guarded=interval([d["guard"] for d in data], 2.093024),
             improvement=interval([d["guard"] - d["raw"] for d in data], 2.093024),
         )
-    return dict(simulation=True, orders_per_stream=N, seeds=list(STREAMS), results=out, streams=rows)
+    return dict(simulation=True, orders_per_stream=N, seeds=list(seeds), results=out, streams=rows)
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dual", action="store_true")
+    dual_run = parser.parse_args().dual
+    seeds = REPLICATION if dual_run else STREAMS
+    output = "core_v36_dual.json" if dual_run else "core_v36_streams.json"
     models = build()
     with get_context("fork").Pool(4) as pool:
-        data = summarize(pool.map(stream, STREAMS))
-    (ROOT / "core_v36_streams.json").write_text(json.dumps(data, indent=2) + "\n")
+        data = summarize(pool.map(stream, seeds), seeds)
+    (ROOT / output).write_text(json.dumps(data, indent=2) + "\n")
