@@ -116,6 +116,19 @@ def test_local_ui_and_language_switch():
         browser.close()
 
 
+def test_buyer_brief_last_bid_matches_planner():
+    nodes = build(*EXAMPLES[0])["nodes"]
+    node = nodes[0]
+    for _ in range(2):
+        node = nodes[node["actions"][node["pick"]]["next"]]
+    bid = node["actions"][node["pick"]]
+    assert (bid["price"], bid["samples"], bid["walk"]) == (783, 79, 0)
+    assert round(bid["deal"] * bid["samples"]) == 72
+    fallback, current = node["quotes"][:2]
+    assert (fallback["total"], current["total"], bid["total"]) == (100590, 84321, 82712)
+    assert bid["expected"] == bid["score"] == round((72 * 82712 + 7 * 100590) / 79) == 84296
+
+
 def test_buyer_brief_compares_the_first_two_quotes_offline():
     with sync_playwright() as driver:
         browser = driver.chromium.launch()
@@ -130,5 +143,11 @@ def test_buyer_brief_compares_the_first_two_quotes_offline():
             assert "$4.47" in page.inner_text("#difference")
             assert page.locator(".win").get_attribute("id") == "a"
             page.click("#reset")
+            assert "$842.96" in page.inner_text("#formula")
+            assert "$0.25" in page.inner_text("#advice")
+            page.locator("#wins").press("ArrowLeft")
+            assert "$845.22" in page.inner_text("#formula")
+            assert "$2.01" in page.inner_text("#advice")
+            page.click("#restore")
             page.click("#language")
         browser.close()

@@ -27,7 +27,15 @@ Consider two offers from the first simulation. A has the lower price. B can deli
 3. **Respond to each offer.** The buyer bids $7.12 and B asks for $8.85. The buyer offers $7.52 and B drops to $7.99. B takes the third bid of $7.83.
 4. **Check the bill.** The goods cost $783. Adding $39.74 for freight and $4.38 for paying early brings this simulated order to **$827.12**.
 
-Like a poker player reading a bet, the buyer can see the counteroffer but has to guess how far the seller might move. Each bid uses time. A seller may counter, accept or leave, and another offer may expire while you wait. TradeFlow compares the cost of buying now with the possible outcomes of another bid, including a backup purchase.
+## What does poker have to do with buying?
+
+You see a poker player’s bets but their cards stay hidden. Here you see B move from $9.50 to $8.85 to $7.99. You still have to estimate how likely B is to accept $7.83 and what a failed bid would cost.
+
+1. **Estimate the odds.** The Python planner looks up simulated negotiations with similar price gaps, concessions and delivery terms. For the final bid, 72 of 79 comparable simulations ended in a deal.
+2. **Price both outcomes.** Buying now costs $843.21. Success costs $827.12, saving $16.09. If B declines, B and C expire and buying from A costs $1,005.90, an extra $162.69.
+3. **Compare expected costs.** Across those possible outcomes, bidding averages **(72 × $827.12 + 7 × $1,005.90) ÷ 79 ≈ $842.96**. That beats buying now by just $0.25. At 71 successes instead of 72, the average rises to $845.22 and buying now wins. [Try changing the odds](docs/demo/brief.html).
+
+Earlier turns also allow a counteroffer. The [planner](src/engine/exchange.py) looks ahead one more bid, accounts for the risk of losing suppliers and recalculates after each reply. The [response tables](src/engine/response_table.py) and [last-round estimates](src/engine/closing.py) run locally without a language model.
 
 ## When is it worth stopping?
 
