@@ -8,6 +8,8 @@ Compare supplier quotes and draft a counteroffer in the supplier’s language. T
 
 ## Core v3 negotiation arena
 
+**Core v3.7** compares supplier discount claims with formal quotes and awards, then chooses an inquiry policy using past evidence, timing and fees. Run `python -m src.sim.reputation_demo` or `python -m src.sim.reputation_html > reputation.html`. [Replay two orders and review savings, false alarms and delivery risk](docs/CORE_V37.md).
+
 **Core v3.6** prices each question and monitors repeated unverified discount claims. Run `python -m src.sim.inquiry_demo` or `python -m src.sim.inquiry_html > inquiry.html`. [Review fee sensitivity, paired losses and undetected misrepresentation](docs/CORE_V36.md).
 
 **Core v3.5** learns supplier priorities from non-binding comparisons before the bid clock starts. Run `python -m src.sim.intel_demo --answers data/eval/core_v35_answers.json` or `python -m src.sim.intel_html > intel.html`. [See simulated savings, equal-access controls and missed safety gates](docs/CORE_V35.md).

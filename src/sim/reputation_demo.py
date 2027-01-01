@@ -39,7 +39,7 @@ def event(data: dict) -> Event:
 def decide(data: dict, ledger: Ledger, models):
     expected = {"order_id", "aliases", "plan", "channel", "records", "events"}
     if (
-        set(data) != expected
+        set(data) - {"shared_channel"} != expected
         or data["plan"]["history"] != []
         or not all(isinstance(data[k], list) for k in ("records", "events"))
     ):
@@ -78,8 +78,10 @@ def decide(data: dict, ledger: Ledger, models):
             if r.seller not in choice.eligible:
                 raise ValueError("Unrequested supplier response")
             histories[r.seller] = histories.get(r.seller, ()) + (r.observation,)
-        for name in choice.eligible:
-            question = MODEL.infer(available(selected, name), histories.get(name, ())).question
+        pending = {
+            name: MODEL.infer(available(selected, name), histories.get(name, ())).question for name in choice.eligible
+        }
+        for name, question in pending.items():
             if question:
                 if events:
                     raise ValueError("Cannot start bidding during RFQ")

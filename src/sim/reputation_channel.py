@@ -24,7 +24,7 @@ def stream(models, seed, mode, n=N):
             types = {name: "coherent" if key == "vendor-3" else "standard" for name, key in aliases.items()}
         cache = {}
 
-        def execute(version, eligible, selected):
+        def execute(version, eligible, selected, *, cache=cache, case=case, i=i, types=types, ch=ch):
             key = (version, eligible)
             if key not in cache:
                 cache[key] = play(case, selected, models, seed, i, types, version, eligible, ch)
@@ -62,7 +62,7 @@ def summarize(rows):
 
 if __name__ == "__main__":
     models = train()
-    groups = {m: [] for m in MODES}
+    groups: dict[str, list] = {m: [] for m in MODES}
     with get_context("fork").Pool(4) as pool:
         for mode, row in pool.imap(batch, [(seed, mode) for mode in MODES for seed in SEEDS]):
             groups[mode].append(row)

@@ -1,0 +1,64 @@
+{
+  "order_id": "pilot-2",
+  "aliases": {
+    "A": "vendor-2",
+    "B": "vendor-3",
+    "C": "vendor-1"
+  },
+  "channel": {
+    "fee": 200,
+    "budget": 1800,
+    "free_window": true,
+    "delay_cost": 0
+  },
+  "plan": {
+    "order": {
+      "quantity": 100,
+      "max_units": 120,
+      "budget": 132000,
+      "target_days": 21,
+      "latest_days": 35,
+      "annual_bps": 1200,
+      "late_per_day": 350
+    },
+    "ceiling": 1200,
+    "emergency": 1200,
+    "exit_cost": 75,
+    "allowed": [
+      "volume",
+      "payment",
+      "delivery"
+    ],
+    "earliest_payment": 0,
+    "protect_target": false,
+    "quotes": {
+      "A": {
+        "ask": 940,
+        "through": 2,
+        "moq": 110,
+        "freight": 6096,
+        "lead_days": 21,
+        "pay_day": 0
+      },
+      "B": {
+        "ask": 1040,
+        "through": 3,
+        "moq": 100,
+        "freight": 2985,
+        "lead_days": 34,
+        "pay_day": 60
+      },
+      "C": {
+        "ask": 980,
+        "through": 2,
+        "moq": 80,
+        "freight": 4304,
+        "lead_days": 28,
+        "pay_day": 30
+      }
+    },
+    "history": []
+  },
+  "records": [],
+  "events": []
+}
