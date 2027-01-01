@@ -368,11 +368,11 @@
     const headline = snapshot.headline || {};
     const headlineLine = document.getElementById("headline-line");
     if (headline.simulated) {
-      headlineLine.textContent = "Headline: simulated. Not counted as a real closed deal.";
+      headlineLine.textContent = "Simulated order · Excluded from realized savings.";
     } else if (headline.counted && headline.saving != null) {
-      headlineLine.textContent = "Realised landed saving versus the best first confirmed quote: " + money(headline.saving, dealCurrency);
+      headlineLine.textContent = "Landed savings per unit vs. best first confirmed quote: " + money(headline.saving, dealCurrency);
     } else {
-      headlineLine.textContent = "Headline: no real closed deal yet.";
+      headlineLine.textContent = "Savings per unit require confirmed opening and agreed landed prices.";
     }
     document.getElementById("heuristic-line").textContent = snapshot.heuristic || "";
     document.getElementById("hazard-line").textContent = snapshot.hazard_note || "";
@@ -737,7 +737,7 @@
       prov: wrap.querySelector(".desk-evidence-prov"),
     };
     if (!lib) {
-      parts.state.textContent = "Web evidence is not loaded.";
+      parts.state.textContent = "Run a search to see sources.";
       button.disabled = true;
       return;
     }

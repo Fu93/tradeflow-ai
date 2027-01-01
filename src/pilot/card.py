@@ -43,14 +43,14 @@ def render(data):
     note = ""
     if forecast:
         note = f"""<p>模型預測接受率 {forecast["deal"]:.1%}，退出率 {forecast["walk"]:.1%}。
-        估算使用 {forecast["samples"]:,} 筆相似模擬出價，尚未用這家供應商的回覆校準。</p>"""
+        估算依據為 {forecast["samples"]:,} 筆相似的模擬出價。</p>"""
     local = d.get("local_estimate")
     if local:
         if local["status"] == "reference_only":
             note += f"""<p>同市場歷史估計接受率 {local["probability"]:.1%}，依據 {local["support"]} 筆同組還價，
             賣家歷史共 {local["seller_samples"]} 筆。只供比較，未改變出價。</p>"""
         else:
-            note += "<p>目前價格或輪次缺乏可比紀錄，未顯示歷史接受率。</p>"
+            note += "<p>這個價格或輪次的歷史樣本不足。</p>"
     rows = "".join(
         f"<tr><td>{escape(k)}</td><td>{money(v['price'])}</td><td>{v['turn']}</td><td>{v['through']}</td></tr>"
         for k, v in d["quotes"].items()
@@ -79,8 +79,8 @@ footer{{color:#475d68;font-size:.9rem}}@media(max-width:680px){{.grid{{grid-temp
 <b style="float:none">僅供人工覆核</b>　沒有發出訊息或下單。{warning}
 <div class="grid">{panel(first, "建議動作")}{panel(now, "立即採購的比較基準")}</div>
 <h2>估計最終成本　{money(d["expected_cost"])}</h2>
-<p>已納入模型預估的還價、未成交及備援採購。若成交的總成本只適用於對方接受該價格的情況。</p>
+<p>預估值按各種回覆的機率計算，包含後續還價與備援採購成本。</p>
 {note}<details open><summary>報價與剩餘時段</summary><table><thead><tr>
 <th>供應商</th><th>單價</th><th>還價次數</th><th>最後時段</th></tr></thead><tbody>{rows}</tbody></table></details>
 <footer>建立於 {stamp(d["recorded_at"])}<br>自 {stamp(d["valid_until_exclusive"])} 起或任一條件變動時失效。
-這是靜態紀錄，使用前須重新核對工作台報價、付款與交期。</footer></main></html>"""
+使用前請核對工作台最新報價、付款與交期。</footer></main></html>"""

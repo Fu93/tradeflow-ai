@@ -190,10 +190,10 @@ function results(c){
         '引擎給 B 額外七天交期，兩次還價後以每件 $7.83 成交。下單當天付款增加了資金成本。試試維持 B 的原交期。'),
       t('A walked away. The agent switched to C, whose minimum of 110 units and day-25 delivery raise the cost above the quoted price.',
         'A 退出後引擎改選 C。最低採購量 110 件，加上第 25 天才交貨，使總成本高於單純按單價估算的金額。'),
-      t('The agent waited too long. Both quotes expired and backup cost $1,200. Try buying before the third bid. This example was selected for the largest loss against v3.4 in the clearance trials.',
-        '引擎壓價過久，兩份報價都失效，備援花了 $1,200。試著在第三次出價前接受現價。這是清貨測試中相對 v3.4 損失最大的一單。')
+      t('Both quotes expired after the agent’s third bid. Backup cost $1,200. Taking B’s $9.64 offer on that turn would have cost $978.41.',
+        '引擎第三次出價後，兩份報價都已到期，備援採購花了 $1,200。當時若接受 B 的 $9.64 報價，總成本為 $978.41。')
     ][game]}</p>
-    <p class="explain">${t('Both paths use identical simulated supplier draws. A single outcome cannot establish which policy is better.','雙方路徑採用相同的模擬供應商隨機抽樣。單筆結果無法證明哪個策略更優。')}</p>
+    <p class="explain">${t('Replay this order with the same simulated suppliers and try a different first move.','重玩這筆訂單，向同一組模擬供應商試試不同的第一步。')}</p>
     <button id="next" class="sub" style="margin-top:14px">${t('Next case →','下個案例 →')}</button></div>`;
 }
 function quotes(c,n){
@@ -264,8 +264,8 @@ function render(){
   `目標是最低總成本。每次出價消耗一輪，對方還價後條件鎖定。在報價最後一輪還價可能失去該報價。三次出價後只能購買有效報價或使用 ${money(c.cover)} 的備援。`)}</p>
   <p>${t(`Minimum order quantities (MOQ) apply. Cash includes freight. Prepayment costs ${o.annual_bps/100}% annually. Delivery after day ${o.target_days} costs ${money(o.late_per_day)} per extra day. The agent minimizes risk-adjusted cost. The final comparison uses total cost before the exit penalty.`,
   `實際採購量須符合最低數量。現金含運費，預付年成本 ${o.annual_bps/100}%。交期超過 ${o.target_days} 天每天增加 ${money(o.late_per_day)}。引擎按風險調整後成本排序，最終比較不含退出懲罰。`)}</p>
-  <p>${t('Precomputed with the Python engine. The shortlist includes the top bid per supplier, the best immediate purchase and sometimes a variation on the preferred bid. These three selected examples illustrate trade-offs. They do not measure average performance.',
-  '案例由 Python 引擎預先運算，每家供應商保留首選出價，另列最佳立即採購及可選變化。三筆案例只示範決策取捨，無法衡量平均表現。')}</p></details>
+  <p>${t('Precomputed with the Python engine. The shortlist includes the top bid per supplier, the best immediate purchase and sometimes a variation on the preferred bid. Each replay uses the same supplier draws.',
+  '案例由 Python 引擎預先運算，每家供應商保留首選出價，另列最佳立即採購及可選變化。每次重玩都使用相同的供應商抽樣。')}</p></details>
   <span>${t('Seed','種子')} ${c.seed}　/　${t('Order','訂單')} #${c.index}　/　${t('Synthetic quotes','模擬報價')}</span></footer>`;
   if(done){
     $('again').onclick=init;

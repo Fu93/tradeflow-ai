@@ -85,7 +85,7 @@
             <button class="btn-quiet" type="button" id="sampleQuote3" onclick="loadSampleQuote('quote_03')">Sample 3 — simulation</button>
             <button class="btn-primary" type="button" id="readQuoteBtn" onclick="readSupplierQuote()">Read this quote</button>
           </div>
-          <img id="quoteSampleImg" class="quote-sample-img" alt="Labeled simulation, not a real supplier screenshot" hidden />
+          <img id="quoteSampleImg" class="quote-sample-img" alt="Simulated supplier quote" hidden />
           <p class="fineprint" id="quoteSampleNote">Samples are labeled simulations. Offline mode cannot read a picture, so use the transcript or paste the chat.</p>
           <p class="amd-callout" id="amdCallout" role="status" aria-live="polite" hidden></p>
           <p class="fineprint" id="quoteFields"></p>
@@ -106,7 +106,7 @@
         <h2 class="sheet-title">Four-supplier auction</h2>
         <button class="btn-primary" type="button" id="runAuctionBtn" onclick="runMultiAuction()" aria-describedby="auctionKicker">Run auction</button>
       </div>
-      <p class="fineprint auction-kicker" id="auctionKicker">Simulated suppliers, not live factory quotes. Savings versus the first-round best quote is the headline. Amounts are CNY.</p>
+      <p class="fineprint auction-kicker" id="auctionKicker">Simulated suppliers · Savings vs. the best first-round quote in CNY.</p>
       <label class="fineprint" for="liveQuotes">Live quotes, one supplier per line: name, unit price, freight, duty rate, fees, currency. Duty rate is a fraction of one. Leave blank to run the simulated auction.</label>
       <textarea id="liveQuotes" class="quote-paste" rows="5" spellcheck="false"></textarea>
       <label class="fineprint" for="auctionTarget">Target price in the base currency. Required when you paste live quotes.</label>
@@ -402,8 +402,7 @@
           <button class="btn-quiet" type="button" onclick="toggleConfig()">Settings</button>
         </div>
         <p class="fineprint">
-          Alert channels for escalations. Nothing is sent until you configure a
-          channel, and a saved channel is not proof of delivery.
+          Configure a channel for escalation alerts. Check delivery before relying on it.
         </p>
         <div id="configBody" class="config-body hidden">
           <div class="config-group">
