@@ -220,3 +220,52 @@ def test_public_figures_match_the_replayed_report():
             assert row.replace("-", "−") in doc
         tail = s["markets"]["clearance"]["effects"]["history"]["worst5_added"]
         assert f"{tail:.2f}" in doc
+
+
+def test_style_panel_replay_and_paired_planning_effects():
+    styles = report.style_report()
+    assert styles == json.loads(report.STYLE_REPORT.read_text())
+    assert set(study.STYLE_SEEDS).isdisjoint([*study.SEEDS, *study.REPEAT])
+    archived = report.read_panel(report.STYLE_PANEL, study.STYLE_SEEDS, study.STYLES)
+    assert not styles["all_positive"]
+    for mode, group in styles["markets"].items():
+        for _, seed, index, arm, *values in study.batch((mode, 4401, 2))[0]:
+            assert tuple(values) == astuple(archived[mode][seed, index][arm])
+        for name, effect in group["planning"].items():
+            base, candidate = effect["baseline"], effect["candidate"]
+            assert (base, candidate) == (("history_now", "full") if name == "history" else ("pooled_now", "pooled"))
+            mean, lo, hi = effect["simultaneous"]
+            assert mean == effect["mean_ci"][0]
+            assert lo < effect["mean_ci"][1] < effect["mean_ci"][2] < hi
+            if mode == "hold":
+                assert lo < 0 < hi
+            else:
+                assert lo > 0
+
+
+def test_opening_bid_story_and_bid_counts():
+    from src.engine.closing import ClosingMenus
+    from src.engine.exchange import Book, Negotiator
+    from src.engine.inquiry import conservative
+    from src.engine.response_table import LIMITS
+    from src.sim.exchange import settle
+
+    case = study.scenario("standard", 4101, 3)
+    pos = conservative(Book(case.board, case.packages, LIMITS)).start()
+    assert next(q.local.ask for q in pos.board.quotes if q.seller == "B") == 920
+    planner = Negotiator(ClosingMenus(), study.EXIT_USD)
+    for ahead, price, total in [(False, 828, 92634), (True, 782, 88031)]:
+        result = settle(case, lambda p, ahead=ahead: planner.rank(p, lookahead=ahead)[0].proposal, pos)
+        (step,) = result.trace
+        assert step.outcome == "deal" and step.action.move.seller == "B" and not step.action.bundle
+        assert step.action.move.price == price and study.measure(result)[0] == total
+    for path, seeds, counts in [
+        (report.PANEL, study.SEEDS, (1641, 318, 41)),
+        (report.SECOND, study.REPEAT, (1659, 306, 35)),
+    ]:
+        panel = report.read_panel(path, seeds)["standard"]
+        diff = [g["full"].bids - g["history_now"].bids for g in panel.values()]
+        assert (diff.count(0), sum(x > 0 for x in diff), sum(x < 0 for x in diff)) == counts
+    for path in ("README.md", "docs/README.zh-TW.md"):
+        doc = (trial.ROOT / path).read_text()
+        assert all(value in doc for value in ("9.20", "8.28", "7.82", "926.34", "880.31", "46.03"))

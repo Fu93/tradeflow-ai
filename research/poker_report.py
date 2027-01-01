@@ -10,7 +10,7 @@ from pathlib import Path
 from statistics import fmean, median
 
 from research.poker_llm import replay, sample
-from research.poker_study import ARMS, EXIT_USD, FIELDS, MODES, N, REPEAT, SEEDS, measure
+from research.poker_study import ARMS, EXIT_USD, FIELDS, MODES, N, REPEAT, SEEDS, STYLES, STYLE_SEEDS, measure
 from src.sim.intel_report import interval
 
 RESULTS = Path(__file__).resolve().parents[1] / "results"
@@ -18,6 +18,8 @@ PANEL = RESULTS / "poker_orders.csv.gz"
 SECOND = RESULTS / "poker_repeat.csv.gz"
 MODEL = RESULTS / "poker_qwen.jsonl"
 REPORT = RESULTS / "poker_study.json"
+STYLE_PANEL = RESULTS / "poker_styles.csv.gz"
+STYLE_REPORT = RESULTS / "poker_styles.json"
 T15 = 2.13144954556
 
 
@@ -42,14 +44,16 @@ class Row:
         return self.cents + (100 * EXIT_USD * self.walks if adjusted else 0)
 
 
-def read_panel(path, seeds=SEEDS):
-    panels = {mode: {} for mode in MODES}
+def read_panel(path, seeds=SEEDS, modes=MODES):
+    panels = {mode: {} for mode in modes}
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt") as f:
         rows = csv.reader(f)
         if tuple(next(rows)) != FIELDS:
             raise ValueError("Unexpected columns")
         for mode, seed, index, arm, *values in rows:
+            if mode not in panels:
+                raise ValueError("Unexpected market")
             key = (int(seed), int(index))
             group = panels[mode].setdefault(key, {})
             if arm not in ARMS or arm in group or len(values) != 6:
@@ -166,6 +170,29 @@ def replication(path):
     )
 
 
+def style_report(path=STYLE_PANEL):
+    """Eight pre-specified planning contrasts under four supplier rules."""
+    panels = read_panel(path, STYLE_SEEDS, STYLES)
+    groups = {}
+    for mode, panel in panels.items():
+        group = describe(panel)
+        effects = {}
+        for name, base, candidate in (
+            ("history", "history_now", "full"),
+            ("pooled", "pooled_now", "pooled"),
+        ):
+            effect = compare(panel, base, candidate)
+            delta = {k: (g[base].cents - g[candidate].cents) / 100 for k, g in panel.items()}
+            # t.ppf(1 - .05 / (2 * 8), df=15).
+            effect["simultaneous"] = interval(seed_means(delta), 3.177104299728672)
+            effects[name] = effect
+        groups[mode] = dict(**group, planning=effects)
+    return dict(
+        markets=groups,
+        all_positive=all(effect["simultaneous"][1] > 0 for g in groups.values() for effect in g["planning"].values()),
+    )
+
+
 def report(path=PANEL, model=MODEL, repeat=SECOND):
     panels = read_panel(path)
     groups = {k: summarize(p) for k, p in panels.items()}
@@ -187,16 +214,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--panel", type=Path, default=PANEL)
     parser.add_argument("--repeat", type=Path, default=SECOND)
-    parser.add_argument("--timings", type=Path)
+    extra = parser.add_mutually_exclusive_group()
+    extra.add_argument("--styles", type=Path, nargs="?", const=STYLE_PANEL)
+    extra.add_argument("--timings", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     if args.timings:
         print(json.dumps(timings(args.timings), indent=2))
     else:
-        results = report(args.panel, repeat=args.repeat)
+        results = style_report(args.styles) if args.styles else report(args.panel, repeat=args.repeat)
+        expected = STYLE_REPORT if args.styles else REPORT
         if args.check:
-            if results != json.loads(REPORT.read_text()):
+            if results != json.loads(expected.read_text()):
                 raise SystemExit("Report drift")
-            print("Verified eight-arm order panel and all Qwen transcripts")
+            print(f"Verified {expected.name}")
         else:
             print(json.dumps(results, indent=2))
