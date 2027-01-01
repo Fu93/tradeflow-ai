@@ -152,11 +152,20 @@ def test_buyer_brief_compares_the_first_two_quotes_offline():
             assert "$4.47" in page.inner_text("#difference")
             assert page.locator(".win").get_attribute("id") == "a"
             page.click("#reset")
+            page.click("details summary")
             assert "$842.96" in page.inner_text("#formula")
+            assert page.inner_text("#saved") == "$1,158.48"
+            assert page.inner_text("#extra") == "$1,138.83"
+            assert page.locator("#gainBar").bounding_box()["width"] > page.locator("#lossBar").bounding_box()["width"]
             assert "$0.25" in page.inner_text("#advice")
             page.locator("#wins").press("ArrowLeft")
             assert "$845.22" in page.inner_text("#formula")
             assert "$2.01" in page.inner_text("#advice")
+            assert page.inner_text("#saved") == "$1,142.39"
+            assert page.inner_text("#extra") == "$1,301.52"
+            assert page.locator("#gainBar").bounding_box()["width"] < page.locator("#lossBar").bounding_box()["width"]
+            assert page.evaluate("document.body.scrollWidth <= innerWidth")
+            page.click("details summary")
             page.click("#restore")
             page.click("#language")
         browser.close()

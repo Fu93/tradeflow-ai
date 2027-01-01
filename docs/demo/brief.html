@@ -36,6 +36,19 @@ article b span{color:#157663}
 aside{background:#142f38;color:white;border-radius:10px;padding:18px 22px;margin:22px 0}
 aside output{color:#c1fa87}aside input{accent-color:#c1fa87}aside b{font-size:18px;color:#c1fa87}
 aside p{color:white}
+aside .row{flex-wrap:wrap;gap:5px}
+aside h2{margin:0 0 10px}
+aside .gain{color:#c1fa87}
+aside .loss{color:#ffd1ad}
+.compare{margin:10px 0 14px;font-size:15px}
+.compare div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.compare span:last-child{font-weight:700}
+.compare i{display:block;height:7px;background:currentColor;border-radius:4px;margin:4px 0 10px}
+#advice{font-size:18px;font-weight:bold}
+details{margin-top:12px;font-size:15px}
+summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#formula{font-variant-numeric:tabular-nums}
+
 footer{border-top:1px solid #bfd3cc;padding-top:13px;margin-top:22px}
 a{color:#006958;text-underline-offset:3px}
 html[lang=en] .zh,html[lang=zh-Hant] .en,.paper{display:none}
@@ -49,10 +62,10 @@ html[lang=en] .zh,html[lang=zh-Hant] .en,.paper{display:none}
 @media print{
  .interactive,button{display:none}.paper{display:block}
  body{font-size:11pt;background:white;line-height:1.5}
- main{padding:11mm 14mm;margin:0;max-width:none}
- h1{margin-top:7mm;font-size:24pt}h2{margin-top:5mm;font-size:15pt}
+ main{padding:9mm 14mm 0;margin:0;max-width:none}
+ h1{margin-top:5mm;font-size:24pt}h2{margin-top:4mm;font-size:15pt}
  table{font-size:10.5pt}td,th{padding:5px 11px}
- aside{margin:5mm 0;padding:4mm 5mm}
+ aside{margin:4mm 0;padding:4mm 5mm;print-color-adjust:exact}aside h2{margin-top:0}
  footer{position:absolute;bottom:10mm;left:14mm;right:14mm;font-size:9pt}
 }
 </style>
@@ -79,39 +92,59 @@ html[lang=en] .zh,html[lang=zh-Hant] .en,.paper{display:none}
 <button id="reset"><span class="zh">還原案例</span><span class="en">Reset</span></button></div>
 <input type="range" id="days" min="0" max="800" step="10" value="350">
 <p id="difference" aria-live="polite"></p>
+<small class="zh">這個滑桿只調整上方比價。下方議價沿用每天 3.50 美元的假設。</small>
+<small class="en">This slider changes the comparison above. The negotiation below uses the original $3.50 per day.</small>
 </div>
 <div class="paper">
 <p class="zh">假設晚到一天損失 3.50 美元，選 B 省 <b>13.03 美元</b>。如果晚到沒有損失，則是 A 便宜 4.47 美元。決定選誰的關鍵在於這批貨有多急。</p>
 <p class="en">At $3.50 per day of delay, B saves <b>$13.03</b>. If waiting costs nothing, A saves $4.47. How urgently you need the goods changes which offer is better.</p>
 </div>
 <h2><em>02</em><span class="zh">如果願意多等一週，能換到折扣嗎？</span><span class="en">Can a week of flexibility earn a discount?</span></h2>
-<p class="zh">原案例中，B 第 10 天就能交貨。買方願意等到第 17 天，仍比目標早 4 天。每次 B 回覆，TradeFlow 都會重新比較直接買和再談一次的成本。</p>
-<p class="en">In the original case, B can deliver on day 10. The buyer offers day 17, still four days early. After each reply, TradeFlow weighs buying now against another bid.</p>
-<p class="zh">打撲克看不到底牌，議價也看不到底價。TradeFlow 用 Python 把模擬談判整理成表，再按雙方價差、讓步幅度和交期條件，估算下一次出價有多大機會成交。</p>
-<p class="en">A poker player reads bets to infer hidden cards. Here you see price cuts. TradeFlow uses Python to estimate acceptance from simulations with similar gaps, concessions and delivery terms.</p>
+<p class="zh">B 第 10 天就能交貨。你願意等到第 17 天，仍比目標早 4 天。每次 B 回覆，TradeFlow 都會重新比較直接買和再談一次的成本。</p>
+<p class="en">B can deliver on day 10. You offer to wait until day 17, still four days early. After each reply, TradeFlow compares buying now with bidding again.</p>
+<p class="zh">打撲克看不到底牌，議價也看不到底價。B 從 9.50 美元一路降到 7.99 美元。你會收手，還是試著再省一點？</p>
+<p class="en">In poker, bets give clues about hidden cards. Here, price cuts give clues about B’s limit. With one bid left, would you take B’s $7.99 offer or try for a little more?</p>
 <div class="timeline">
 <article><small class="zh">第一輪　出價 → B 還價</small><small class="en">1 · Bid → B counters</small><b>$7.12 <span>→</span> $8.85</b></article>
 <article><small class="zh">第二輪　出價 → B 還價</small><small class="en">2 · Bid → B counters</small><b>$7.52 <span>→</span> $7.99</b></article>
-<article><small class="zh">第三輪　B 接受出價</small><small class="en">3 · B accepts</small><b>$7.83 <span>✓</span></b></article>
+<article><small class="zh">最後一次出價</small><small class="en">Last possible bid</small><b>$7.83 <span>?</span></b></article>
 </div>
-<p class="zh">這筆模擬訂單以每件 7.83 美元成交。貨款 783 美元，加上運費 39.74 美元和資金成本 4.38 美元，總共 <b>827.12 美元</b>。</p>
-<p class="en">B takes $7.83 per unit. The buyer pays $783 for the goods, $39.74 for freight and $4.38 for financing, bringing the simulated order to <b>$827.12</b>.</p>
-<aside><b class="zh">03　像打撲克一樣算期望值</b><b class="en">03　Playing the odds on the last bid</b>
-<p class="zh">接受每件 7.99 美元，整單成本是 843.21 美元。改出 7.83 美元，79 筆相似模擬有 72 筆成交。如果沒談成，B 和 C 的報價到期，改向 A 買要 1,005.90 美元。</p>
-<p class="en">Buying at $7.99 costs $843.21 in total. A $7.83 bid worked in 72 of 79 similar simulations. If it failed, B and C would expire and A would cost $1,005.90.</p>
-<p class="paper">(72 × $827.12 + 7 × $1,005.90) ÷ 79 ≈ <b>$842.96</b></p>
+<aside>
+<h2 class="zh">03　再談一次，值得嗎？</h2><h2 class="en">03　Is one more bid worth it?</h2>
+<p class="zh">現在買要 843.21 美元。若 B 接受 7.83 美元，整單<b class="gain">省 16.09 美元</b>。若沒談成，B 和 C 的報價都會到期，改向 A 買得<b class="loss">多花 162.69 美元</b>。</p>
+<p class="en">Buying now costs $843.21. If B accepts $7.83, you <b class="gain">save $16.09</b>. If the bid fails, quotes from B and C expire. Buying from A <b class="loss">costs $162.69 extra</b>.</p>
+<p class="zh">失手一次，約抵掉十次折扣。79 筆相似的模擬出價中，有 72 筆談成。</p>
+<p class="en">One miss wipes out about ten discounts. Sellers accepted 72 of 79 similar simulated bids.</p>
+<div class="paper">
+<p>(72 × $827.12 + 7 × $1,005.90) ÷ 79 ≈ <b>$842.96</b></p>
+<p class="zh">再談平均只省 0.25 美元。少成功一次，平均要花 845.22 美元，直接買更划算。</p>
+<p class="en">Bidding saves $0.25 on average. With 71 deals, it costs $845.22 on average. Buying now wins.</p>
+</div>
 <div class="interactive">
 <div class="row">
-<label for="wins"><span class="zh">假設 79 次裡成交幾次？</span><span class="en">How many deals in 79 tries?</span> <output for="wins" id="count"></output></label>
+<label for="wins"><span class="zh">把 72 改成 71，看看結果</span><span class="en">Try changing 72 to 71</span> <output for="wins" id="count"></output></label>
 <button id="restore"><span class="zh">還原估計</span><span class="en">Reset estimate</span></button>
 </div>
 <input id="wins" type="range" min="0" max="79" step="1" value="72">
-<p id="formula"></p>
+<div class="compare">
+<div class="gain"><span id="accepted"></span><span id="saved"></span></div>
+<i class="gain" id="gainBar" aria-hidden="true"></i>
+<div class="loss"><span id="failed"></span><span id="extra"></span></div>
+<i class="loss" id="lossBar" aria-hidden="true"></i>
+</div>
 <p id="advice" aria-live="polite"></p>
+<details>
+<summary><span class="zh">查看平均成本的算法與機率來源</span><span class="en">Check the average cost and the odds</span></summary>
+<p class="zh">談成要 827.12 美元，沒談成就花 1,005.90 美元。把 79 次的費用加起來，再除以 79，得到每次平均要花多少，也就是期望值。</p>
+<p class="en">A deal costs $827.12. Switching costs $1,005.90. Add up the cost of 79 tries and divide by 79 to get the average, or expected cost.</p>
+<p id="formula"></p>
+<p class="zh">原本的 72 次來自價差、讓步和交期等條件相似的模擬。拖動這裡的滑桿只會改變假設的成交次數。這一步沿用原案例每天 3.50 美元的延誤成本。</p>
+<p class="en">The original 72 deals came from simulations with similar price gaps, concessions and delivery terms. This slider changes only the assumed deal count. This step uses the original $3.50 daily delay cost.</p>
+</details>
 </div>
 </aside>
-<p class="zh"><b>值得再談嗎？</b> 按原本的估計，再談一次平均只省 0.25 美元。如果 79 次裡少成交一次，平均成本就升到 845.22 美元，直接買更划算。</p>
-<p class="en"><b>Worth the risk?</b> The original estimate favors bidding by just $0.25 on average. One fewer deal in 79 raises the cost to $845.22. Buying now wins.</p>
+<p class="zh"><b>這筆訂單最後怎麼了？</b> 買方照原本的建議出價，B 接受了。貨款 783 美元，加上運費 39.74 美元和提早付款的資金成本 4.38 美元，合計 <b>827.12 美元</b>，這次省下 16.09 美元。</p>
+<p class="en"><b>What happened in the simulation?</b> The buyer followed the original recommendation and B accepted. Goods cost $783, freight $39.74 and financing $4.38. The buyer spent <b>$827.12</b> and saved $16.09 on this order.</p>
 <footer><span class="zh">模擬採購　／　買方決定是否下單</span><span class="en">Simulated purchase　/　Buyer makes the final call</span><a href="https://github.com/Fu93/tradeflow-ai">github.com/Fu93/tradeflow-ai</a></footer>
 </main>
 <script>
@@ -134,14 +167,23 @@ function update(){
 }
 function compareBid(){
   const wins=Number(el('wins').value), misses=79-wins;
-  const average=(wins*82712+misses*100590)/79;
-  const gap=84321-average;
+  const now=84321, deal=82712, fallback=100590;
+  const savings=wins*(now-deal), losses=misses*(fallback-now);
+  const scale=Math.max(savings,losses);
+  const average=(wins*deal+misses*fallback)/79;
+  const gap=now-average;
+  el('accepted').textContent=en?'Savings on '+wins+(wins===1?' deal':' deals'):wins+' 次談成，合計省下';
+  el('failed').textContent=en?'Extra cost on '+misses+(misses===1?' miss':' misses'):misses+' 次失手，合計多付';
+  el('saved').textContent=money(savings);
+  el('extra').textContent=money(losses);
+  el('gainBar').style.width=(100*savings/scale)+'%';
+  el('lossBar').style.width=(100*losses/scale)+'%';
   const rate=wins+' / 79 ('+(wins*100/79).toFixed(1)+'%)';
   el('count').value=rate;
   el('wins').setAttribute('aria-valuetext',rate);
-  el('formula').textContent='('+wins+' × $827.12 + '+misses+' × $1,005.90) ÷ 79 ≈ '+money(average);
+  el('formula').textContent='('+wins+' × '+money(deal)+' + '+misses+' × '+money(fallback)+') ÷ 79 ≈ '+money(average);
   el('advice').textContent=en?
-    (gap>0?'Bid again':'Buy now')+' to save '+money(Math.abs(gap))+' on average.':
+    (gap>0?'Bid again':'Buy now')+' to save '+money(Math.abs(gap))+' per order on average.':
     (gap>0?'再出一次價':'直接買')+'，平均能少花 '+money(Math.abs(gap))+'。';
 }
 el('wins').oninput=compareBid;

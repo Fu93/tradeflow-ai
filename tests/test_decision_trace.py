@@ -132,7 +132,8 @@ def test_browser_explains_decision_and_exports_only_observed_rounds(tmp_path):
         for _ in range(2):
             page.click("#allOptions summary")
             page.click("#constraints summary")
-            page.locator("#math details summary").first.click()
+            page.locator("#math > details summary").first.click()
+            page.locator("#math .branch details summary").first.click()
             assert page.locator("[data-rank]").count() == 25
             for width in (320, 390, 768, 1280):
                 page.set_viewport_size(dict(width=width, height=900))
@@ -146,6 +147,8 @@ def test_browser_explains_decision_and_exports_only_observed_rounds(tmp_path):
         page.click("#allOptions summary")
         assert "79 筆" in page.inner_text("#math") and "$842.96" in page.inner_text("#math")
         assert "$0.25" in page.inner_text(".proof")
+        assert "$16.09" in page.inner_text("#lastRisk")
+        assert "$162.69" in page.inner_text("#lastRisk")
         page.click("#play")
         page.select_option("#trailRound", "0")
         assert "$8.85" in page.inner_text("#evidence")

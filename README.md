@@ -1,57 +1,66 @@
 # TradeFlow AI
 
-**Why would you pay $9.50 per item when another supplier offers $9.40?**
+TradeFlow helps buyers decide **who to buy from, what to offer in exchange for a discount, and when to stop negotiating**. After each reply, it compares the options again and shows its calculations. The buyer decides whether to order.
 
-TradeFlow is a procurement assistant. It compares the full cost of each offer and suggests when to ask for a discount, offer more delivery time or accept the current price. After each reply, it weighs the options again. The buyer decides whether to order.
+[繁體中文](docs/README.zh-TW.md) · [One-page case](docs/demo/TradeFlow-EN.pdf) · [Try the numbers](docs/demo/brief.html#en) · [Play offline](docs/demo/negotiation.html) · [Watch 60 seconds](docs/demo/negotiation-lab.mp4) · [Architecture](ARCHITECTURE.md) · [MIT](LICENSE)
 
-[繁體中文](docs/README.zh-TW.md) · [One-page case](docs/demo/TradeFlow-EN.pdf) · [Play offline](docs/demo/negotiation.html) · [Watch 60 seconds](docs/demo/negotiation-lab.mp4) · [Architecture](ARCHITECTURE.md) · [MIT](LICENSE)
+## With a 91% chance of a discount, would you bid again?
 
-![You need 100 units. TradeFlow uses simulation, probability, a decision tree and expected value to compare choices. You bid $7.83 and the simulated order costs $827.12.](docs/diagrams/negotiation-en.svg)
+You need 100 units in 21 days. Three suppliers quote on this simulated order. All costs are in US dollars.
 
-## Can I check the recommendation?
+1. **Compare the whole order.** A quotes $9.40 per unit and B quotes $9.50. A would arrive five days late. Counting freight, delay and the cost of paying early, B costs $13.03 less.
+2. **Trade time for a discount.** B can deliver on day 10. You offer to wait until day 17, still four days early. After two rounds, B has come down from $9.50 to $7.99.
+3. **Decide when to stop.** Buying now costs **$843.21** in total. You have one bid left. What if you offer $7.83 per unit?
 
-**Every round shows what went into the decision.** In the [offline lab](docs/demo/negotiation.html), open **Why this move?** to compare all ranked options, follow the possible replies and see which terms were ruled out. You can revisit a previous turn or download its calculations.
-
-In the first round, bidding $7.12 has an expected cost of $859.32. Allowing $21.80 for the risk of suppliers walking away brings the score to **$881.12**. The next best bid scores $884.62. The exit allowance is a buyer assumption used for ranking. It stays off the invoice. [Recalculate a decision](docs/DECISION_TRACE.md)
-
-## Buying 100 units in 21 days
-
-In the first simulation, three suppliers quote for the same order. Start with two of them. A has the lower unit price. B can deliver sooner but wants payment up front.
-
-| Cost in USD | Supplier A | Supplier B |
+| What happens next? | Total cost | Compared with buying now |
 |---|---:|---:|
-| Price per unit | $9.40 | $9.50 |
-| Goods for 100 units | $940.00 | $950.00 |
-| Freight | $48.40 | $39.74 |
-| Other costs | $17.50 for five days late | $3.13 for paying early |
-| **Total if you buy now** | **$1,005.90** | **$992.87** |
+| B accepts your bid | $827.12 | Save $16.09 |
+| The bid fails, quotes from B and C expire, and you buy from A | $1,005.90 | Pay $162.69 more |
 
-**B costs $13.03 less.** If a late delivery cost you nothing, A would be $4.47 cheaper. [Change the cost of a delay](docs/demo/brief.html) to see when the decision flips.
+**One failed bid wipes out about ten discounts.** Sellers accepted 72 of 79 similar simulated bids. At those odds, one more bid saves just **$0.25 on average**, so TradeFlow suggests trying. Change 72 to 71 and buying now wins.
 
-## How the negotiation works
+In this simulation, B accepted. The buyer saved $16.09. On your own order, if an extra $162.69 would put you over budget, you have a good reason to take the current offer.
 
-1. **Set the limits.** You need 100 units, want delivery by day 21 and can spend up to $1,320 in cash.
-2. **Find a trade.** B can deliver on day 10. Offering delivery on day 17 gives B another week in exchange for a possible discount.
-3. **Respond to each offer.** The buyer bids $7.12 and B asks for $8.85. The buyer offers $7.52 and B drops to $7.99. B takes the third bid of $7.83.
-4. **Check the bill.** The goods cost $783. Adding $39.74 for freight and $4.38 for paying early brings this simulated order to **$827.12**.
+[Move the slider from 72 to 71](docs/demo/brief.html#en). On GitHub, select **Download raw file** and open the HTML in a browser. Both demos work offline. Use the top-right button to switch languages.
 
 ## What does poker have to do with buying?
 
-You see a poker player’s bets but their cards stay hidden. Here you see B move from $9.50 to $8.85 to $7.99. You still have to estimate how likely B is to accept $7.83 and what a failed bid would cost.
+You can see your opponent's bets, even when their cards are hidden. In a negotiation, you can see each price cut while the supplier's lowest acceptable price stays private. **TradeFlow uses those clues to estimate the odds of a deal, then checks who else you can buy from and what it would cost if the deal falls through.**
 
-1. **Simulation.** Before you start, TradeFlow simulates different suppliers and records how they respond to bids and delivery terms.
-2. **Probability.** After each reply, TradeFlow looks up similar price gaps, concessions and delivery terms to estimate the odds of acceptance, a counteroffer or an exit. For the final bid, 72 of 79 comparable simulations ended in a deal, an estimated 91.1% chance of acceptance.
-3. **Decision tree.** Trace the possible outcomes of each choice. Buying now costs $843.21. Success costs $827.12, saving $16.09. If B declines, the quotes from B and C expire. Buying from A then costs $1,005.90, an extra $162.69.
-4. **Expected value.** Weight each outcome by how often it occurs. The estimated cost of bidding is **(72 × 827.12 + 7 × 1,005.90) ÷ 79 ≈ $842.96**. That beats buying now by just $0.25. At 71 successes instead of 72, the average rises to $845.22 and buying now wins. [Try changing the odds](docs/demo/brief.html).
+![You need 100 units. TradeFlow uses simulation, probability, a decision tree and expected value to compare choices. You bid $7.83 and the simulated order costs $827.12.](docs/diagrams/negotiation-en.svg)
 
 <details>
-<summary>How does the software choose a bid?</summary>
+<summary>How do four ideas turn into a $0.25 advantage?</summary>
 
-The planner first rules out options that break budget or contract limits. Earlier turns also allow a counteroffer. The [planner](src/engine/exchange.py) looks ahead one more bid, accounts for the risk of losing suppliers and recalculates after each reply. The [response tables](src/engine/response_table.py) and [last-round estimates](src/engine/closing.py) run locally without a language model. The offline demo lets you replay decisions that the Python planner calculated in advance.
+1. **Simulation.** Model how different suppliers respond to bids and delivery dates. Save the results in tables.
+2. **Probability.** Look up bids with similar price gaps, concessions and delivery terms. In this group, 72 of 79 succeeded, giving an estimated 91.1% chance of acceptance.
+3. **Decision tree.** List what you can do if the supplier accepts, counters or leaves. Here a counter would arrive as B's quote expires. The two outcomes are closing with B or buying from A.
+4. **Expected value.** Apply those odds to this order. With 72 deals and seven purchases from A, the average cost is (72 × $827.12 + 7 × $1,005.90) ÷ 79 ≈ **$842.96**. That is about **$0.25** below the current $843.21.
+
+The $827.12 total includes $783 for goods, $39.74 for freight and $4.38 for paying early. No supplier walked away voluntarily in this group. The cost of switching after quotes expire is already included.
 
 </details>
 
-## How does planning ahead change the opening bid?
+<details>
+<summary>Why open at $7.12? Check all 25 options and their calculations</summary>
+
+Open **Delivery trade** in the [negotiation simulator](docs/demo/negotiation.html) and click **Why this ranking?** See every ranked option, the terms that were ruled out and the sample behind each estimate. You can revisit any turn and download the record.
+
+The opening bid of $7.12 has an expected cost of $859.32, including possible counters and purchases elsewhere. The buyer allows another $21.80 for the risk of suppliers walking away. That brings the score to **$881.12**, below the runner-up at $884.62. The allowance affects the ranking and stays off the invoice.
+
+The [Python planner](src/engine/exchange.py) rules out bids that break budget or contract limits, then uses [response tables](src/engine/response_table.py) and [last-round estimates](src/engine/closing.py). The offline demo replays paths the planner calculated in advance. Bidding runs without a language model. [Check the first turn](docs/DECISION_TRACE.md)
+
+</details>
+
+## Which part actually helps?
+
+We gave different versions of TradeFlow the same simulated orders and changed one part of the decision at a time.
+
+- **Planning ahead helped most.** Both versions used earlier price cuts. One assumed the buyer would buy after a counter. The other also considered bidding again. That option saved **$9.25 per order** across 2,000 standard-market orders and **$8.54** on a fresh batch. With [suppliers who rarely budged](results/poker_styles.json), savings were inconclusive and suppliers walked away more often.
+- **Past price cuts could mislead the buyer.** With both versions planning ahead, using previous concessions saved **$4.93 per order** in the first standard market and cost **$3.03 extra** in clearance.
+
+<details>
+<summary>How can planning a second bid change the first one?</summary>
 
 A supplier asks **$9.20 per unit**. Two versions of TradeFlow negotiate the same simulated order for 100 units.
 
@@ -62,7 +71,7 @@ A supplier asks **$9.20 per unit**. Two versions of TradeFlow negotiate the same
 
 **Both buyers bid once. The difference was $46.03.** Having another chance to negotiate made a lower opening bid attractive in this case. Freight and delivery terms were identical. The difference includes $0.03 in financing costs.
 
-Across 2,000 standard simulated orders, planning ahead saved **$9.25 per order** on average. On a fresh set, it saved **$8.54**. Against suppliers who rarely budged, savings were inconclusive and suppliers walked away more often. [Compare supplier responses](results/poker_styles.json)
+</details>
 
 <details>
 <summary>Do concessions help? How did fixed bids and a language model compare?</summary>
@@ -80,30 +89,18 @@ TradeFlow saved an average of $59.29 against a fixed 90% bid on the first standa
 
 </details>
 
-## Would a buyer adopt it?
+## Would it pay for itself?
 
-Start with repeat purchases where several suppliers can deliver the same product. A buyer checks the quote, compares buying now with the cost of losing the offer, and approves or declines the bid. Finance checks the final invoice, delivery and staff time against the existing process.
+Start with an item a team buys regularly from several suppliers. Record TradeFlow's recommendations alongside the usual process. Check that buyers understand the terms and risks, then run a small comparison using invoices, delivery dates and staff time.
 
-**A worked example.** At 100 orders per month, an extra minute of review at $24/hour costs $40. Add $10 in usage, $100 in fixed fees and $50 in setup allocation. The tool needs to save **$2 per order** to break even. Actual buyer time and savings still need to be measured.
+At 100 orders a month and $200 in monthly review, usage and setup costs, the team needs to save **$2 per order** to break even. The $9.25 above compares two simulated strategies. Savings against a company's current process still need to be measured.
 
-[Try the bilingual cost model and eight buyer decisions](docs/demo/buyer-pilot.html) · [Pilot plan in Chinese](docs/BUYER_PILOT.md)
+[Try the cost calculator and eight buying decisions](docs/demo/buyer-pilot.html) · [Pilot plan in Chinese](docs/BUYER_PILOT.md)
 
-## When is it worth stopping?
+## What do the other studies tell us?
 
-On a different clearance order, taking the last offer would have cost **$978.41**. TradeFlow tried one more bid. Both offers expired and the buyer paid **$1,200** for backup. Stopping one turn earlier would have saved **$221.59**.
-
-We compared two ways of negotiating on the same orders in **27,000 paired simulations across nine markets**. Compared with a conservative strategy, TradeFlow cost $1.77 less per order on average in the standard market and $0.23 more in clearance. [See the case and the full comparison](docs/NEGOTIATION_LAB.md#the-cost-of-waiting).
-
-## Try a negotiation
-
-Open the [cost comparison](docs/demo/brief.html) or [negotiation simulator](docs/demo/negotiation.html) on GitHub, select **Download raw file** and open the downloaded file in your browser. Use the top-right button to switch languages.
-
-- **Cost comparison** — Move the slider from 72 to 71 successful bids and see why the recommendation changes.
-- **Negotiation simulator** — Follow the suggested bids once, then replay the same order and pick a different time to buy.
-
-![Compare three offers and try a different delivery date](docs/screenshots/negotiation-lab.png)
-
-## Results
+- **Does seller history improve forecasts?** Adding seller history reduced prediction error by **8.09%** when estimating whether an eBay seller would accept a bid.
+- **How does TradeFlow compare with its predecessor?** The earlier version could already trade delivery time for a discount. In a separate simulation, the new version saved **$1.77 per order** in the standard market and cost **$0.23 extra** in clearance.
 
 <details>
 <summary>How we tested the strategy and the acceptance forecasts</summary>
@@ -118,7 +115,7 @@ Open the [cost comparison](docs/demo/brief.html) or [negotiation simulator](docs
 | Midpoint counters | +2.28 | +0.13 to +4.43 |
 | Clearance | -0.23 | -2.32 to +1.85 |
 
-The average cost increase in clearance missed the release threshold. The pilot keeps purchase decisions with the buyer.
+In clearance, the interval spans zero, so there was no clear winner. On [one order](docs/NEGOTIATION_LAB.md#the-cost-of-waiting), TradeFlow recommended bidding again instead of accepting a $978.41 offer. Both quotes expired. The buyer spent $1,200 on backup, an extra $221.59. Buyers retain the final decision in the pilot.
 
 [All nine markets](results/core_v38_closing.json) · [Evaluation design](docs/NEGOTIATION_LAB.md#evaluation) · [Release checks](results/core_v38_release.json)
 

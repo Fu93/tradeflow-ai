@@ -259,9 +259,13 @@ function lastBidRisk(n,a){
   const other=Math.min(cover,...n.quotes.filter(q=>q.seller!==a.seller && q.through>n.clock).map(q=>q.total));
   const condition=n.quotes.find(q=>q.seller===a.seller).through===n.clock;
   const gap=now-a.score;
+  const savings=now-a.total;
+  const upside=savings>0?t(`If accepted, you save ${money(savings)}. `,`談成可省 ${money(savings)}。`):
+    savings<0?t(`Even if accepted, you pay ${money(-savings)} more. `,`即使談成也會多花 ${money(-savings)}。`):
+    t('If accepted, you break even. ','談成跟現在買一樣貴。');
   const risk=t(condition?'If this bid fails':'If this seller exits',condition?'若這次沒談成':'若這家供應商退出');
   const warning=Math.abs(gap)<100?t(' The two scores are less than $1 apart.',' 兩個方案的評分差距不到 1 美元。'):'';
-  return `<div id="lastRisk" class="notice">${risk}${t(
+  return `<div id="lastRisk" class="notice">${upside}${risk}${t(
     `, the next purchase costs ${money(other)}, up ${money(other-now)} from buying now.`,
     `，下一輪採購要 ${money(other)}，比現在直接買多 ${money(other-now)}。`)}${warning}</div>`;
 }
@@ -281,7 +285,7 @@ function detail(n){
     <details><summary>${t('Cost breakdown and risks','成本明細與風險')}</summary>${components(a)}
     ${line(t('Score including exit risk','計入退出風險後的評分'),money(a.score))}
     <p>${a.bid?t(`The estimate uses ${a.samples.toLocaleString('en-US')} simulated bids. Other responses include counters and deadlines. Expected cost includes continuation and backup. The score adds expected supplier exits at $75 each.`,
-    `估算基於 ${a.samples.toLocaleString('en-US')} 筆模擬出價。其他回覆包含還價或到期。預期成本計入後續議價與備援，風險調整另計每次退出 $75 的預期代價。`):
+    `估計來自 ${a.samples.toLocaleString('en-US')} 筆模擬出價。「其他」包含還價或報價到期。平均成本已算進繼續談或改向別家買的費用。買方假設每失去一家供應商的代價是 $75，只用於排名。`):
     t('Immediate purchase ends the negotiation.','立即採購會結束議價。')}</p></details>
     <a class="auditlink" href="#audit">${t('Why this ranking? See all calculations ↓','為什麼這樣排名？查看完整計算 ↓')}</a>
     <button class="cta" id="play">${a.bid?t('Simulate bid','模擬出價'):t('Simulate purchase','模擬購買')}　→</button>
@@ -346,10 +350,11 @@ function breakdown(a,fee){
   const lookup=a.table+' / '+a.mode+' / ['+a.key.join(', ')+']';
   const how=a.broader_by?t(`Used a broader match after ${a.broader_by} more specific lookups had no data.`,
     `較細的 ${a.broader_by} 層查不到資料，改用較廣的分組。`):t('Used the most specific group.','使用最細的可用分組。');
-  return purchase+`<p>${t('Simulated bids','相似模擬出價')} <b>${a.samples.toLocaleString('en-US')}${t('',' 筆')}</b> ·
+  return `<b>${t('If the supplier accepts','如果對方接受出價')}</b>`+purchase+`<p>${t('Simulated bids','相似模擬出價')} <b>${a.samples.toLocaleString('en-US')}${t('',' 筆')}</b> ·
     ${t('Accepted','接受')} ${a.accepted.toLocaleString('en-US')} · ${t('Exits','退出')} ${a.walked.toLocaleString('en-US')}<br>
-    ${t('Matched on','比對條件')} · ${groupDescription(a)}<br>${how} <code>${lookup}</code></p>
-    <p><b>${t('Probability × cost of this path','回應機率 × 這條路的預期成本')}</b></p>
+    ${t('Matched on','比對條件')} · ${groupDescription(a)}<br>${how}</p>
+    <details><summary>${t('Table and group ID for verification','核對資料表與分組代碼')}</summary><code>${lookup}</code></details>
+    <p><b>${t('How each reply affects the average cost','每種回覆對平均成本的影響')}</b><br>${t('Multiply each probability by its cost, then add the results.','把每種回覆的機率乘上該情況的費用，再把結果加起來。')}</p>
     ${a.branches.map(b=>`<div class="branch"><div class="row"><span>${responseName(b)}${b.then?' → '+planName(b.then):''}</span>
       <span>${probability(b.probability)} × ${money(b.cost)} ≈ <b>${money(b.probability*b.cost)}</b></span></div>
       ${b.exits>0?`<small>${t('Exit contribution','預期退出次數')} · ${probability(b.probability)} × ${b.exits.toFixed(6)} ≈ ${(b.probability*b.exits).toFixed(6)}</small>`:''}
