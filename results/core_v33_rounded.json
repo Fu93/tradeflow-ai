@@ -1,0 +1,111 @@
+{
+  "simulation": true,
+  "regime": "rounded",
+  "seed": 3303,
+  "cases": 1000,
+  "selection": {
+    "selected": "local",
+    "training": 18000,
+    "validation": 4000,
+    "challengers": {
+      "updated": {
+        "supported": 4000,
+        "gain": {
+          "mean": -0.01647,
+          "ci95": [
+            -0.01911,
+            -0.01384
+          ]
+        }
+      },
+      "local": {
+        "supported": 3948,
+        "gain": {
+          "mean": 0.07752,
+          "ci95": [
+            0.07198,
+            0.08306
+          ]
+        }
+      }
+    }
+  },
+  "policies": {
+    "fixed": {
+      "mean": 861.402,
+      "any_walk": 211,
+      "emergency": 21,
+      "savings_vs_selected": {
+        "mean": 29.515,
+        "ci95": [
+          24.90893,
+          34.12107
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": 26.815,
+        "ci95": [
+          21.60681,
+          32.02319
+        ]
+      }
+    },
+    "frozen": {
+      "mean": 840.871,
+      "any_walk": 213,
+      "emergency": 7,
+      "savings_vs_selected": {
+        "mean": 8.984,
+        "ci95": [
+          5.9903,
+          11.9777
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": 8.159,
+        "ci95": [
+          4.15685,
+          12.16115
+        ]
+      }
+    },
+    "updated": {
+      "mean": 873.256,
+      "any_walk": 228,
+      "emergency": 69,
+      "savings_vs_selected": {
+        "mean": 41.369,
+        "ci95": [
+          34.69811,
+          48.03989
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": 41.819,
+        "ci95": [
+          34.65274,
+          48.98526
+        ]
+      }
+    },
+    "local": {
+      "mean": 831.887,
+      "any_walk": 213,
+      "emergency": 2,
+      "savings_vs_selected": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

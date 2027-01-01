@@ -746,3 +746,7 @@ V3_CUTS = (0.10, 0.55)
 
 # Rationale: bound retained public forecast menus in the offline market search.
 MARKET_CACHE_SIZE = 4096
+
+# Shadow package funding uses ACT/365 simple interest at an annual basis-point rate.
+PACKAGE_YEAR_DAYS = 365
+BASIS_POINTS_PER_UNIT = 10_000

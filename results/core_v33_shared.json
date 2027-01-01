@@ -1,0 +1,92 @@
+{
+  "simulation": true,
+  "regime": "shared",
+  "seed": 3303,
+  "cases": 1000,
+  "selection": {
+    "selected": "updated",
+    "training": 18000,
+    "validation": 4000,
+    "challengers": {
+      "updated": {
+        "supported": 3999,
+        "gain": {
+          "mean": 0.00787,
+          "ci95": [
+            0.0055,
+            0.01025
+          ]
+        }
+      },
+      "local": {
+        "supported": 3980,
+        "gain": {
+          "mean": 0.00617,
+          "ci95": [
+            0.00377,
+            0.00856
+          ]
+        }
+      }
+    }
+  },
+  "policies": {
+    "fixed": {
+      "mean": 870.588,
+      "any_walk": 211,
+      "emergency": 24,
+      "savings_vs_selected": {
+        "mean": 2.286,
+        "ci95": [
+          -1.86182,
+          6.43382
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": -3.564,
+        "ci95": [
+          -8.66718,
+          1.53918
+        ]
+      }
+    },
+    "frozen": {
+      "mean": 869.714,
+      "any_walk": 236,
+      "emergency": 19,
+      "savings_vs_selected": {
+        "mean": 1.412,
+        "ci95": [
+          -0.79143,
+          3.61543
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": 0.812,
+        "ci95": [
+          -1.90255,
+          3.52655
+        ]
+      }
+    },
+    "updated": {
+      "mean": 868.302,
+      "any_walk": 246,
+      "emergency": 22,
+      "savings_vs_selected": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

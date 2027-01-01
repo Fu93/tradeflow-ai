@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 from math import isfinite
@@ -163,10 +164,12 @@ class Coordinator:
         walk_cost: float,
         update: bool = True,
         midpoint_band: float | None = None,
+        unit_cost: Callable[[str, int], float] | None = None,
     ):
         if type(depth) is not int or not 1 <= depth <= V3_DEPTH or not isfinite(walk_cost) or walk_cost < 0:
             raise ValueError("Invalid horizon or exit cost")
         self.depth, self.walk_cost = depth, walk_cost
+        self.unit_cost = unit_cost
         if midpoint_band is not None and not 0 <= midpoint_band <= ONE_HALF:
             raise ValueError("Invalid midpoint tolerance")
         self.midpoint_band = midpoint_band
@@ -192,16 +195,33 @@ class Coordinator:
     def rank(self, market: Market) -> list[Choice]:
         return self._rank(market, self.depth)
 
+    def _cost(self, seller: str, price: int) -> float:
+        return self.unit_cost(seller, price) if self.unit_cost else price
+
+    def purchase(self, market: Market) -> Choice:
+        if self.unit_cost is None:
+            move = market.buy()
+            return Choice(move, move.price, 0, move.price)
+        best = Choice(Move(None, market.emergency), market.emergency, 0, market.emergency)
+        for q in market.quotes:
+            if q.local.ask <= market.ceiling:
+                cost = self._cost(q.seller, q.local.ask)
+                if cost < best.cost:
+                    best = Choice(Move(q.seller, q.local.ask), cost, 0, cost)
+        return best
+
     def _rank(self, market: Market, depth: int) -> list[Choice]:
-        buy = market.buy()
-        choices = [Choice(buy, buy.price, 0, buy.price)]
+        choices = [self.purchase(market)]
         if market.clock == V3_DEPTH:
             return choices
         leaf = depth == 1 or market.clock + 1 == V3_DEPTH
         for q in market.quotes:
             others = tuple(r for r in market.quotes if r.seller != q.seller and r.through > market.clock)
             keep = q.through > market.clock
-            outside = min((r.local.ask for r in others), default=market.emergency)
+            outside = min(
+                (self._cost(r.seller, r.local.ask) for r in others if r.local.ask <= market.ceiling),
+                default=market.emergency,
+            )
             outside = min(outside, market.emergency)
             lost_cost, lost_walks = float(outside), 0.0
             if not leaf and others:
@@ -210,7 +230,7 @@ class Coordinator:
                 lost_cost, lost_walks = best.cost, best.walks
             for price, f, counters in self.menu(q.local):
                 move = Move(q.seller, price, True)
-                cost, walks = f.accept * price, f.walk
+                cost, walks = f.accept * self._cost(q.seller, price), f.walk
                 # Failed bids include expiry and final refusal. Only walks pay an exit penalty.
                 failed = 1 - f.accept - (sum(p for p, _ in counters) if keep else 0)
                 cost += failed * lost_cost
@@ -218,7 +238,9 @@ class Coordinator:
                 if keep:
                     for prob, ask in counters:
                         if leaf:
-                            cost += prob * min(ask, outside)
+                            cost += prob * (
+                                min(self._cost(q.seller, ask), outside) if ask <= market.ceiling else outside
+                            )
                         else:
                             best = self._rank(market.advance(move, ask), depth - 1)[0]
                             cost += prob * best.cost

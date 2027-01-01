@@ -110,12 +110,12 @@ class Result:
         return self.cost + EXIT_COST * self.walks
 
 
-def play(case: World, buyer: Buyer) -> Result:
+def play(case: World, buyer: Buyer, *, terminal: Buyer = Market.buy) -> Result:
     board = case.initial
     trace: list[tuple[Move, str, int | None]] = []
     walks = 0
     while True:
-        move = board.buy() if board.clock == 3 else buyer(board)
+        move = terminal(board) if board.clock == 3 else buyer(board)
         q = board.check(move)
         if q is None or not move.bid:
             trace.append((move, "cover" if q is None else "accept", None))

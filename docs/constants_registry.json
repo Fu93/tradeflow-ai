@@ -1116,6 +1116,16 @@
       "category": "d",
       "justification": "Projected modest and substantial cuts as fractions of the bid gap."
     },
+    "PACKAGE_YEAR_DAYS": {
+      "value": 365,
+      "category": "d",
+      "justification": "The offline order valuation uses an ACT/365 fixed day-count convention."
+    },
+    "BASIS_POINTS_PER_UNIT": {
+      "value": 10000,
+      "category": "c",
+      "justification": "One basis point equals one hundredth of one percent of the principal."
+    },
     "MARKET_CACHE_SIZE": {
       "value": 4096,
       "category": "n",

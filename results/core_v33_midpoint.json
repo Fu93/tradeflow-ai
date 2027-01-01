@@ -1,0 +1,112 @@
+{
+  "simulation": true,
+  "regime": "midpoint",
+  "seed": 3303,
+  "cases": 1000,
+  "selection": {
+    "selected": "local",
+    "training": 18000,
+    "validation": 4000,
+    "challengers": {
+      "updated": {
+        "supported": 4000,
+        "gain": {
+          "mean": -0.01598,
+          "ci95": [
+            -0.0187,
+            -0.01327
+          ]
+        }
+      },
+      "local": {
+        "supported": 3952,
+        "gain": {
+          "mean": 0.08093,
+          "ci95": [
+            0.07523,
+            0.08663
+          ]
+        }
+      }
+    },
+    "standard_before_shift": "updated"
+  },
+  "policies": {
+    "fixed": {
+      "mean": 861.614,
+      "any_walk": 211,
+      "emergency": 21,
+      "savings_vs_selected": {
+        "mean": 28.734,
+        "ci95": [
+          24.10326,
+          33.36474
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": 24.909,
+        "ci95": [
+          19.61471,
+          30.20329
+        ]
+      }
+    },
+    "frozen": {
+      "mean": 840.893,
+      "any_walk": 213,
+      "emergency": 7,
+      "savings_vs_selected": {
+        "mean": 8.013,
+        "ci95": [
+          4.90137,
+          11.12463
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": 6.063,
+        "ci95": [
+          1.79968,
+          10.32632
+        ]
+      }
+    },
+    "updated": {
+      "mean": 871.463,
+      "any_walk": 228,
+      "emergency": 68,
+      "savings_vs_selected": {
+        "mean": 38.583,
+        "ci95": [
+          31.95676,
+          45.20924
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": 37.908,
+        "ci95": [
+          30.74826,
+          45.06774
+        ]
+      }
+    },
+    "local": {
+      "mean": 832.88,
+      "any_walk": 223,
+      "emergency": 5,
+      "savings_vs_selected": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "score_gain_vs_selected": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  }
+}

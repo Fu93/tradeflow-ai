@@ -71,6 +71,8 @@ compatibility surface only, not an internal dependency, which is what makes
 | `src/web/`, `extension/` | Dashboard and Chrome extension (v1 demo surface) |
 | `src/engine/v3.py` | Experimental public state, range updates and multi-round search. No I/O or simulator imports. See [Core v3](docs/CORE_V3.md). |
 | `src/engine/adaptive.py` | Public bid observations, response forecasts and risk-adjusted search. Shares the v3 state and legal actions. |
+| `src/engine/packages.py` | Order feasibility and economic cost per required unit. No desk dependencies. |
+| `src/sim/shadow_pilot.py`, `response_selection.py`, `field_audit.py`, `drift.py`, `pilot*.py` | [Core v3.3](docs/CORE_V33.md) offline evaluations and optional read-only desk adapter. Separate from the live quote reader in `src/desk/shadow.py`. |
 | `src/engine/market.py` | Single-award market, public beliefs and joint planning. No private simulator data or I/O. |
 | `src/sim/market*.py`, `league.py` | Offline multi-supplier world, model pilot, reports and population experiments. See [Core v3.2](docs/CORE_V32.md). |
 | `src/sim/adaptive*.py`, `observed.py` | Offline synthetic experiments and an isolated historical prediction audit. The audit fits and scores separate episodes, without synthetic training rows. |
@@ -79,7 +81,7 @@ compatibility surface only, not an internal dependency, which is what makes
 
 ## Rules for future changes
 
-1. Keep live negotiation logic in the v2 core. Experimental multi-round logic belongs in `src/engine/v3.py`, `src/engine/adaptive.py` and `src/engine/market.py`. Keep all three independent of `src/sim/`.
+1. Keep live negotiation logic in the v2 core. Experimental multi-round logic belongs in `src/engine/v3.py`, `src/engine/adaptive.py`, `src/engine/market.py` and `src/engine/packages.py`. Keep all four independent of `src/sim/`.
 2. Bug fixes in v1 behavior stay in `src/legacy/` (the shim makes them
    visible through `src.engine` automatically).
 3. Do not "clean up" the shims by deleting `src/legacy/` — that deletes
