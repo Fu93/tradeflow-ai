@@ -73,7 +73,7 @@ def reply(case, name, q, seed, i, wave, mode):
     return respond(q, private, rng, mode)
 
 
-def play(case, book, models, seed, index, modes, version, eligible, channel):
+def play(case, book, models, seed, index, modes, version, eligible, channel) -> Game:
     base, tables, _ = models
     records: tuple[Record, ...] = ()
     if version == "v35":

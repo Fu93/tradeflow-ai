@@ -83,7 +83,7 @@ def stream(models, seed, mode, n=N):
         )
         if seed == SEEDS.start and mode in ("mixed", "coherent", "standard"):
             row["records"] = [asdict(r) for r in chosen.records]
-            row["path"] = describe(case, chosen, ISSUES)
+            row["path"] = describe(case, chosen.result, ISSUES)
         yield row
 
 
