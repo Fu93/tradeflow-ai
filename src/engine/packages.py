@@ -67,16 +67,18 @@ class Order:
         ):
             raise ValueError("Invalid purchase mandate")
 
-    def cost(self, terms: Terms, price: int) -> Cost:
-        natural(price)
+    def cost(self, terms: Terms, price: int, *, credit_day: int = 0) -> Cost:
+        natural(price, credit_day)
         units = max(self.quantity, terms.moq)
         goods = units * price
         cash = goods + terms.freight
         if not price or cash > self.budget or units > self.max_units or terms.lead_days > self.latest_days:
             raise ValueError("Package exceeds mandate")
-        # ACT/365 simple carrying charge until receipt. Round up once per order.
+        # ACT/365 through receipt or the forfeited credit date, whichever is later.
         denominator = PACKAGE_YEAR_DAYS * BASIS_POINTS_PER_UNIT
-        funding = -(-(goods * self.annual_bps * max(0, terms.lead_days - terms.pay_day)) // denominator)
+        funding = -(
+            -(goods * self.annual_bps * max(0, max(terms.lead_days, credit_day) - terms.pay_day)) // denominator
+        )
         delay = self.late_per_day * max(0, terms.lead_days - self.target_days)
         return Cost(units, cash, funding, delay, self.quantity)
 

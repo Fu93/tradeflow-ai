@@ -1,0 +1,76 @@
+{
+  "offline": true,
+  "model_source": "synthetic",
+  "clock": 0,
+  "excluded": [],
+  "best": {
+    "action": "bid",
+    "seller": "A",
+    "price": 795,
+    "terms": [
+      "delivery"
+    ],
+    "expected_cost_per_required_unit": 906.2593,
+    "expected_exits": 0.3139,
+    "score": 929.8055,
+    "units": 100,
+    "pay_day": 0,
+    "lead_days": 20,
+    "cash_if_accepted": 79900,
+    "funding": 523,
+    "delay": 0,
+    "total_if_accepted": 80423
+  },
+  "immediate": {
+    "action": "buy",
+    "seller": "B",
+    "price": 950,
+    "terms": [],
+    "expected_cost_per_required_unit": 1035.76,
+    "expected_exits": 0,
+    "score": 1035.76,
+    "units": 100,
+    "pay_day": 30,
+    "lead_days": 27,
+    "cash_if_accepted": 101476,
+    "funding": 0,
+    "delay": 2100,
+    "total_if_accepted": 103576
+  },
+  "best_bid_by_bundle": [
+    {
+      "action": "bid",
+      "seller": "A",
+      "price": 795,
+      "terms": [
+        "delivery"
+      ],
+      "expected_cost_per_required_unit": 906.2593,
+      "expected_exits": 0.3139,
+      "score": 929.8055,
+      "units": 100,
+      "pay_day": 0,
+      "lead_days": 20,
+      "cash_if_accepted": 79900,
+      "funding": 523,
+      "delay": 0,
+      "total_if_accepted": 80423
+    },
+    {
+      "action": "bid",
+      "seller": "C",
+      "price": 800,
+      "terms": [],
+      "expected_cost_per_required_unit": 912.2528,
+      "expected_exits": 0.2839,
+      "score": 933.5469,
+      "units": 100,
+      "pay_day": 15,
+      "lead_days": 29,
+      "cash_if_accepted": 81282,
+      "funding": 369,
+      "delay": 2800,
+      "total_if_accepted": 84451
+    }
+  ]
+}

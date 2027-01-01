@@ -8,6 +8,8 @@ Compare supplier quotes and draft a counteroffer in the supplier’s language. T
 
 ## Core v3 negotiation arena
 
+**Core v3.4** negotiates price together with quantity, payment timing and delivery. Run `python -m src.sim.exchange_demo --slack-only` for a constrained example or `python -m src.sim.exchange_html > exchange.html` for the standalone replay. [Read the paired tests and failure cases](docs/CORE_V34.md).
+
 **Core v3.3** evaluates confirmed order terms and can record a separate shadow recommendation from a read-only desk snapshot. Run `python -m src.sim.shadow_pilot demo` or build the interactive report with `python -m src.sim.pilot_html > tradeflow.html`. [Historical and simulated results, limits and pilot guide](docs/CORE_V33.md).
 
 **Core v3.2** adds three competing suppliers, expiring quotes, buyer and seller strategy populations and a new local model pilot. Run `python -m src.sim.market_demo` offline. [Review the results and replay the 40 model cases](docs/CORE_V32.md) or [read the research plan](docs/CORE_V32_RESEARCH.md).
