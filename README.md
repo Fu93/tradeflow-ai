@@ -8,6 +8,8 @@ Compare supplier quotes and draft a counteroffer in the supplier’s language. T
 
 ## Core v3 negotiation arena
 
+**Core v3.6** prices each question and monitors repeated unverified discount claims. Run `python -m src.sim.inquiry_demo` or `python -m src.sim.inquiry_html > inquiry.html`. [Review fee sensitivity, paired losses and undetected misrepresentation](docs/CORE_V36.md).
+
 **Core v3.5** learns supplier priorities from non-binding comparisons before the bid clock starts. Run `python -m src.sim.intel_demo --answers data/eval/core_v35_answers.json` or `python -m src.sim.intel_html > intel.html`. [See simulated savings, equal-access controls and missed safety gates](docs/CORE_V35.md).
 
 **Core v3.4** negotiates price together with quantity, payment timing and delivery. Run `python -m src.sim.exchange_demo --slack-only` for a constrained example or `python -m src.sim.exchange_html > exchange.html` for the standalone replay. [Read the paired tests and failure cases](docs/CORE_V34.md).

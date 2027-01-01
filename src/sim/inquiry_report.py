@@ -35,6 +35,7 @@ def summarize(rows):
             protected=paired(rows, "protected35", "protected36"),
             protected_vs34=paired(rows, arm="protected36"),
             high_fee_vs34=paired(rows, arm="pricey", fee=2),
+            high_fee_vs35=paired(rows, "active", "pricey", fee=2),
             unchanged_high_fee_vs34=paired(rows, arm="new", fee=2),
         )
     return dict(

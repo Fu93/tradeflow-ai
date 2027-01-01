@@ -6,7 +6,7 @@ from copy import copy
 from dataclasses import dataclass
 from math import exp, isfinite
 
-from src.config.heuristics import BASIS_POINTS_PER_UNIT
+from src.config.heuristics import BASIS_POINTS_PER_UNIT, ONE_HALF
 from src.engine.exchange import ISSUES, Book, Bundle, Decision, Negotiator, Position, Proposal, Responses
 from src.engine.intel import Informed, Observation, Question
 from src.engine.market import Quote
@@ -122,7 +122,7 @@ def assess(option: Option, rules: Rules, channel: Channel, answers: tuple[str, .
         if style == "always":
             return 1.0
         if style == "random":
-            return 1 / 2
+            return ONE_HALF
         x = ((band.strong if high else band.weak) - cut) / rules.scale
         prob = 1 / (1 + exp(-abs(x)))
         return rules.lapse / 2 + (1 - rules.lapse) * (prob if x >= 0 else 1 - prob)
