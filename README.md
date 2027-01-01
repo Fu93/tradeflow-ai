@@ -6,7 +6,7 @@ TradeFlow is a procurement assistant. It compares the full cost of each offer an
 
 [繁體中文](docs/README.zh-TW.md) · [One-page case](docs/demo/TradeFlow-EN.pdf) · [Play offline](docs/demo/negotiation.html) · [Watch 60 seconds](docs/demo/negotiation-lab.mp4) · [Architecture](ARCHITECTURE.md) · [MIT](LICENSE)
 
-![TradeFlow checks quotes against buyer requirements, estimates supplier responses and weighs the next bid. The buyer decides whether to purchase or negotiate again.](docs/diagrams/negotiation-en.svg)
+![You need 100 units. TradeFlow uses simulation, probability, a decision tree and expected value to compare choices. You bid $7.83 and the simulated order costs $827.12.](docs/diagrams/negotiation-en.svg)
 
 ## Buying 100 units in 21 days
 
@@ -33,9 +33,10 @@ In the first simulation, three suppliers quote for the same order. Start with tw
 
 You see a poker player’s bets but their cards stay hidden. Here you see B move from $9.50 to $8.85 to $7.99. You still have to estimate how likely B is to accept $7.83 and what a failed bid would cost.
 
-1. **Estimate the odds.** The Python planner looks up simulated negotiations with similar price gaps, concessions and delivery terms. For the final bid, 72 of 79 comparable simulations ended in a deal, an estimated 91.1% chance of acceptance.
-2. **Price both outcomes.** Buying now costs $843.21. Success costs $827.12, saving $16.09. If B declines, the quotes from B and C expire. Buying from A then costs $1,005.90, an extra $162.69.
-3. **Compare expected costs.** Across those possible outcomes, bidding averages **(72 × 827.12 + 7 × 1,005.90) ÷ 79 ≈ $842.96**. That beats buying now by just $0.25. At 71 successes instead of 72, the average rises to $845.22 and buying now wins. [Try changing the odds](docs/demo/brief.html).
+1. **Simulation.** Before you start, TradeFlow simulates different suppliers and records how they respond to bids and delivery terms.
+2. **Probability.** After each reply, TradeFlow looks up similar price gaps, concessions and delivery terms to estimate the odds of acceptance, a counteroffer or an exit. For the final bid, 72 of 79 comparable simulations ended in a deal, an estimated 91.1% chance of acceptance.
+3. **Decision tree.** Trace the possible outcomes of each choice. Buying now costs $843.21. Success costs $827.12, saving $16.09. If B declines, the quotes from B and C expire. Buying from A then costs $1,005.90, an extra $162.69.
+4. **Expected value.** Weight each outcome by how often it occurs. The estimated cost of bidding is **(72 × 827.12 + 7 × 1,005.90) ÷ 79 ≈ $842.96**. That beats buying now by just $0.25. At 71 successes instead of 72, the average rises to $845.22 and buying now wins. [Try changing the odds](docs/demo/brief.html).
 
 <details>
 <summary>How does the software choose a bid?</summary>

@@ -160,3 +160,34 @@ def test_buyer_brief_compares_the_first_two_quotes_offline():
             page.click("#restore")
             page.click("#language")
         browser.close()
+
+
+@pytest.mark.parametrize("language", ["zh-TW", "en"])
+def test_buyer_journey_diagram_matches_negotiation(language):
+    from xml.etree import ElementTree
+
+    diagram = Path(f"docs/diagrams/negotiation-{language}.svg")
+    root = ElementTree.parse(diagram).getroot()
+    content = " ".join(t.text or "" for t in root.iter("{http://www.w3.org/2000/svg}text"))
+    for concept in ("Simulation", "Probability", "Decision Tree", "Expected Value"):
+        assert concept in content
+    if language == "zh-TW":
+        for concept in ("模擬運算", "機率估計", "決策樹", "期望值"):
+            assert concept in content
+
+    nodes = build(*EXAMPLES[0])["nodes"]
+    node = nodes[0]
+    for _ in range(2):
+        bid = node["actions"][node["pick"]]
+        assert bid["outcome"] == "counter"
+        assert f"${bid['price'] / 100:.2f}" in content
+        assert f"${bid['reply'] / 100:.2f}" in content
+        node = nodes[bid["next"]]
+    bid = node["actions"][node["pick"]]
+    assert bid["outcome"] == "deal"
+    now = min(q["total"] for q in node["quotes"])
+    backup = min(q["total"] for q in node["quotes"] if q["through"] > node["clock"])
+    for amount in (bid["price"], bid["total"], now, backup, bid["expected"], now - bid["expected"], backup - now):
+        assert f"${amount / 100:,.2f}" in content
+    for chance in (bid["deal"], 1 - bid["deal"]):
+        assert f"{chance:.1%}" in content
