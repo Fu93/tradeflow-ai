@@ -4,6 +4,51 @@ from datetime import datetime, timezone
 from html import escape
 
 
+def market_note(info):
+    names = {"rc2": "RC2", "hold": "很少讓步", "clearance": "清庫存", "rounded": "接近對半"}
+    outcomes = {
+        "deal": "成交",
+        "walk": "退出",
+        "small": "小幅讓步",
+        "partial": "部分讓步",
+        "split": "接近對半",
+        "large": "讓步過半",
+        "stall": "維持原價",
+    }
+    why = {
+        "few": "可用回覆太少",
+        "weak": "沒有足夠證據顯示市場改變",
+        "mixed": "幾種解釋太接近",
+        "supported": "同類回覆持續出現，達到切換門檻",
+        "patient": "對方可能只是有耐心，目前無法確定他們堅持高價",
+    }[info["reason"]]
+    order = ("hold", "clearance", "rounded")
+    scores = "、".join(f"{names[k]} {info['scores'][k]:+.2f}" for k in order)
+    scores += f"、耐心等待 {info['patient']:+.2f}"
+    lines = []
+    for i, (obs, step) in enumerate(zip(info["history"], info["steps"], strict=True), 1):
+        if obs is None:
+            lines.append(f"<li>第 {i} 筆沒有可用的首次回覆，不加分。</li>")
+            continue
+        mode, gap, event = obs
+        terms = "原交期" if mode == "price" else "延後交期"
+        probs = "、".join(f"{p:.2%}" for p in step["probabilities"])
+        points = "、".join(f"{v:+.2f}" for v in step["points"])
+        lines.append(f"<li>{terms}，要求折扣約 {gap}%，{outcomes[event]}。機率 {probs}，分數 {points}。</li>")
+    return (
+        f"<h2>本單採用 {names[info['selected']]} 模型</h2><p>{why}。"
+        f"最近 {len(info['history'])} 筆中有 {info['usable']} 筆可用。{scores}。</p>"
+        f"<details><summary>市場判斷怎麼算？</summary><p>最多保留 {info['window']} 筆已結束的訂單，"
+        f"至少要有 {info['minimum']} 次可用回覆。最高分必須超過 {info['threshold']}，"
+        f"且領先第二名至少 {info['lead']} 分。"
+        f"若判斷為很少讓步，還要領先耐心等待至少 {info['lead']} 分。耐心等待只供核對，不用來定價。"
+        "本單結束前模型固定，每次收到新報價仍會重算出價。</p>"
+        "<p>以下依序列出一般、很少讓步、清庫存、接近對半、耐心等待五種模擬市場出現該回覆的機率。"
+        f"後四者各自除以一般市場的機率，取自然對數，每筆限制在正負 {info['clip']} 分內再加總。</p>"
+        f"<ol>{''.join(lines)}</ol></details>"
+    )
+
+
 def confidence_note(info):
     title = {
         "reader": "採用讀牌",
@@ -255,6 +300,9 @@ def render(data):
             "partial": "部分讓步",
             "large": "讓步超過一半",
         }
+        if d["strategy"] == "stream":
+            strategy = "市場變化試算"
+            note += market_note(d["market"])
         if d["strategy"] == "adaptive":
             strategy = "逐筆檢查讀牌"
             note += confidence_note(d["confidence"])
@@ -269,7 +317,9 @@ def render(data):
             note += (
                 f"<p><strong>{escape(seat)}</strong>　" + (" → ".join(moves) or "還沒有回覆，先參考整體樣本。") + "</p>"
             )
-        if d["strategy"] in ("reader", "adaptive"):
+        if d["strategy"] == "stream":
+            note += "<p>前面訂單的首輪回覆用來選模型，本單的讓價紀錄用來估計下一步。</p>"
+        elif d["strategy"] in ("reader", "adaptive"):
             note += (
                 "<p>價差是原價減我方出價。只看這筆訂單，對半分價差單獨計算。"
                 "相似樣本不足 60 筆就擴大分組。相似組權重為筆數除以（筆數＋100），其餘用整體樣本。"

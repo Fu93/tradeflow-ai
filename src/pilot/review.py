@@ -158,7 +158,13 @@ def prepare(snap: dict, plan: dict, now: int, *, demo: bool = False):
     return Position(selected, board, locks, timing), packages.order, excluded
 
 
-def response_model(strategy):
+def response_model(strategy, market=None):
+    if strategy == "stream":
+        if market is None:
+            raise ValueError("Open stream orders through MarketSession")
+        return market.model()
+    if market is not None:
+        raise ValueError("Market history requires the stream strategy")
     if strategy == "adaptive":
         return ConfidenceMenus()
     if strategy not in ("rc2", "reader", "ev"):
@@ -184,9 +190,9 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
     )
 
 
-def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, *, strategy="rc2") -> dict:
+def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, *, strategy="rc2", market=None) -> dict:
     """Price the confirmed public position. Replay has no desk or wall clock dependency."""
-    menu = response_model(strategy)
+    menu = response_model(strategy, market)
     ranked = Negotiator(menu, exit_cost).rank(pos)
     board = pos.board
 
@@ -275,6 +281,10 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, 
         extra.update(strategy=strategy, profiles={q.seller: profile(q.local) for q in board.quotes})
     if isinstance(menu, ConfidenceMenus):
         extra["confidence"] = confidence_for(menu, pos, best.proposal)
+    trace = audit(pos, order, menu, exit_cost, ranked)
+    if market is not None:
+        extra["market"] = market.explain()
+        trace["inputs"].update(strategy="stream", market_history=market.explain()["history"])
     return dict(
         **extra,
         version=VERSION + "-timed" if pos.timing else VERSION,
@@ -289,7 +299,7 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, 
         suggestion=suggestion,
         immediate=explain(direct),
         forecast=forecast,
-        audit=audit(pos, order, menu, exit_cost, ranked),
+        audit=trace,
         expected_cost=round(best.expected * order.quantity),
         expected_exits=round(best.exits, 5),
         quotes={

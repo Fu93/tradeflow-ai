@@ -65,6 +65,12 @@ The experimental agent checks whether past concessions helped predict similar re
 
 Across two fresh batches, it saved $7.48 and $6.50 per order against RC2 in clearance markets. In ordinary markets it cost $2.20 and $0.54 more than RC2. **It did not consistently beat both RC2 and the average-rate agent.** [Try seven scenarios](docs/demo/confidence.html) · [See the paired results](docs/CONFIDENCE.md) · [Check the method](docs/CONFIDENCE_PROTOCOL.md)
 
+### What if the market changes?
+
+A small price cut can come from a firm seller or a patient one. An experimental buyer checks the last 24 completed orders for evidence of a change. Testing the patient explanation reduced mistaken switches to the firm-seller model from **401 to 23 across 2,048 simulated orders**.
+
+The updated buyer beat RC2 in both batches when sellers shifted together toward firm pricing, clearance or midpoint bargaining. With firm and patient suppliers mixed together, it spent $1.44 and $1.65 more per order than RC2. RC2 remains the default. [Replay 128 orders](docs/demo/drift.html) · [See the evidence](docs/DRIFT.md) · [Study protocol](docs/DRIFT_PROTOCOL.md)
+
 ## Which part actually helps?
 
 We gave different versions of TradeFlow the same simulated orders and changed one part of the decision at a time.

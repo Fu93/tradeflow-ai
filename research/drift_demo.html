@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TradeFlow ｜ 市場變了，策略何時跟著變？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f2;color:#153349;font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e41;border-top:5px solid #32c9a3;color:#fff}header div,main{max-width:940px;margin:auto;padding:24px 5%}
+header small{color:#71e9c4;font-weight:bold;letter-spacing:.1em}h1{font-size:clamp(1.45rem,4vw,2.1rem);margin:.25em 0}h2{font-size:1.2rem;margin:.15em 0 .55em}
+p{margin:.4em 0}button,select{font:inherit;font-weight:600;color:#16405b;background:#fff;border:1px solid #c4d3d4;border-radius:7px;padding:7px 12px;cursor:pointer}
+select{max-width:100%}nav,.tools,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between}.tools{justify-content:center;margin-bottom:12px}.legend{font-size:.85rem;justify-content:center}
+article,details,.track{background:white;border:1px solid #d6dedc;border-radius:14px;padding:18px;margin:16px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid article{margin:0}
+.parts{display:grid;grid-template-columns:1fr 2fr 1fr;text-align:center;font-size:.82rem;gap:2px}
+.parts span{background:#edf2f3;padding:5px 0}.parts span:nth-child(2){background:#fbead0}
+#bar{display:flex;height:30px;margin:6px 0}#bar span{flex:1}#bar .active{outline:2px solid #071726;outline-offset:2px;z-index:1}
+.rc2{background:#b2c6ce}.hold{background:#c76a28}.clearance{background:#008573}.rounded{background:#6955b5}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px}
+input{width:100%;accent-color:#007b68;margin:10px 0 14px;cursor:pointer}
+strong,#choice{color:#006953}#choice{font-size:1.6rem;font-weight:700}#note{border-left:3px solid #038671;padding:5px 12px;background:#eef8f4}
+.line{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid #e8eeee}
+small,footer{color:#4e6774}summary{cursor:pointer;font-weight:650}footer{font-size:.9rem}ol{padding-left:26px}li{padding:3px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}article,details,.track{padding:13px}.parts{font-size:.75rem}.tools button{padding:6px 9px}}
+</style>
+<header><div><small>TRADEFLOW　/　採購模擬研究</small>
+<h1>市場變了，策略何時跟著變？</h1>
+<p>重播 128 筆採購。你看得到市場何時改變，Agent 只能根據已結束的訂單判斷。</p>
+</div></header>
+<main>
+<nav><label for="mode"><b>第 33 至 96 筆的市場</b></label>
+<select id="mode">
+<option value="hold">很少讓步</option><option value="patient">有耐心，願意等</option>
+<option value="clearance">清庫存</option><option value="rounded">習慣對半還價</option>
+<option value="mixed">有耐心與很少讓步混合</option><option value="rapid">每四筆反轉</option>
+<option value="standard">維持一般市場</option>
+</select></nav>
+<section class="track">
+<div class="parts"><span>一般</span><span id="phase"></span><span>回到一般</span></div>
+<div id="bar" aria-hidden="true"></div>
+<div class="legend"><span><i class="rc2"></i>RC2</span><span><i class="hold"></i>很少讓步</span><span><i class="clearance"></i>清庫存</span><span><i class="rounded"></i>接近對半</span></div>
+<input type="range" min="1" max="128" value="64" id="step" aria-label="選擇訂單">
+<div class="tools"><button id="prev" aria-label="上一筆">−</button><b id="index"></b><button id="next" aria-label="下一筆">＋</button><button id="change">下一次切換</button></div>
+<small>上排是模擬設定，色帶是實際選用的模型。拖動滑桿或逐筆查看。</small>
+</section>
+<div class="grid" aria-live="polite">
+<article><h2>出價前的判斷</h2><div id="choice"></div><p id="note"></p><p id="compare"></p>
+<small id="used"></small><div id="scores"></div></article>
+<article><h2>成交或改買後的整單成本</h2><div id="costs"></div><p id="difference"></p><p id="reply"></p>
+<small>這筆的首輪回覆會在結單後加入下次判斷。直接購買或缺少有效資料不加分。</small></article>
+</div>
+<details><summary>當時有哪些證據？</summary>
+<p>只看最近 24 筆已結束訂單。依交期和要求的折扣，比較各類市場出現同一回覆的機率。各自除以一般市場的機率，取自然對數，單筆限制在正負 2 分內再加總。</p>
+<p>至少需要 8 次有效回覆。前三種模型最高分必須超過 4，且領先第二名至少 2 分。若是「很少讓步」，還要領先「耐心等待」至少 2 分。其餘情況使用 RC2。</p>
+<ol id="history"></ol></details>
+<footer>這是第二輪實驗第一條訂單序列（6201）的離線重播。金額為美元，每單 100 件。修正前與修正後各自只使用自己收到的回覆。單條序列不能代表整批結果。</footer>
+</main>
+<script>
+const data=/*data*/;
+const $=id=>document.getElementById(id);
+const titles={hold:"很少讓步",rc2:"RC2 原策略",clearance:"清庫存",rounded:"接近對半"};
+const why={few:"可用回覆不足。",weak:"還看不出市場有明顯變化。",mixed:"兩種解釋太接近。",patient:"小幅讓價也可能只是耐心等待，暫不切換。",supported:"近期回覆符合這種模式，分數已達切換門檻。"};
+const events={deal:"成交",walk:"退出",small:"小幅讓步",partial:"部分讓步",stall:"維持原價",split:"接近對半",large:"讓步過半"};
+const observed=o=>o?(o[0]==="slack"?"延後交期":"原交期")+"，要求折扣約 "+o[1]+"%，"+events[o[2]]:"無有效回覆";
+const usd=n=>"$"+(n/100).toFixed(2);
+function lines(id,labels,values){
+ $(id).replaceChildren(...labels.map((name,j)=>{
+  const line=document.createElement("div"),b=document.createElement("b");line.className="line";b.textContent=values[j];line.append(name,b);return line;
+ }));
+}
+function render(){
+ const rows=data[$("mode").value],i=Number($("step").value)-1,r=rows[i];
+ $("phase").textContent=$("mode").selectedOptions[0].text;
+ $("index").textContent="第 "+(i+1)+" / 128 筆";
+ $("bar").replaceChildren(...rows.map((d,j)=>{const a=document.createElement("span");a.className=d.choice+(i===j?" active":"");return a;}));
+ $("choice").textContent=titles[r.choice];$("note").textContent=why[r.why];
+ $("used").textContent="最近 "+Math.min(i,24)+" 筆中有 "+r.n+" 次有效首輪回覆";
+ $("compare").textContent="修正前使用 "+titles[r.before]+"。";
+ lines("scores",["很少讓步","清庫存","接近對半","耐心等待（僅核對）"],r.scores.map(v=>v.toFixed(2)));
+ lines("costs",["修正後","修正前","RC2","整體期望值"],r.costs.map(usd));
+ const d=r.costs[2]-r.costs[0];$("difference").textContent=d===0?"本筆與 RC2 成本相同。":"本筆比 RC2 "+(d>0?"省 ":"多花 ")+usd(Math.abs(d))+"。";
+ $("reply").textContent="本筆開價結果　"+observed(r.obs);
+ const first=Math.max(0,i-24);$("history").start=first+1;
+ $("history").replaceChildren(...rows.slice(first,i).map(d=>{const a=document.createElement("li");a.textContent=observed(d.obs);return a;}));
+ $("prev").disabled=i===0;$("next").disabled=i===127;
+ const target=rows.findIndex((x,j)=>j>i&&x.choice!==r.choice);
+ $("change").textContent=target<0?"回到第一筆":"下一次切換";
+ $("change").onclick=()=>{$("step").value=target<0?1:target+1;render()};
+}
+$("prev").onclick=()=>{$("step").stepDown();render()};$("next").onclick=()=>{$("step").stepUp();render()};
+$("mode").onchange=render;$("step").oninput=render;render();
+</script></html>

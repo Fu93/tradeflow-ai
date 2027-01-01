@@ -16,15 +16,15 @@ SEED = 5100
 N = 200_000
 
 
-def fit(mode):
-    rng = Random("read-training-5100")
+def fit(mode, *, seed=SEED, size=N, tactic=None, opening_signal=signal):
+    rng = Random(f"read-training-{seed}")
     counts = defaultdict(lambda: [0] * (OFFSET + 2 * len(BINS)))
-    for i in range(N):
-        state, seller = scenario(SEED, i)
+    for i in range(size):
+        state, seller = scenario(seed, i)
         bonus = rng.choice((0, 0, 12, 30, 55, 75))
         if mode == "slack":
             seller = replace(seller, floor=seller.floor - bonus)
-        vendor = Vendor(seller, rng.choice(("original",) * 6 + ("clearance", "hold", "midpoint", "patient")))
+        vendor = Vendor(seller, tactic or rng.choice(("original",) * 6 + ("clearance", "hold", "midpoint", "patient")))
         draws = [rng.random() for _ in range(3)]
         while state.remaining:
             bids = [a.price for a in state.actions() if a.kind == "bid"]
@@ -38,7 +38,8 @@ def fit(mode):
                     following = reply if event == "counter" else None
                 if event == "counter":
                     cut = (state.ask - reply) / (state.ask - bid)
-                    bucket = BINS.index(signal(state.ask, bid, reply))
+                    classifier = signal if state.turn else opening_signal
+                    bucket = BINS.index(classifier(state.ask, bid, reply))
                 for key in keys(state, bid):
                     if key in seen:
                         continue

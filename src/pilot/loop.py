@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from src.engine.drift import Observation, Window as MarketWindow, opening
 from src.engine.exchange import Negotiator, Proposal
 from src.engine.packages import natural
 from src.engine.reading import profile
@@ -17,10 +18,13 @@ class QuoteLoop:
     A transition consumes one buyer turn, independent of wall time.
     """
 
-    def __init__(self, snapshot, plan, now, *, demo=False):
+    def __init__(self, snapshot, plan, now, *, demo=False, market: MarketWindow | None = None):
         self.pos, self.order, self.excluded = prepare(snapshot, plan, now, demo=demo)
         self.strategy = plan.get("strategy", "rc2")
-        self.agent = Negotiator(response_model(self.strategy), plan["exit_cost"])
+        self.market = market
+        self.first_reply: Observation | None = None
+        self.closed_at: int | None = None
+        self.agent = Negotiator(response_model(self.strategy, market), plan["exit_cost"])
         self.currency = plan["currency"]
         self.demo = demo
         self.closed = False
@@ -33,6 +37,8 @@ class QuoteLoop:
         best = self.ranked[0]
         move = best.proposal.move
         extra = {}
+        if self.market is not None:
+            extra["market"] = self.market.explain()
         if self.strategy == "adaptive":
             extra["confidence"] = confidence_for(self.agent.responses, pos, best.proposal)
         return dict(
@@ -61,7 +67,9 @@ class QuoteLoop:
     def explain(self):
         if self.closed or not self.pos.board.quotes:
             raise ValueError("No active negotiation")
-        data = decision_record(self.pos, self.order, self.agent.walk_cost, self.currency, strategy=self.strategy)
+        data = decision_record(
+            self.pos, self.order, self.agent.walk_cost, self.currency, strategy=self.strategy, market=self.market
+        )
         data.update(
             demo=self.demo,
             recorded_at=self.pos.timing.now,
@@ -85,6 +93,9 @@ class QuoteLoop:
                 raise ValueError("Settlement must match the confirmed action")
             if not sent.move.bid and sent.move.seller and at >= pos.timing.get(sent.move.seller).expires_at:
                 raise ValueError("Expired purchase")
+            if self.market is not None and clock == 0:
+                self.first_reply = opening(pos, sent, event)
+            self.closed_at = at
             self.closed = True
             self.ranked = []
             return self.current()
@@ -99,6 +110,8 @@ class QuoteLoop:
             pos = replace(pos, timing=replace(pos.timing, windows=windows))
         after = pos.advance(sent, price, declined=event == "decline", elapsed=at - pos.timing.now)
         ranked = self.agent.rank(after)
+        if self.market is not None and clock == 0:
+            self.first_reply = opening(pos, sent, "walk" if event == "exit" else event, price)
         live = {q.seller for q in after.board.quotes}
         for w in pos.timing.windows:
             if w.seller not in live:
@@ -109,3 +122,48 @@ class QuoteLoop:
                 )
         self.pos, self.ranked = after, ranked
         return self.current()
+
+
+class MarketSession:
+    """Opt-in, in-memory stream for one buyer, product group, volume and currency.
+
+    Start a separate instance for unrelated suppliers or product groups. Only closed
+    orders affect later decisions. Order IDs stay here for duplicate protection.
+    """
+
+    def __init__(self, *, demo: bool = False) -> None:
+        self._window = MarketWindow()
+        self._current: QuoteLoop | None = None
+        self._completed: set[str] = set()
+        self._last_time = 0
+        self._scope: tuple[str, int] | None = None
+        self._demo = demo
+
+    def evidence(self):
+        return self._window.explain()
+
+    def start(self, snapshot, plan, now):
+        if self._current is not None:
+            raise ValueError("Finish the current order first")
+        if now < self._last_time or plan["deal_id"] in self._completed:
+            raise ValueError("Stale or duplicate order")
+        if plan.get("strategy", "stream") != "stream":
+            raise ValueError("Expected stream strategy")
+        loop = QuoteLoop(snapshot, dict(plan, strategy="stream"), now, demo=self._demo, market=self._window)
+        scope = (loop.currency, loop.order.quantity)
+        if self._scope is not None and scope != self._scope:
+            raise ValueError("Use a separate market for this currency or volume")
+        self._scope = scope
+        self._deal = plan["deal_id"]
+        self._current = loop
+        return loop
+
+    def finish(self):
+        loop = self._current
+        if loop is None or not loop.closed or loop.closed_at is None:
+            raise ValueError("Only a confirmed closed order can enter market history")
+        self._window = self._window.after(loop.first_reply)
+        self._last_time = loop.closed_at
+        self._completed.add(self._deal)
+        self._current = None
+        return self.evidence()

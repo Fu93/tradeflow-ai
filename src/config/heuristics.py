@@ -767,3 +767,11 @@ PILOT_STRONG_REPLY = 0.12
 PILOT_WEAK_REPLY = 0.04
 # Rationale: with fewer than thirty replies, back off to the wider market cell.
 PILOT_FIELD_SUPPORT = 30
+
+# Recent opening responses in one comparable order stream. See docs/DRIFT_PROTOCOL.md.
+DRIFT_WINDOW = 24
+DRIFT_MINIMUM = 8
+DRIFT_CLIP = 2
+DRIFT_THRESHOLD = 4
+DRIFT_LEAD = 2
+DRIFT_SPLIT_TOL = 0.03
