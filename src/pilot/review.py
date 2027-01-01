@@ -160,7 +160,7 @@ def prepare(snap: dict, plan: dict, now: int, *, demo: bool = False):
 
 
 def response_model(strategy, market=None):
-    if strategy == "joint" and isinstance(market, JointMenus):
+    if isinstance(market, JointMenus) and strategy == market.strategy:
         return market
     if strategy == "stream":
         if market is None:

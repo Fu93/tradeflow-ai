@@ -9,6 +9,7 @@ supplier parameters live in ``src.sim``, not here.
 any other production module has to move here with a ``Rationale:`` comment,
 or be derived from a file, or be removed.
 """
+
 from __future__ import annotations
 
 # Rationale: top of the normalised strategy grid. 1.0 is the buyer's target.
@@ -791,3 +792,13 @@ JOINT_RECENT = 12
 JOINT_SUPPORT = 1.25
 JOINT_CONFLICT_AGE = 6
 JOINT_CONFLICT = 5
+
+# Rolling prequential score settings, see docs/TRUST_PROTOCOL.md.
+TRUST_MARKET_WARMUP = 4
+TRUST_MARKET_WINDOW = 12
+TRUST_MARKET_MIN = 4
+TRUST_SELLER_WARMUP = 2
+TRUST_SELLER_WINDOW = 4
+TRUST_SELLER_MIN = 3
+TRUST_FRESH = 6
+TRUST_VETO = 5

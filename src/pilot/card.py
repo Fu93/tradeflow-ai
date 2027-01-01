@@ -17,6 +17,65 @@ def weights(values):
     return "、".join(f"{v:.1%}" for v in values)
 
 
+def trust_test(name, test):
+    if test is None:
+        return f"<p>{name}還沒有可用紀錄。</p>"
+    status = {
+        "short": "可評分的回覆太少",
+        "stale": "最近沒有新回覆",
+        "unproven": "預測沒有贏過對照",
+        "ahead": "預測贏過對照",
+    }[test["reason"]]
+    scores = test["scores"]
+    summary = (
+        f"{name} · {status}。先用 {test['warm']} 次回覆建立判斷，再檢查最近最多 {test['window']} 次。"
+        f"目前可評分 {len(scores)} 次，至少需要 {test['minimum']} 次。"
+    )
+    if not scores:
+        return f"<p>{summary}</p>"
+    opponent = " 或 ".join(JOINT_LABELS[p] if p != "rc2" else "一般市場" for p in test["reference"].split("+"))
+    rows = "".join(
+        f"<li>紀錄第 {row['index'] + 1} 筆 · 讀牌 {row['prediction']:.3%}，對照 {row['reference']:.3%}</li>"
+        for row in scores
+    )
+    return (
+        f"<p>{summary} 目前最像「{JOINT_LABELS[test['leader']]}」。"
+        f"讀牌得分是最強對照（{opponent}）的 {test['ratio']:.4g} 倍。</p>"
+        f"<details><summary>核對{name}的預測</summary><ol>{rows}</ol></details>"
+    )
+
+
+def trust_note(info):
+    test = info["test"]
+    return (
+        "<h2>這次能相信過去的紀錄嗎？</h2>"
+        "<p>每一次都先預測，再看實際回覆。把每次預測分給實際結果的機率相乘，與一般市場以及十種隨機組合比較。"
+        "每種組合每次從兩種打法等機率抽一種。得分倍數大於 1 代表贏過這些對照，並不代表成交機率。</p>"
+        f"<p>市場或個別供應商須有足夠預測、最近 {test['fresh']} 筆有新資料、得分領先，且首選與候選打法相同。"
+        f"這家最近一次有效回覆（限最近 {test['fresh']} 筆）或本單首次還價若在其他模型下的機率達候選的 "
+        f"{test['veto']} 倍，就回到 RC2。</p>" + trust_test("市場", test["market"])
+    )
+
+
+def trust_choice(read):
+    reasons = {
+        "base": "原本就採用 RC2",
+        "counter": "本單首次還價與預測衝突",
+        "refusal": "本單出現明確拒絕，保留原報價不代表對方願意讓價",
+        "recent": "最近一次回覆與預測衝突",
+        "supplier": "這家供應商的歷史預測支持候選打法",
+        "market": "市場的歷史預測支持候選打法",
+        "both": "市場和這家供應商的預測都支持候選打法",
+        "abstain": "市場與個別紀錄都未通過這個打法的檢查",
+    }
+    ratios = "".join(
+        f" {name}在最符合的模型下出現的機率是候選的 {read[key]:.4g} 倍。"
+        for key, name in (("recent_ratio", "最近一次回覆"), ("counter_ratio", "本單首次還價"))
+        if read[key] is not None and read["candidate"] != "rc2"
+    )
+    return f"<p><strong>最後採用 {JOINT_LABELS[read['selected']]}</strong>。{reasons[read['decision']]}。{ratios}</p>"
+
+
 def supplier_note(read):
     reason = {
         "few": "有效首輪回覆不足",
@@ -28,11 +87,13 @@ def supplier_note(read):
         reason += "。這家供應商最近的回覆與市場訊號相反，保留個別比重"
     elif read["corroborated"]:
         reason += "。至少兩家供應商近期都支持市場變化，這次直接依市場判斷"
+    label = "初步候選" if "candidate" in read else "採用"
+    candidate = read.get("candidate", read["selected"])
     current = ""
     if read["current"]:
         current = f"含本單首次還價，該回覆在各模型的機率為 {weights(read['likelihood'])}。"
     return (
-        f"<p>採用 {JOINT_LABELS[read['selected']]}。{reason}。"
+        f"<p>{label} {JOINT_LABELS[candidate]}。{reason}。"
         f"這家供應商可用回覆共 {read['matched']} 次，個別判斷占 {read['weight']:.1%}，"
         f"市場占 {1 - read['weight']:.1%}。{current}</p>"
         f"<p>個別權重　{weights(read['local'])}<br>綜合權重　{weights(read['combined'])}</p>"
@@ -54,7 +115,11 @@ def joint_note(info):
             f"<li>{escape(seat or '其他')}，{'原交期' if terms == 'price' else '延後交期'}，"
             f"要求折扣約 {gap}%，{category}。各模型機率 {weights(rates)}。</li>"
         )
-    choices = "".join(f"<h3>供應商 {escape(k)}</h3>{supplier_note(v)}" for k, v in info["suppliers"].items())
+    choices = trust_note(info) if "test" in info else ""
+    for k, v in info["suppliers"].items():
+        choices += f"<h3>供應商 {escape(k)}</h3>{supplier_note(v)}"
+        if "test" in info:
+            choices += trust_test("這家供應商", info["test"]["suppliers"].get(k)) + trust_choice(v)
     return (
         f"<h2>市場和各家供應商怎麼看？</h2><p>下列數字依序代表{labels}。"
         f"市場權重為 {weights(info['population'])}。權重用來挑選模型，成交機率另行估算。</p>{choices}"
@@ -373,7 +438,7 @@ def render(data):
             "partial": "部分讓步",
             "large": "讓步超過一半",
         }
-        if d["strategy"] == "joint":
+        if d["strategy"] in ("joint", "trust"):
             strategy = "市場與個別供應商"
             note += joint_note(d["market"])
         if d["strategy"] == "stream":
@@ -391,10 +456,12 @@ def render(data):
                     f"讓了價差的 {obs['closed']:.1%}（{signal[obs['signal']]}）"
                 )
             empty = (
-                "尚未回覆，參考市場和已確認的往來紀錄。" if d["strategy"] == "joint" else "還沒有回覆，先參考整體樣本。"
+                "尚未回覆，參考市場和已確認的往來紀錄。"
+                if d["strategy"] in ("joint", "trust")
+                else "還沒有回覆，先參考整體樣本。"
             )
             note += f"<p><strong>{escape(seat)}</strong>　" + (" → ".join(moves) or empty) + "</p>"
-        if d["strategy"] == "joint":
+        if d["strategy"] in ("joint", "trust"):
             note += "<p>本單確認後才會更新跨單紀錄。推演中的還價只用來比較方案。</p>"
         elif d["strategy"] == "stream":
             note += "<p>前面訂單的首輪回覆用來選模型，本單的讓價紀錄用來估計下一步。</p>"

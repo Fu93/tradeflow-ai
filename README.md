@@ -77,6 +77,12 @@ The experimental buyer tracks a market and each returning supplier separately. W
 
 It beat RC2 in both batches of all three market-wide reversals. Only the shift from midpoint bargaining to firm pricing consistently beat both RC2 and the average-rate buyer. Linking supplier histories alone did not reliably lower costs. [Replay three suppliers](docs/demo/joint.html) · [Paired results](docs/JOINT.md) · [Method and controls](docs/JOINT_PROTOCOL.md)
 
+### When should the buyer stop relying on history?
+
+The buyer replays earlier orders, predicting each reply before revealing it. A supplier’s own history supported a specialist in **10.72%** of pre-bid assessments when three suppliers kept their tactics and **0.72%** when the same tactics were reshuffled every order. Without support from the supplier or the market, the buyer falls back to RC2.
+
+This check reduced reliance on random patterns but slowed adaptation to market reversals from 14.11 to 27.30 orders on the new simulations. No main scenario consistently beat both baselines in both batches. RC2 remains the default. [Replay a decision](docs/demo/trust.html) · [Results in Chinese](docs/TRUST.md) · [Method and controls](docs/TRUST_PROTOCOL.md)
+
 ## Which part actually helps?
 
 We gave different versions of TradeFlow the same simulated orders and changed one part of the decision at a time.

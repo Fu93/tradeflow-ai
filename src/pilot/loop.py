@@ -7,6 +7,7 @@ from dataclasses import replace
 from src.engine.drift import Observation, Window as MarketWindow, opening
 from src.config.heuristics import DRIFT_WINDOW
 from src.engine.joint import JointMenus, observe
+from src.engine.trust import TrustMenus
 from src.engine.exchange import Negotiator, Proposal
 from src.engine.packages import natural
 from src.engine.reading import profile
@@ -195,13 +196,15 @@ class SupplierSession(MarketSession):
     stays here. Public reports use only current seats and anonymized market events.
     """
 
+    model_type: type[JointMenus] = JointMenus
+
     def __init__(self, *, demo: bool = False) -> None:
         super().__init__(demo=demo)
         self._past: list[tuple[str | None, Observation | None]] = []
         self._keys: dict[str, str] = {}
 
     def evidence(self):
-        return JointMenus([(None, obs) for _, obs in self._past]).explain()
+        return self.model_type([(None, obs) for _, obs in self._past]).explain()
 
     def start(self, snapshot, plan, now, *, supplier_keys=None):
         if (
@@ -212,8 +215,8 @@ class SupplierSession(MarketSession):
         ):
             raise ValueError("Provide a unique stable supplier key for each seat")
         mapping = {key: seat for seat, key in supplier_keys.items()}
-        model = JointMenus([(mapping.get(key), obs) for key, obs in self._past])
-        loop = self._start(snapshot, plan, now, "joint", model)
+        model = self.model_type([(mapping.get(key), obs) for key, obs in self._past])
+        loop = self._start(snapshot, plan, now, model.strategy, model)
         self._keys = dict(supplier_keys)
         return loop
 
@@ -221,3 +224,9 @@ class SupplierSession(MarketSession):
         key = self._keys[loop.first_seat] if loop.first_seat is not None else None
         self._past = (self._past + [(key, loop.first_reply)])[-DRIFT_WINDOW:]
         self._keys = {}
+
+
+class TrustSession(SupplierSession):
+    """Opt in to the forecast check for returning suppliers. RC2 remains the fallback."""
+
+    model_type = TrustMenus

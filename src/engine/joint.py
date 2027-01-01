@@ -88,9 +88,13 @@ def likelihood(obs):
     return tuple(prob(k) for k in PROFILES)
 
 
+def predict(previous, reset):
+    return tuple((1 - reset) * p + reset * q for p, q in zip(previous, JOINT_PRIOR, strict=True))
+
+
 def update(previous, obs, reset):
     """Prediction with switching, then Bayes' rule with a likelihood floor."""
-    predicted = tuple((1 - reset) * p + reset * q for p, q in zip(previous, JOINT_PRIOR, strict=True))
+    predicted = predict(previous, reset)
     if obs is None:
         return predicted
     rates = likelihood(obs)
@@ -120,6 +124,7 @@ def pricing(name):
 class JointMenus(SellerMenus):
     """History is already remapped to this order's seats. Never cache customer identities globally."""
 
+    strategy = "joint"
     limits = LIMITS
 
     def __init__(self, history, *, individual=True, consensus=True):

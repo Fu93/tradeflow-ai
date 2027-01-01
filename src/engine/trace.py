@@ -186,7 +186,7 @@ def audit(
     if pos.timing:
         inputs["timing"] = pos.timing.public()
     if isinstance(model, JointMenus):
-        inputs.update(strategy="joint", market_history=model.explain()["history"])
+        inputs.update(strategy=model.strategy, market_history=model.explain()["history"])
     elif isinstance(model, ConfidenceMenus):
         inputs["strategy"] = "adaptive"
     elif isinstance(model, ReadingMenus):
