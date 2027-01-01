@@ -184,6 +184,9 @@ class Negotiator:
         self.responses = responses
         self.walk_cost = walk_cost
 
+    def menu(self, seller: str, state: State, bundle: Bundle):
+        return self.responses.menu(state, bundle)
+
     def rank(self, position: Position) -> list[Decision]:
         book, board = position.book, position.board
         trained = self.responses.limits
@@ -223,7 +226,7 @@ class Negotiator:
         ) -> tuple[float, float, float]:
             best = (float("inf"), 0.0, 0.0)
             for b in options:
-                for price, accept, walk, counters in self.responses.menu(state, b):
+                for price, accept, walk, counters in self.menu(name, state, b):
                     amount = accept * cost(name, b, price)
                     failed = 1 - accept - (sum(prob for prob, _ in counters) if keep else 0)
                     amount += failed * outside
@@ -277,7 +280,7 @@ class Negotiator:
 
             lost, lost_exits = continuation((), None, 0)
             for b in position.options(q):
-                for price, accept, walk, counters in self.responses.menu(q.local, b):
+                for price, accept, walk, counters in self.menu(name, q.local, b):
                     amount = accept * cost(name, b, price)
                     failed = 1 - accept - (sum(prob for prob, _ in counters) if keep else 0)
                     amount += failed * lost

@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from random import Random
 
 from src.engine.adaptive import Observations
-from src.engine.exchange import BUNDLES, ISSUES, Book, Bundle, Limits, Negotiator, Proposal, Responses
+from src.engine.exchange import BUNDLES, ISSUES, Book, Bundle, Limits, Negotiator, Position, Proposal, Responses
 from src.engine.market import Market
 from src.engine.packages import Cost, Packages
 from src.sim.adaptive import MINIMUM, WALK_COST
@@ -120,6 +120,10 @@ class Result:
 def play(case: Case, policy: Negotiator, allowed: Bundle = ISSUES, *, protect_target: bool = False) -> Result:
     limits = replace(policy.responses.limits, allowed=allowed, protect_target=protect_target)
     position = Book(case.board, case.packages, limits).start()
+    return settle(case, policy, position)
+
+
+def settle(case: Case, policy: Negotiator, position: Position) -> Result:
     trace = []
     walks = 0
     order = case.packages.order
