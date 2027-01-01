@@ -6,6 +6,8 @@ TradeFlow 幫採購人員算出整筆訂單要花多少、還有哪些條件可�
 
 [一頁看懂這筆訂單](demo/TradeFlow-ZH.pdf) · [試著自己談](demo/negotiation.html) · [一分鐘影片](demo/negotiation-lab-zh.mp4) · [English](../README.md)
 
+![TradeFlow 根據採購需求和報價，計算整單成本、估計供應商的反應並推演下一輪。買方決定下單或繼續議價，收到還價後再更新資料。](diagrams/negotiation-zh-TW.svg)
+
 ## 先算一筆帳
 
 假設你要買 100 件商品，希望在 21 天內收到。第一筆模擬訂單有三家供應商，先比較其中兩家，金額都以美元計算。

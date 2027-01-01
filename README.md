@@ -6,6 +6,8 @@ TradeFlow is a procurement assistant. It compares the full cost of each offer an
 
 [繁體中文](docs/README.zh-TW.md) · [One-page case](docs/demo/TradeFlow-EN.pdf) · [Play offline](docs/demo/negotiation.html) · [Watch 60 seconds](docs/demo/negotiation-lab.mp4) · [Architecture](ARCHITECTURE.md) · [MIT](LICENSE)
 
+![TradeFlow checks quotes against buyer requirements, estimates supplier responses and weighs the next bid. The buyer decides whether to purchase or negotiate again.](docs/diagrams/negotiation-en.svg)
+
 ## Buying 100 units in 21 days
 
 In the first simulation, three suppliers quote for the same order. Start with two of them. A has the lower unit price. B can deliver sooner but wants payment up front.

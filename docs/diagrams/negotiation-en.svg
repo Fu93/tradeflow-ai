@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="822" viewBox="0 0 1500 822" role="img" aria-labelledby="title desc" xml:lang="en" font-family="Arial, Liberation Sans, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif">
+<title id="title">TradeFlow AI negotiation architecture</title><desc id="desc">TradeFlow checks the order and quotes, estimates supplier responses from simulations and compares costs one bid ahead. The buyer decides whether to order or bid. Counteroffers or expired quotes trigger a new review.</desc>
+<rect x="0" y="0" width="1500" height="822" rx="0" fill="#F6F9F8" stroke="none" stroke-width="2"/>
+<g id="header">
+<path d="M54 49H91L80 38M96 69H59L70 80" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<text x="118" y="73" font-size="42" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="-1.3">TradeFlow AI</text>
+<path d="M414 39V80" fill="none" stroke="#CADBD9" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<text x="445" y="72" font-size="35" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">Negotiation architecture</text>
+<text x="1446" y="69" font-size="22" font-weight="700" fill="#007866" text-anchor="end" letter-spacing="1.6">CORE   v3.8</text>
+<path d="M54 114H1446" fill="none" stroke="#CADBD9" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+</g>
+<g id="connections">
+<path d="M374 318H400Q418 318 418 336V554Q418 572 400 572H374" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/>
+<path d="M418 445H452" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(454 445) rotate(0)" fill="#007866"/>
+<circle cx="418" cy="445" r="6" fill="#007866"/>
+<path d="M1030 354H1098" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(1101 354) rotate(0)" fill="#007866"/>
+<path d="M1279 474V510H1188Q1180 510 1180 518V541M1279 510H1364Q1372 510 1372 518V541" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(1180 542) rotate(90)" fill="#007866"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(1372 542) rotate(90)" fill="#007866"/>
+</g>
+<g id="confirmed-inputs">
+<text x="54" y="177" font-size="24" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">01</text>
+<text x="106" y="178" font-size="30" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">Order inputs</text>
+<rect x="54" y="209" width="322" height="218" rx="22" fill="#FFFFFF" stroke="#CADBD9" stroke-width="2"/>
+<rect x="80" y="234" width="58" height="58" rx="15" fill="#E0F5ED" stroke="none" stroke-width="2"/>
+<g transform="translate(91 245) scale(1.5)" fill="none" stroke="#007866" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1.5" fill="#E0F5ED"/><path d="M8 12l1.4 1.5L12 10.7M14 12h2m-8 5h8"/></g>
+<text x="80" y="333" font-size="28" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">Buyer requirements</text>
+<text x="80" y="371" font-size="22" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">Quantity, budget, deadline</text>
+<text x="80" y="402" font-size="22" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">Terms open to negotiation</text>
+<rect x="54" y="463" width="322" height="218" rx="22" fill="#FFFFFF" stroke="#CADBD9" stroke-width="2"/>
+<rect x="80" y="488" width="58" height="58" rx="15" fill="#E0F5ED" stroke="none" stroke-width="2"/>
+<g transform="translate(91 499) scale(1.5)" fill="none" stroke="#007866" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13H3ZM7 21V11h10v10M7 14h10M7 17h10"/></g>
+<text x="80" y="587" font-size="28" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">Confirmed quotes</text>
+<text x="80" y="625" font-size="22" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">Price, freight, payment</text>
+<text x="80" y="656" font-size="22" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">Expiry and past offers</text>
+</g>
+<g id="decision-engine">
+<text x="464" y="177" font-size="24" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">02</text>
+<text x="516" y="178" font-size="30" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">TradeFlow decision engine</text>
+<rect x="464" y="209" width="566" height="472" rx="24" fill="#103843" stroke="none" stroke-width="2"/>
+<rect x="492" y="252" width="70" height="70" rx="19" fill="#1C4F57" stroke="none" stroke-width="2"/>
+<g transform="translate(506 266) scale(1.75)" fill="none" stroke="#85E6C8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.2m3.8 0h.2m3.8 0h.2M8 14h.2m3.8 0h.2m3.8 0v4M8 18h.2m3.8 0h.2"/></g>
+<text x="586" y="265" font-size="28" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0">Calculate the total cost</text>
+<text x="586" y="303" font-size="22" font-weight="400" fill="#D1E8E8" text-anchor="start" letter-spacing="0">Check the budget and contract terms.</text>
+<text x="586" y="334" font-size="22" font-weight="400" fill="#D1E8E8" text-anchor="start" letter-spacing="0">Include freight, financing and delays.</text>
+<path d="M495 367H999" fill="none" stroke="#31606A" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<rect x="492" y="408" width="70" height="70" rx="19" fill="#1C4F57" stroke="none" stroke-width="2"/>
+<g transform="translate(506 422) scale(1.75)" fill="none" stroke="#85E6C8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 19 3 5.5a1.5 1.5 0 0 1 1-2l6-1.6M13 4l7 1.4a2 2 0 0 1 1.6 2.3l-2.4 12A2 2 0 0 1 17 21.4l-7-1.3a2 2 0 0 1-1.5-2.4l2.3-12A2 2 0 0 1 13 4Z"/><path d="m15.6 9 1.8 3.8-3.2 2.9-1.6-3.8Z" fill="#85E6C8" stroke="none"/></g>
+<text x="586" y="421" font-size="28" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0">Estimate the odds</text>
+<text x="586" y="459" font-size="22" font-weight="400" fill="#D1E8E8" text-anchor="start" letter-spacing="0">Use similar simulations to estimate</text>
+<text x="586" y="490" font-size="22" font-weight="400" fill="#D1E8E8" text-anchor="start" letter-spacing="0">acceptance, counteroffers and exits.</text>
+<path d="M495 523H999" fill="none" stroke="#31606A" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<rect x="492" y="564" width="70" height="70" rx="19" fill="#1C4F57" stroke="none" stroke-width="2"/>
+<g transform="translate(506 578) scale(1.75)" fill="none" stroke="#85E6C8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3a5 5 0 0 0 5-5 3 3 0 0 1 3-3h6m-3-3 3 3-3 3M6 12a5 5 0 0 1 5 5 3 3 0 0 0 3 3h6m-3-3 3 3-3 3"/></g>
+<text x="586" y="577" font-size="28" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0">Look one bid ahead</text>
+<text x="586" y="615" font-size="22" font-weight="400" fill="#D1E8E8" text-anchor="start" letter-spacing="0">Compare bids, delivery terms and the</text>
+<text x="586" y="646" font-size="22" font-weight="400" fill="#D1E8E8" text-anchor="start" letter-spacing="0">cost of losing the current offer.</text>
+</g>
+<g id="buyer-review">
+<text x="1112" y="177" font-size="24" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">03</text>
+<text x="1164" y="178" font-size="30" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">Buyer decision</text>
+<rect x="1112" y="209" width="334" height="265" rx="22" fill="#FFFFFF" stroke="#CADBD9" stroke-width="2"/>
+<rect x="1138" y="235" width="58" height="58" rx="15" fill="#E0F5ED" stroke="none" stroke-width="2"/>
+<g transform="translate(1149 246) scale(1.5)" fill="none" stroke="#007866" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="4"/><path d="M2 20v-1a7 6 0 0 1 11-5M15 17l2.2 2.2L22 14"/></g>
+<text x="1138" y="334" font-size="28" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">Buyer review</text>
+<text x="1138" y="377" font-size="22" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">Check the bid and terms.</text>
+<text x="1138" y="412" font-size="22" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">Weigh potential savings</text>
+<text x="1138" y="445" font-size="22" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">against the cost of failure.</text>
+<rect x="1103" y="552" width="158" height="129" rx="19" fill="#E0F5ED" stroke="#A1D8C7" stroke-width="2"/>
+<g transform="translate(1162 574) scale(1.6666666666666667)" fill="none" stroke="#007866" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m3 7 9-5 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></g>
+<text x="1182" y="653" font-size="23" font-weight="700" fill="#007866" text-anchor="middle" letter-spacing="0">Place order</text>
+<rect x="1288" y="552" width="158" height="129" rx="19" fill="#FFF2DB" stroke="#EFC789" stroke-width="2"/>
+<g transform="translate(1347 574) scale(1.6666666666666667)" fill="none" stroke="#915013" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16H5l-3 3V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v2M11 10h9a2 2 0 0 1 2 2v10l-3-3h-8a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2Z"/></g>
+<text x="1367" y="653" font-size="23" font-weight="700" fill="#915013" text-anchor="middle" letter-spacing="0">Make a bid</text>
+</g>
+<g id="next-round">
+<path d="M1367 682V726Q1367 754 1339 754H244Q215 754 215 725V694" fill="none" stroke="#A7661B" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(215 691) rotate(-90)" fill="#A7661B"/>
+<rect x="331" y="721" width="918" height="64" rx="0" fill="#F6F9F8" stroke="none" stroke-width="2"/>
+<text x="791" y="762" font-size="21.5" font-weight="700" fill="#895019" text-anchor="middle" letter-spacing="0">New counteroffer or expired quote? The buyer updates the terms for review.</text>
+</g>
+</svg>
