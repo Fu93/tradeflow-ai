@@ -1,0 +1,33 @@
+{
+  "simulation": true,
+  "seed": 3206,
+  "cases": 10000,
+  "first_counters": 4104,
+  "confusion": {
+    "balanced": {
+      "balanced": 298,
+      "strategic": 489,
+      "firm": 193,
+      "inventory": 22
+    },
+    "firm": {
+      "strategic": 208,
+      "firm": 1045
+    },
+    "inventory": {
+      "inventory": 169,
+      "balanced": 114,
+      "strategic": 87
+    },
+    "strategic": {
+      "firm": 325,
+      "strategic": 1007,
+      "balanced": 146,
+      "inventory": 1
+    }
+  },
+  "accuracy": 0.6137914230019493,
+  "majority_share": 0.3603801169590643,
+  "brier": 0.483076103982059,
+  "uniform_brier": 0.75
+}

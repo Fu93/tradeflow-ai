@@ -1,0 +1,144 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradeFlow Core v3.2 · 議價實驗</title>
+<style>
+:root{--ink:#142e34;--green:#007665;--bg:#f3f5f2;--red:#9c442b;--muted:#516969;--line:#d8e0dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1080px;margin:auto;padding:32px 26px}header{background:#0d3036;color:white}
+small,.tag{color:var(--muted);font-size:13px}header small{color:#9be1cf;letter-spacing:2px;font-weight:bold}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,40px);margin:10px 0}h2{font-size:22px;margin:12px 0}
+header p{max-width:800px;color:#cee3e1}h3{font-size:17px}strong{font-size:22px}section{margin:0 0 35px}
+.controls,.row,.panes,.stats{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row{justify-content:space-between}
+.controls{margin:15px 0}button,select{border:1px solid #bdcbc6;color:var(--ink);background:white;font:inherit;padding:8px 12px;border-radius:7px;max-width:100%}button{cursor:pointer}button:hover,button:focus{background:#dbede7}
+.card{background:white;border-radius:14px;border:1px solid var(--line);padding:20px;min-width:0}
+.panes{align-items:stretch}.panes>.card{flex:1 1 330px}.stats{margin:16px 0}.stats>div{flex:1 1 135px;padding:10px 15px;background:#e2eeea;border-radius:9px}.stats strong{display:block}
+.tag{display:inline-block;padding:3px 9px;background:#e5ecea;border-radius:6px}
+.move{border-top:1px solid var(--line);padding:12px 0}.move:first-of-type{margin-top:12px}.move:last-child{padding-bottom:0}
+.green{color:var(--green)}.red{color:var(--red)}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left}
+tr.pick{background:#e0f2ea;color:#005a4d;font-weight:600}details{margin-top:12px}summary{cursor:pointer}details[open] summary{margin-bottom:12px}
+p.note{margin-top:12px;font-size:14px;color:var(--muted)}.bar{display:inline-block;vertical-align:middle;width:92px;background:#e3ebe8;height:7px;margin-left:9px;border-radius:3px}.bar i{display:block;height:100%;background:#3d8175;border-radius:3px}
+#status{font-weight:600}footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:600px){main,header>div{padding:22px 14px}.card{padding:14px}.controls{gap:6px}button,select{padding:6px 8px;font-size:15px}td,th{padding:7px 9px}}
+@media(max-width:600px){
+  .scroll{margin-inline:-6px}
+  .scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:white;white-space:normal;min-width:102px;max-width:112px}
+  .scroll .pick td:first-child{background:#e0f2ea}
+  .scroll:after{content:"左右滑動查看完整表格";font-size:12px;color:var(--muted);position:sticky;left:6px}
+}
+</style>
+<header><div><small>TRADEFLOW &nbsp; / &nbsp; CORE V3.2 &nbsp; · &nbsp; SIMULATION</small>
+<h1>三家報價，下一步跟誰談？</h1>
+<p>只買一件，最多出價三次。每次出價都可能讓另一家報價到期。比較聯合規劃、固定階梯和純語言模型如何選擇對手、價格與成交時機。</p>
+</div></header>
+<main>
+<section>
+<div class="row"><h2>01　省下多少，付出什麼代價？</h2>
+<select id="split" aria-label="選擇實驗">
+<option value="follow_standard">複驗 · 標準市場</option>
+<option value="follow_midpoint">複驗 · 平分差額</option>
+<option value="follow_rounded">複驗 · 平分後微調</option>
+<option value="standard">首測 · 標準市場</option>
+<option value="short">首測 · 報價提早到期</option>
+<option value="shared">首測 · 賣方行為相似</option>
+<option value="midpoint">首測 · 平分差額</option>
+<option value="llm">模型試驗 · 同場對照</option>
+</select></div>
+<div id="stats" class="stats" aria-live="polite"></div>
+<div class="card">
+<div class="row"><h3 id="versus"></h3><span id="sample" class="tag"></span></div>
+<div class="scroll"><table><thead><tr><th>買方</th><th>均價（美分）</th><th>有賣方退出</th><th>緊急採購</th><th>含退出代價</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="note" id="interval"></p><p class="note" id="reading"></p>
+</div>
+<details><summary>策略、資料和計分方式</summary>
+<p>先用 10 萬個模擬案例估計四種賣方的反應。議價時只使用公開資訊。聯合規劃會往後推演兩步，再依實際還價重算。關閉辨識會保留價格歷史，但固定四種類型的權重。過濾中間價會略過接近平分差額的辨識訊號，仍沿用新價格。</p>
+<p>保守版加入中間價過濾，規劃時每次賣方退出計 150 美分。一般版計 75 美分。報表一律用實付加每次退出 75 美分做共同評分，越低越好。退出率指一局至少一次退出，和報價到期分開。緊急採購為 1,200 美分，所有支出都計入均價。</p>
+<p>固定階梯從 84 組策略選出，每輪找最便宜的有效報價，依序出 80%、95%、直接買。首測後才設計保守版，複驗改用新案例。每組比較都讓各策略面對相同報價、私有底價及隨機抽樣。區間以逐局配對差的常態近似計算，未做多重比較校正。</p>
+</details>
+</section>
+<section>
+<div class="row"><h2>02　逐局重播</h2><span class="tag">獨立試驗 · 40 局 · 種子 3210</span></div>
+<p>保守版對上
+<select id="other" aria-label="選擇對手"></select></p>
+<div class="controls">
+<select id="filter" aria-label="依保守版實付篩選"><option value="all">所有結果</option><option value="1">省錢</option><option value="0">平手</option><option value="-1">多付</option></select>
+<button id="back" aria-label="上一局">←</button><select id="episode" aria-label="選擇局數"></select><button id="next" aria-label="下一局">→</button>
+<span id="tally" class="tag"></span></div>
+<p id="status" aria-live="polite"></p>
+<p id="quotes" class="note"></p>
+<div class="panes" id="play" style="margin-top:12px"></div>
+<p class="note">時間從 0 開始，有效期限包含該格。時間 3 自動買最低價。模型為本機 Qwen2.5 7B Instruct Q4_K_M，只能輸出合法選項。修正版保留模型出過的每一口價，在直接購買時改選最低價，屬事後分析。重播資料與上方市場選單各自獨立。</p>
+</section>
+<section>
+<h2>03　買賣雙方互相調整後，哪個策略更划算？</h2>
+<p>八種買方與五種賣方策略在 300 個市場交叉對戰。每輪雙方都根據對手過去的策略比例選出最佳回應，同時更新，重複 50 次。下表使用另外 600 個市場，評估每種買方對上訓練後賣方組合的結果。</p>
+<div class="card" style="margin-top:16px"><div class="scroll"><table>
+<thead><tr><th>買方策略</th><th>訓練後比重</th><th>含退出代價（美分）</th></tr></thead><tbody id="league"></tbody></table></div>
+<p class="note" id="population"></p></div>
+</section>
+<footer>TradeFlow Core v3.2　／　離線研究版　·　資料均為模擬。未接入真實採購，未向供應商傳訊或下單。</footer></main>
+<script>
+const [reports,games]=__ARENA_DATA__;
+const $=id=>document.getElementById(id);
+const labels={buy_now:'直接採購',trained_ladder:'固定階梯',local_v31:'單家規劃 v3.1',one_step:'只看一步',prior_only:'關閉辨識',joint:'聯合規劃',filtered:'過濾中間價',conservative:'保守版',llm:'純 Qwen 7B',llm_cheapest_terminal:'Qwen ＋ 購買時改選最低價',cash_only:'只看實付',cautious:'提高退出代價'};
+const fmt=x=>x.toFixed(2), pct=x=>fmt(100*x)+'%', ci=x=>x.ci95.map(fmt).join(' 至 ');
+function score(){
+ const k=$('split').value, r=reports[k], ref=r.reference||'joint', baseline=k==='llm'?'llm':'trained_ladder', b=r.policies[baseline];
+ const savings=b[ref+'_saves_cents'], exits=b[ref+'_avoids_exits_pp'],record=b[ref+'_wins_ties_losses'];
+ $('stats').innerHTML=[[savings.mean>=0?'每件省下':'每件多付',fmt(Math.abs(savings.mean))+' 美分'],[exits.mean>=0?'退出率下降':'退出率上升',fmt(Math.abs(exits.mean))+' 個百分點'],['省錢 ／ 平手 ／ 多付',record.join(' / ')]].map(([a,v])=>'<div><small>'+a+'</small><strong>'+v+'</strong></div>').join('');
+ $('sample').textContent=r.cases.toLocaleString()+' 局 · 種子 '+r.seed;
+ $('versus').textContent=labels[ref]+' 與 '+labels[baseline]+' 比較';
+ $('scores').innerHTML=Object.entries(r.policies).sort((a,b)=>a[1].mean_cents-b[1].mean_cents).map(([n,v])=>'<tr class="'+(n===ref?'pick':'')+'"><td>'+labels[n]+'</td><td>'+fmt(v.mean_cents)+'</td><td>'+pct(v.any_walk/r.cases)+'</td><td>'+v.emergency+' 局</td><td>'+fmt(v.mean_score)+'</td></tr>').join('');
+ $('interval').textContent='配對差 95% 信賴區間　每件節省 '+ci(savings)+' 美分，退出率降幅 '+ci(exits)+' 個百分點。負值代表表現較差。';
+ const t=reports.tail;
+ $('reading').textContent=({
+ follow_standard:'保守版省錢的局數較少，但省下時平均省 '+fmt(t.mean_win_cents)+' 美分，多付時平均多付 '+fmt(t.mean_loss_cents)+' 美分。逐局節省的中位數是 '+t.median_savings+' 美分。',
+ standard:'一般版平均花費較低，賣方退出較多，因此另設計了保守版。',
+ short:'三家的報價都提早一格到期。聯合規劃可在每輪改選供應商。',
+ shared:'三家共享行為與底價比例。節省區間跨過零，無法確認省錢。',
+ midpoint:'賣方偏好平分價差時，辨識模型容易誤判。這組首測輸給固定階梯。',
+ llm:'樣本僅含單一模型和提示。另列購買時改選最低價的修正版，檢查直接購買的錯誤影響。'
+ })[k]||'節省區間跨過零。關閉辨識時平均價格較低，保守版較少遇到賣方退出。';
+}
+const names={inventory:'庫存型',balanced:'均衡型',firm:'強硬型',strategic:'策略型'};
+const outcomes={accept:'直接購買',deal:'賣方接受',walk:'賣方退出',deadline:'最後拒絕',counter:'還價',cover:'緊急採購'};
+const own='conservative';
+function panel(g,name){
+ const [paid,walks,steps]=g.runs[name];
+ return '<article class="card"><h3>'+labels[name]+'</h3><strong>'+paid+' 美分</strong>　<small>退出 '+walks+' 次</small>'+steps.map((s,i)=>{
+ const quotes=Object.entries(s.live).map(([id,x])=>id+' '+x).join('　')||'無';
+ const belief=Object.entries(s.belief).map(([k,p])=>names[k]+' '+p+'%').join(' · ');
+ return '<div class="move"><small>t = '+i+'　有效報價　'+quotes+'</small><div>'+(s.seller||'備援')+(s.bid?' 出價 ':' 購買 ')+s.price+'　→　<b>'+outcomes[s.outcome]+' '+(s.reply||'')+'</b></div>'+(belief?'<small>行動前對 '+s.seller+' 的估計　'+belief+'</small>':'')+'</div>';
+ }).join('')+'</article>';
+}
+function show(){
+ const active=$('episode').options.length>0;
+ $('next').disabled=$('back').disabled=!active;
+ if(!active){ $('status').textContent='此組沒有符合的對局';$('quotes').textContent=$('play').innerHTML='';return; }
+ const g=games[+$('episode').value], o=$('other').value, d=g.runs[o][0]-g.runs[own][0];
+ $('status').textContent=d===0?'兩者實付相同':'保守版'+(d>0?'省下':'多付')+Math.abs(d)+' 美分';
+ $('status').className=d<0?'red':'green';
+ $('quotes').textContent='報價有效至　'+Object.entries(g.expiry).map(([s,x])=>s+' 到時間 '+x).join('　／　');
+ $('play').innerHTML=panel(g,own)+panel(g,o);
+}
+function selectGames(){
+ const diff=games.map(g=>Math.sign(g.runs[$('other').value][0]-g.runs[own][0]));
+ $('tally').textContent='省錢 / 平手 / 多付　'+[1,0,-1].map(n=>diff.filter(x=>x===n).length).join(' / ');
+ $('episode').innerHTML=diff.map((x,i)=>$('filter').value==='all'||x===+$('filter').value?'<option value="'+i+'">第 '+(i+1)+' 局</option>':'').join('');
+ show();
+}
+function step(n){const e=$('episode');e.selectedIndex=(e.selectedIndex+n+e.length)%e.length;show()}
+$('other').innerHTML=Object.keys(games[0].runs).filter(k=>k!==own).map(k=>'<option value="'+k+'">'+labels[k]+'</option>').join('');
+$('other').onchange=$('filter').onchange=selectGames;
+$('episode').onchange=show;
+$('back').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
+$('split').onchange=score;
+const league=reports.league, mix=league.test_mix, total=Object.values(league.buyer_counts).reduce((a,b)=>a+b);
+$('league').innerHTML=Object.entries(mix.score_against_seller_mix).sort((a,b)=>a[1]-b[1]).map(([name,x])=>{
+ const p=league.buyer_counts[name]/total;
+ return '<tr><td>'+labels[name]+'</td><td>'+pct(p)+'<span class="bar"><i style="width:'+pct(p)+'"></i></span></td><td>'+fmt(x)+'</td></tr>';
+}).join('');
+$('population').textContent='混合買方的平均分數為 '+fmt(mix.expected_score)+'。在這組有限策略中，買方單獨改策略仍可改善 '+fmt(mix.buyer_deviation_gain)+' 分，賣方仍能多賺 '+fmt(mix.seller_deviation_gain)+' 美分。尚未證明達到均衡。';
+score();selectGames();
+</script>
+</html>

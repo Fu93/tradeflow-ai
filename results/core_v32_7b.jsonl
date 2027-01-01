@@ -1,0 +1,40 @@
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 0, "decisions": ["B950", "B950", "B987"], "cost": 987, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 1, "decisions": ["E"], "cost": 1200, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 2, "decisions": ["B945"], "cost": 945, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 3, "decisions": ["E"], "cost": 1200, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 4, "decisions": ["B959"], "cost": 959, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 5, "decisions": ["E"], "cost": 1200, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 6, "decisions": ["A950"], "cost": 950, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 7, "decisions": ["B808"], "cost": 808, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 8, "decisions": ["B999"], "cost": 999, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 9, "decisions": ["B752", "E"], "cost": 1200, "walks": 1}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 10, "decisions": ["A918"], "cost": 918, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 11, "decisions": ["E"], "cost": 1200, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 12, "decisions": ["B780", "E"], "cost": 1200, "walks": 1}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 13, "decisions": ["B765", "B969"], "cost": 969, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 14, "decisions": ["B780", "B780", "E"], "cost": 1200, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 15, "decisions": ["C817", "E"], "cost": 1200, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 16, "decisions": ["B816"], "cost": 816, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 17, "decisions": ["C875"], "cost": 875, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 18, "decisions": ["B728", "B784"], "cost": 784, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 19, "decisions": ["A978"], "cost": 978, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 20, "decisions": ["B760", "B878"], "cost": 878, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 21, "decisions": ["B950"], "cost": 950, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 22, "decisions": ["E"], "cost": 1200, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 23, "decisions": ["B978"], "cost": 978, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 24, "decisions": ["A817"], "cost": 817, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 25, "decisions": ["B909"], "cost": 909, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 26, "decisions": ["B950"], "cost": 950, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 27, "decisions": ["B736", "B736", "E"], "cost": 1200, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 28, "decisions": ["B856"], "cost": 856, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 29, "decisions": ["B950"], "cost": 950, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 30, "decisions": ["B816", "B816", "E"], "cost": 1200, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 31, "decisions": ["B978", "B990"], "cost": 990, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 32, "decisions": ["A945", "B950"], "cost": 950, "walks": 1}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 33, "decisions": ["B900", "B900"], "cost": 900, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 34, "decisions": ["A959"], "cost": 959, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 35, "decisions": ["B736"], "cost": 736, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 36, "decisions": ["A802", "B848", "B848"], "cost": 1200, "walks": 1}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 37, "decisions": ["A978", "B978"], "cost": 978, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 38, "decisions": ["A945", "B978", "B996"], "cost": 996, "walks": 0}
+{"model": "Qwen2.5-7B-Instruct-Q4_K_M", "seed": 3210, "index": 39, "decisions": ["A954", "B970"], "cost": 970, "walks": 0}

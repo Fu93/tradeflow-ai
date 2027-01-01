@@ -9,6 +9,7 @@ from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 from statistics import fmean, stdev
+from collections.abc import Sequence
 
 from src.engine.adaptive import Planner
 from src.engine.v3 import decide
@@ -17,7 +18,7 @@ from src.sim.arena import BASELINES, Policy, play, scenario
 from src.sim.arena_report import replay
 
 
-def paired(sample: list[int]) -> dict:
+def paired(sample: Sequence[float]) -> dict:
     mean = fmean(sample)
     radius = 1.96 * stdev(sample) / len(sample) ** 0.5
     return {"mean": round(mean, 5), "ci95": [round(mean - radius, 5), round(mean + radius, 5)]}

@@ -743,3 +743,6 @@ V3_WALK = 0.40
 V3_NOISE = 0.05
 # Rationale: projected modest and substantial cuts as fractions of the bid gap.
 V3_CUTS = (0.10, 0.55)
+
+# Rationale: bound retained public forecast menus in the offline market search.
+MARKET_CACHE_SIZE = 4096

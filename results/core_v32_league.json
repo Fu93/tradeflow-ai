@@ -1,0 +1,788 @@
+{
+  "simulation": true,
+  "train_cases": 300,
+  "test_cases": 600,
+  "training_seed": 3204,
+  "test_seed": 3205,
+  "buyer_counts": {
+    "buy_now": 1,
+    "trained_ladder": 1,
+    "local_v31": 1,
+    "one_step": 1,
+    "prior_only": 15,
+    "joint": 26,
+    "cash_only": 1,
+    "cautious": 12
+  },
+  "seller_counts": {
+    "original": 1,
+    "patient": 51,
+    "clearance": 1,
+    "hold": 1,
+    "midpoint": 1
+  },
+  "responses": [
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "prior_only",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "joint",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ],
+    [
+      "cautious",
+      "patient"
+    ]
+  ],
+  "training": {
+    "buy_now": {
+      "original": {
+        "score": 956.4333333333333,
+        "cash": 956.4333333333333,
+        "exits": 0.0,
+        "margin": 53.28
+      },
+      "patient": {
+        "score": 956.4333333333333,
+        "cash": 956.4333333333333,
+        "exits": 0.0,
+        "margin": 53.28
+      },
+      "clearance": {
+        "score": 956.4333333333333,
+        "cash": 956.4333333333333,
+        "exits": 0.0,
+        "margin": 53.28
+      },
+      "hold": {
+        "score": 956.4333333333333,
+        "cash": 956.4333333333333,
+        "exits": 0.0,
+        "margin": 53.28
+      },
+      "midpoint": {
+        "score": 956.4333333333333,
+        "cash": 956.4333333333333,
+        "exits": 0.0,
+        "margin": 53.28
+      }
+    },
+    "trained_ladder": {
+      "original": {
+        "score": 888.2566666666667,
+        "cash": 872.2566666666667,
+        "exits": 0.21333333333333335,
+        "margin": 20.686666666666667
+      },
+      "patient": {
+        "score": 881.3666666666667,
+        "cash": 871.3666666666667,
+        "exits": 0.13333333333333333,
+        "margin": 26.263333333333332
+      },
+      "clearance": {
+        "score": 883.36,
+        "cash": 868.11,
+        "exits": 0.20333333333333334,
+        "margin": 15.39
+      },
+      "hold": {
+        "score": 901.9233333333333,
+        "cash": 885.6733333333333,
+        "exits": 0.21666666666666667,
+        "margin": 29.373333333333335
+      },
+      "midpoint": {
+        "score": 886.84,
+        "cash": 870.59,
+        "exits": 0.21666666666666667,
+        "margin": 15.376666666666667
+      }
+    },
+    "local_v31": {
+      "original": {
+        "score": 886.4366666666666,
+        "cash": 867.1866666666666,
+        "exits": 0.25666666666666665,
+        "margin": 16.56
+      },
+      "patient": {
+        "score": 876.96,
+        "cash": 866.21,
+        "exits": 0.14333333333333334,
+        "margin": 21.86
+      },
+      "clearance": {
+        "score": 892.3266666666667,
+        "cash": 873.3266666666667,
+        "exits": 0.25333333333333335,
+        "margin": 13.38
+      },
+      "hold": {
+        "score": 903.3666666666667,
+        "cash": 883.6166666666667,
+        "exits": 0.2633333333333333,
+        "margin": 25.726666666666667
+      },
+      "midpoint": {
+        "score": 900.7666666666667,
+        "cash": 880.2666666666667,
+        "exits": 0.2733333333333333,
+        "margin": 12.26
+      }
+    },
+    "one_step": {
+      "original": {
+        "score": 877.2366666666667,
+        "cash": 861.7366666666667,
+        "exits": 0.20666666666666667,
+        "margin": 21.933333333333334
+      },
+      "patient": {
+        "score": 869.74,
+        "cash": 859.49,
+        "exits": 0.13666666666666666,
+        "margin": 24.79
+      },
+      "clearance": {
+        "score": 873.72,
+        "cash": 859.72,
+        "exits": 0.18666666666666668,
+        "margin": 19.08
+      },
+      "hold": {
+        "score": 886.0766666666667,
+        "cash": 868.8266666666667,
+        "exits": 0.23,
+        "margin": 20.80666666666667
+      },
+      "midpoint": {
+        "score": 880.28,
+        "cash": 864.78,
+        "exits": 0.20666666666666667,
+        "margin": 17.956666666666667
+      }
+    },
+    "prior_only": {
+      "original": {
+        "score": 875.0866666666667,
+        "cash": 853.8366666666667,
+        "exits": 0.2833333333333333,
+        "margin": 17.41
+      },
+      "patient": {
+        "score": 868.87,
+        "cash": 853.62,
+        "exits": 0.20333333333333334,
+        "margin": 22.653333333333332
+      },
+      "clearance": {
+        "score": 866.47,
+        "cash": 846.47,
+        "exits": 0.26666666666666666,
+        "margin": 15.246666666666666
+      },
+      "hold": {
+        "score": 888.1566666666666,
+        "cash": 865.1566666666666,
+        "exits": 0.30666666666666664,
+        "margin": 21.17
+      },
+      "midpoint": {
+        "score": 874.7566666666667,
+        "cash": 853.0066666666667,
+        "exits": 0.29,
+        "margin": 14.98
+      }
+    },
+    "joint": {
+      "original": {
+        "score": 873.7533333333333,
+        "cash": 852.5033333333333,
+        "exits": 0.2833333333333333,
+        "margin": 19.91
+      },
+      "patient": {
+        "score": 868.2466666666667,
+        "cash": 852.4966666666667,
+        "exits": 0.21,
+        "margin": 24.14
+      },
+      "clearance": {
+        "score": 870.1766666666666,
+        "cash": 850.1766666666666,
+        "exits": 0.26666666666666666,
+        "margin": 15.213333333333333
+      },
+      "hold": {
+        "score": 887.4433333333334,
+        "cash": 863.6933333333334,
+        "exits": 0.31666666666666665,
+        "margin": 21.48
+      },
+      "midpoint": {
+        "score": 882.4166666666666,
+        "cash": 860.6666666666666,
+        "exits": 0.29,
+        "margin": 14.826666666666666
+      }
+    },
+    "cash_only": {
+      "original": {
+        "score": 874.9766666666667,
+        "cash": 849.9766666666667,
+        "exits": 0.3333333333333333,
+        "margin": 17.886666666666667
+      },
+      "patient": {
+        "score": 870.7166666666667,
+        "cash": 851.7166666666667,
+        "exits": 0.25333333333333335,
+        "margin": 24.063333333333333
+      },
+      "clearance": {
+        "score": 866.7866666666666,
+        "cash": 844.0366666666666,
+        "exits": 0.30333333333333334,
+        "margin": 13.573333333333334
+      },
+      "hold": {
+        "score": 890.3466666666667,
+        "cash": 863.3466666666667,
+        "exits": 0.36,
+        "margin": 21.266666666666666
+      },
+      "midpoint": {
+        "score": 877.6033333333334,
+        "cash": 853.1033333333334,
+        "exits": 0.32666666666666666,
+        "margin": 12.77
+      }
+    },
+    "cautious": {
+      "original": {
+        "score": 876.1133333333333,
+        "cash": 859.1133333333333,
+        "exits": 0.22666666666666666,
+        "margin": 21.296666666666667
+      },
+      "patient": {
+        "score": 867.98,
+        "cash": 857.73,
+        "exits": 0.13666666666666666,
+        "margin": 24.606666666666666
+      },
+      "clearance": {
+        "score": 876.6366666666667,
+        "cash": 860.6366666666667,
+        "exits": 0.21333333333333335,
+        "margin": 18.203333333333333
+      },
+      "hold": {
+        "score": 888.6633333333333,
+        "cash": 869.9133333333333,
+        "exits": 0.25,
+        "margin": 23.546666666666667
+      },
+      "midpoint": {
+        "score": 882.9666666666667,
+        "cash": 865.7166666666667,
+        "exits": 0.23,
+        "margin": 17.77
+      }
+    }
+  },
+  "held_out": {
+    "buy_now": {
+      "original": {
+        "score": 952.45,
+        "cash": 952.45,
+        "exits": 0.0,
+        "margin": 50.513333333333335
+      },
+      "patient": {
+        "score": 952.45,
+        "cash": 952.45,
+        "exits": 0.0,
+        "margin": 50.513333333333335
+      },
+      "clearance": {
+        "score": 952.45,
+        "cash": 952.45,
+        "exits": 0.0,
+        "margin": 50.513333333333335
+      },
+      "hold": {
+        "score": 952.45,
+        "cash": 952.45,
+        "exits": 0.0,
+        "margin": 50.513333333333335
+      },
+      "midpoint": {
+        "score": 952.45,
+        "cash": 952.45,
+        "exits": 0.0,
+        "margin": 50.513333333333335
+      }
+    },
+    "trained_ladder": {
+      "original": {
+        "score": 888.3083333333333,
+        "cash": 871.5583333333333,
+        "exits": 0.22333333333333333,
+        "margin": 28.44
+      },
+      "patient": {
+        "score": 880.305,
+        "cash": 869.305,
+        "exits": 0.14666666666666667,
+        "margin": 34.60333333333333
+      },
+      "clearance": {
+        "score": 883.1183333333333,
+        "cash": 866.4933333333333,
+        "exits": 0.22166666666666668,
+        "margin": 23.205
+      },
+      "hold": {
+        "score": 904.1783333333333,
+        "cash": 887.3033333333333,
+        "exits": 0.225,
+        "margin": 36.165
+      },
+      "midpoint": {
+        "score": 886.24,
+        "cash": 869.115,
+        "exits": 0.22833333333333333,
+        "margin": 24.605
+      }
+    },
+    "local_v31": {
+      "original": {
+        "score": 875.99,
+        "cash": 858.49,
+        "exits": 0.23333333333333334,
+        "margin": 20.74
+      },
+      "patient": {
+        "score": 870.245,
+        "cash": 858.87,
+        "exits": 0.15166666666666667,
+        "margin": 25.638333333333332
+      },
+      "clearance": {
+        "score": 885.495,
+        "cash": 868.12,
+        "exits": 0.23166666666666666,
+        "margin": 16.816666666666666
+      },
+      "hold": {
+        "score": 892.9866666666667,
+        "cash": 875.6116666666667,
+        "exits": 0.23166666666666666,
+        "margin": 30.868333333333332
+      },
+      "midpoint": {
+        "score": 889.04,
+        "cash": 870.165,
+        "exits": 0.25166666666666665,
+        "margin": 16.716666666666665
+      }
+    },
+    "one_step": {
+      "original": {
+        "score": 871.2866666666666,
+        "cash": 858.4116666666666,
+        "exits": 0.17166666666666666,
+        "margin": 24.66
+      },
+      "patient": {
+        "score": 866.065,
+        "cash": 856.69,
+        "exits": 0.125,
+        "margin": 27.475
+      },
+      "clearance": {
+        "score": 870.725,
+        "cash": 858.475,
+        "exits": 0.16333333333333333,
+        "margin": 22.313333333333333
+      },
+      "hold": {
+        "score": 881.5016666666667,
+        "cash": 867.2516666666667,
+        "exits": 0.19,
+        "margin": 28.416666666666668
+      },
+      "midpoint": {
+        "score": 880.2583333333333,
+        "cash": 866.5083333333333,
+        "exits": 0.18333333333333332,
+        "margin": 21.836666666666666
+      }
+    },
+    "prior_only": {
+      "original": {
+        "score": 867.5333333333333,
+        "cash": 849.2833333333333,
+        "exits": 0.24333333333333335,
+        "margin": 24.57
+      },
+      "patient": {
+        "score": 862.0183333333333,
+        "cash": 848.7683333333333,
+        "exits": 0.17666666666666667,
+        "margin": 28.55
+      },
+      "clearance": {
+        "score": 857.175,
+        "cash": 840.8,
+        "exits": 0.21833333333333332,
+        "margin": 19.748333333333335
+      },
+      "hold": {
+        "score": 883.5816666666667,
+        "cash": 863.9566666666667,
+        "exits": 0.26166666666666666,
+        "margin": 29.213333333333335
+      },
+      "midpoint": {
+        "score": 865.4966666666667,
+        "cash": 847.2466666666667,
+        "exits": 0.24333333333333335,
+        "margin": 20.566666666666666
+      }
+    },
+    "joint": {
+      "original": {
+        "score": 868.5466666666666,
+        "cash": 848.2966666666666,
+        "exits": 0.27,
+        "margin": 22.878333333333334
+      },
+      "patient": {
+        "score": 862.1566666666666,
+        "cash": 847.6566666666666,
+        "exits": 0.19333333333333333,
+        "margin": 29.895
+      },
+      "clearance": {
+        "score": 865.31,
+        "cash": 846.81,
+        "exits": 0.24666666666666667,
+        "margin": 17.296666666666667
+      },
+      "hold": {
+        "score": 883.865,
+        "cash": 862.24,
+        "exits": 0.28833333333333333,
+        "margin": 29.415
+      },
+      "midpoint": {
+        "score": 874.7416666666667,
+        "cash": 854.3666666666667,
+        "exits": 0.27166666666666667,
+        "margin": 17.285
+      }
+    },
+    "cash_only": {
+      "original": {
+        "score": 875.8683333333333,
+        "cash": 849.7433333333333,
+        "exits": 0.34833333333333333,
+        "margin": 22.80666666666667
+      },
+      "patient": {
+        "score": 868.8666666666667,
+        "cash": 849.6166666666667,
+        "exits": 0.25666666666666665,
+        "margin": 29.951666666666668
+      },
+      "clearance": {
+        "score": 871.0183333333333,
+        "cash": 846.8933333333333,
+        "exits": 0.32166666666666666,
+        "margin": 17.041666666666668
+      },
+      "hold": {
+        "score": 893.665,
+        "cash": 865.415,
+        "exits": 0.37666666666666665,
+        "margin": 29.391666666666666
+      },
+      "midpoint": {
+        "score": 880.6416666666667,
+        "cash": 854.5166666666667,
+        "exits": 0.34833333333333333,
+        "margin": 16.935
+      }
+    },
+    "cautious": {
+      "original": {
+        "score": 868.0,
+        "cash": 854.5,
+        "exits": 0.18,
+        "margin": 24.55
+      },
+      "patient": {
+        "score": 864.9183333333333,
+        "cash": 854.2933333333333,
+        "exits": 0.14166666666666666,
+        "margin": 28.30666666666667
+      },
+      "clearance": {
+        "score": 868.8433333333334,
+        "cash": 856.0933333333334,
+        "exits": 0.17,
+        "margin": 21.813333333333333
+      },
+      "hold": {
+        "score": 882.23,
+        "cash": 867.105,
+        "exits": 0.20166666666666666,
+        "margin": 30.535
+      },
+      "midpoint": {
+        "score": 878.2483333333333,
+        "cash": 864.1233333333333,
+        "exits": 0.18833333333333332,
+        "margin": 21.621666666666666
+      }
+    }
+  },
+  "test_mix": {
+    "expected_score": 865.5633631138976,
+    "expected_margin": 29.09653343782654,
+    "buyer_deviation_gain": 3.0775146290491193,
+    "seller_deviation_gain": 0.9856217345872551,
+    "score_against_seller_mix": {
+      "buy_now": 952.4500000000002,
+      "trained_ladder": 881.0436363636364,
+      "local_v31": 871.3819393939394,
+      "one_step": 866.783393939394,
+      "prior_only": 862.4858484848485,
+      "joint": 862.9536969696969,
+      "cash_only": 869.6980606060606,
+      "cautious": 865.6028484848484
+    },
+    "margin_against_buyer_mix": {
+      "original": 24.226666666666667,
+      "patient": 29.541063218390804,
+      "clearance": 19.61359195402299,
+      "hold": 30.082155172413795,
+      "midpoint": 19.792701149425287
+    }
+  },
+  "test_uniform": {
+    "expected_score": 885.7679583333334,
+    "expected_margin": 27.935958333333332,
+    "buyer_deviation_gain": 18.606958333333296,
+    "seller_deviation_gain": 5.128833333333333,
+    "score_against_seller_mix": {
+      "buy_now": 952.45,
+      "trained_ladder": 888.43,
+      "local_v31": 882.7513333333333,
+      "one_step": 873.9673333333334,
+      "prior_only": 867.1610000000001,
+      "joint": 870.924,
+      "cash_only": 878.012,
+      "cautious": 872.448
+    },
+    "margin_against_buyer_mix": {
+      "original": 27.394791666666666,
+      "patient": 31.866666666666667,
+      "clearance": 23.593541666666667,
+      "hold": 33.064791666666665,
+      "midpoint": 23.759999999999998
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "simulation": true,
+  "seed": 3207,
+  "cases": 3000,
+  "policies": {
+    "trained_ladder": {
+      "median": 855.0,
+      "p95": 1040,
+      "worst_five_pct_mean": 1112.1333333333334
+    },
+    "conservative": {
+      "median": 841.0,
+      "p95": 993,
+      "worst_five_pct_mean": 1054.8466666666666
+    }
+  },
+  "median_savings": 0.0,
+  "mean_win_cents": 76.65191986644408,
+  "mean_loss_cents": 47.714285714285715
+}

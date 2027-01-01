@@ -1115,6 +1115,11 @@
       ],
       "category": "d",
       "justification": "Projected modest and substantial cuts as fractions of the bid gap."
+    },
+    "MARKET_CACHE_SIZE": {
+      "value": 4096,
+      "category": "n",
+      "justification": "Bound retained public bid menus per experimental coordinator."
     }
   },
   "inline": [

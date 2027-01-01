@@ -41,11 +41,18 @@ def choose(state: State, model: str, port: int, mode: str = "letter") -> Action:
     if mode == "price":
         system = SYSTEM.replace("the letter of your chosen action", "your bid amount, accept or cover")
         grammar = "root ::= " + " | ".join(json.dumps(k) for k in actions)
+    choice = complete(model, port, system, content, grammar, 2 if mode == "letter" else 8)
+    if choice not in actions:
+        raise ValueError(f"Invalid model choice {choice!r}")
+    return actions[choice]
+
+
+def complete(model: str, port: int, system: str, content: str, grammar: str, max_tokens: int) -> str:
     body = dict(
         model=model,
         temperature=0,
         seed=42,
-        max_tokens=2 if mode == "letter" else 8,
+        max_tokens=max_tokens,
         grammar=grammar,
         messages=[dict(role="system", content=system), dict(role="user", content=content)],
     )
@@ -56,10 +63,7 @@ def choose(state: State, model: str, port: int, mode: str = "letter") -> Action:
         result = json.load(response)
     if result["model"] != model:
         raise ValueError("Requested model does not match server alias")
-    choice = result["choices"][0]["message"]["content"].strip()
-    if choice not in actions:
-        raise ValueError(f"Invalid model choice {choice!r}")
-    return actions[choice]
+    return result["choices"][0]["message"]["content"].strip()
 
 
 def main() -> None:

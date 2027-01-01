@@ -1,0 +1,398 @@
+{
+  "simulation": true,
+  "seed": 3202,
+  "cases": 4000,
+  "regime": "standard",
+  "schedule": [
+    80,
+    95,
+    100
+  ],
+  "exit_penalty": 75.0,
+  "policies": {
+    "buy_now": {
+      "mean_cents": 952.455,
+      "mean_score": 952.455,
+      "any_walk": 0,
+      "walks": 0,
+      "emergency": 0,
+      "multiple_contacts": 0,
+      "joint_saves_cents": {
+        "mean": 106.253,
+        "ci95": [
+          103.71387,
+          108.79213
+        ]
+      },
+      "joint_avoids_exits_pp": {
+        "mean": -22.5,
+        "ci95": [
+          -23.79426,
+          -21.20574
+        ]
+      },
+      "joint_score_improvement": {
+        "mean": 87.22175,
+        "ci95": [
+          83.89036,
+          90.55314
+        ]
+      },
+      "joint_wins_ties_losses": [
+        3615,
+        19,
+        366
+      ],
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": 113.49651,
+          "ci95": [
+            109.21728,
+            117.77574
+          ]
+        },
+        "firm": {
+          "mean": 46.2052,
+          "ci95": [
+            41.23262,
+            51.17778
+          ]
+        },
+        "inventory": {
+          "mean": 171.11927,
+          "ci95": [
+            169.0575,
+            173.18103
+          ]
+        },
+        "strategic": {
+          "mean": 97.4908,
+          "ci95": [
+            92.55299,
+            102.4286
+          ]
+        }
+      }
+    },
+    "trained_ladder": {
+      "mean_cents": 866.48025,
+      "mean_score": 882.099,
+      "any_walk": 821,
+      "walks": 833,
+      "emergency": 58,
+      "multiple_contacts": 785,
+      "joint_saves_cents": {
+        "mean": 20.27825,
+        "ci95": [
+          18.18776,
+          22.36874
+        ]
+      },
+      "joint_avoids_exits_pp": {
+        "mean": -1.975,
+        "ci95": [
+          -2.74899,
+          -1.20101
+        ]
+      },
+      "joint_score_improvement": {
+        "mean": 16.86575,
+        "ci95": [
+          14.45638,
+          19.27512
+        ]
+      },
+      "joint_wins_ties_losses": [
+        1570,
+        1534,
+        896
+      ],
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": 13.49551,
+          "ci95": [
+            9.93775,
+            17.05328
+          ]
+        },
+        "firm": {
+          "mean": 44.91426,
+          "ci95": [
+            39.94465,
+            49.88387
+          ]
+        },
+        "inventory": {
+          "mean": -4.89195,
+          "ci95": [
+            -7.4211,
+            -2.36279
+          ]
+        },
+        "strategic": {
+          "mean": 26.33436,
+          "ci95": [
+            21.83685,
+            30.83186
+          ]
+        }
+      }
+    },
+    "local_v31": {
+      "mean_cents": 861.46875,
+      "mean_score": 878.41875,
+      "any_walk": 777,
+      "walks": 904,
+      "emergency": 253,
+      "multiple_contacts": 996,
+      "joint_saves_cents": {
+        "mean": 15.26675,
+        "ci95": [
+          12.84198,
+          17.69152
+        ]
+      },
+      "joint_avoids_exits_pp": {
+        "mean": -3.075,
+        "ci95": [
+          -3.90553,
+          -2.24447
+        ]
+      },
+      "joint_score_improvement": {
+        "mean": 13.1855,
+        "ci95": [
+          10.4566,
+          15.9144
+        ]
+      },
+      "joint_wins_ties_losses": [
+        1204,
+        1808,
+        988
+      ],
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": 14.00299,
+          "ci95": [
+            9.22836,
+            18.77762
+          ]
+        },
+        "firm": {
+          "mean": 29.12717,
+          "ci95": [
+            23.27431,
+            34.98002
+          ]
+        },
+        "inventory": {
+          "mean": 9.62487,
+          "ci95": [
+            7.04831,
+            12.20144
+          ]
+        },
+        "strategic": {
+          "mean": 7.51125,
+          "ci95": [
+            2.21878,
+            12.80372
+          ]
+        }
+      }
+    },
+    "one_step": {
+      "mean_cents": 856.642,
+      "mean_score": 870.067,
+      "any_walk": 646,
+      "walks": 716,
+      "emergency": 32,
+      "multiple_contacts": 1154,
+      "joint_saves_cents": {
+        "mean": 10.44,
+        "ci95": [
+          9.02205,
+          11.85795
+        ]
+      },
+      "joint_avoids_exits_pp": {
+        "mean": -6.35,
+        "ci95": [
+          -7.18148,
+          -5.51852
+        ]
+      },
+      "joint_score_improvement": {
+        "mean": 4.83375,
+        "ci95": [
+          2.97589,
+          6.69161
+        ]
+      },
+      "joint_wins_ties_losses": [
+        1736,
+        1747,
+        517
+      ],
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": 4.61216,
+          "ci95": [
+            1.41674,
+            7.80759
+          ]
+        },
+        "firm": {
+          "mean": 2.59827,
+          "ci95": [
+            -0.17918,
+            5.37571
+          ]
+        },
+        "inventory": {
+          "mean": 29.77064,
+          "ci95": [
+            28.03863,
+            31.50265
+          ]
+        },
+        "strategic": {
+          "mean": 5.34969,
+          "ci95": [
+            2.30975,
+            8.38963
+          ]
+        }
+      }
+    },
+    "prior_only": {
+      "mean_cents": 848.8825,
+      "mean_score": 867.1825,
+      "any_walk": 870,
+      "walks": 976,
+      "emergency": 34,
+      "multiple_contacts": 1481,
+      "joint_saves_cents": {
+        "mean": 2.6805,
+        "ci95": [
+          1.70002,
+          3.66098
+        ]
+      },
+      "joint_avoids_exits_pp": {
+        "mean": -0.75,
+        "ci95": [
+          -1.25401,
+          -0.24599
+        ]
+      },
+      "joint_score_improvement": {
+        "mean": 1.94925,
+        "ci95": [
+          0.75258,
+          3.14592
+        ]
+      },
+      "joint_wins_ties_losses": [
+        756,
+        2912,
+        332
+      ],
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": 1.05683,
+          "ci95": [
+            -0.99062,
+            3.10428
+          ]
+        },
+        "firm": {
+          "mean": 1.79576,
+          "ci95": [
+            -0.03236,
+            3.62388
+          ]
+        },
+        "inventory": {
+          "mean": 7.37819,
+          "ci95": [
+            6.05411,
+            8.70226
+          ]
+        },
+        "strategic": {
+          "mean": 0.5726,
+          "ci95": [
+            -1.88447,
+            3.02966
+          ]
+        }
+      }
+    },
+    "joint": {
+      "mean_cents": 846.202,
+      "mean_score": 865.23325,
+      "any_walk": 900,
+      "walks": 1015,
+      "emergency": 34,
+      "multiple_contacts": 1444,
+      "joint_saves_cents": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "joint_avoids_exits_pp": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "joint_score_improvement": {
+        "mean": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "joint_wins_ties_losses": [
+        0,
+        4000,
+        0
+      ],
+      "savings_by_cheapest_style": {
+        "balanced": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "firm": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "inventory": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "strategic": {
+          "mean": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    }
+  }
+}
