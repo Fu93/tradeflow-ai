@@ -197,7 +197,8 @@ class Negotiator:
     def options(self, position: Position, quote: Quote, *, rival: bool) -> tuple[Bundle, ...]:
         return position.options(quote)
 
-    def rank(self, position: Position) -> list[Decision]:
+    def rank(self, position: Position, *, lookahead: bool = True) -> list[Decision]:
+        """With lookahead disabled, price each reply at the next available purchase."""
         book, board = position.book, position.board
         trained = self.responses.limits
         if (book.limits.extra_units, book.limits.earlier_days, book.limits.later_days) != (
@@ -227,7 +228,7 @@ class Negotiator:
         ranked = [direct]
         if board.clock == V3_DEPTH:
             return ranked
-        leaf = board.clock + 1 == V3_DEPTH
+        leaf = not lookahead or board.clock + 1 == V3_DEPTH
         next_time = board.clock + 1
 
         @cache
