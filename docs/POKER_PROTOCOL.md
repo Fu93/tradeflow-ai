@@ -14,3 +14,7 @@ Protocol for the new offline study, frozen before inspecting results. Engine and
 ## Research basis
 
 [Baarslag et al., opponent model evaluation](https://homepages.cwi.nl/~baarslag/pub/Measuring_the_performance_of_online_opponent_models_in_automated_bilateral_negotiation.pdf) motivates changing the model under a common decision process. [Zinkevich et al., 2007](https://proceedings.neurips.cc/paper/2007/hash/08d98638c6fcd194a4b1e6992063e944-Abstract.html) describe counterfactual regret minimization in poker. TradeFlow uses conditional frequency tables and bounded planning instead. The distinction matters for any claim of novelty.
+
+## Independent repeat specified after the first panel
+
+The first 8,000 market/order rows showed a sign reversal for history in clearance and a positive planning effect in all markets. Without changing any strategy, repeat all eight policies, four markets and 125 orders with seeds 4201–4216. Do not rerun or pool the small LLM sample. The two directional claims are (1) positive history effect in standard and negative in clearance and (2) positive extra planning value conditional on history in each of the four markets. Require all six two-sided intervals to have the specified signs after Bonferroni correction (family alpha .05, df 15). Report unadjusted intervals too. These fresh draws test repeatability within this simulator, not transfer to other suppliers.

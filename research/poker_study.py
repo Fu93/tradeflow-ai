@@ -18,6 +18,7 @@ from src.engine.response_table import LIMITS
 from src.sim.exchange import market, settle
 
 MODES = ("standard", "clearance", "short", "indifferent")
+REPEAT = range(4201, 4217)
 N = 125
 EXIT_USD = 75
 ARMS = ("buy", "fixed", "pooled_now", "history_now", "pooled", "full", "no_exit", "guard")
@@ -117,8 +118,8 @@ def batch(job):
     return rows, times
 
 
-def run(path, workers):
-    jobs = [(mode, seed, N) for mode in MODES for seed in SEEDS]
+def run(path, workers, seeds=SEEDS):
+    jobs = [(mode, seed, N) for mode in MODES for seed in seeds]
     with path.open("x") as out, path.with_suffix(".timings").open("x") as timing:
         writer = csv.writer(out, lineterminator="\n")
         writer.writerow(FIELDS)
@@ -134,5 +135,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--workers", type=int, default=3)
+    parser.add_argument("--repeat", action="store_true")
     args = parser.parse_args()
-    run(args.output, args.workers)
+    run(args.output, args.workers, REPEAT if args.repeat else SEEDS)
