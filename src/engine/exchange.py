@@ -8,7 +8,7 @@ from itertools import combinations
 from math import isfinite
 from typing import Protocol
 
-from src.config.heuristics import MARKET_CACHE_SIZE, V3_DEPTH
+from src.config.heuristics import BASIS_POINTS_PER_UNIT, MARKET_CACHE_SIZE, OPT_TOL, V3_DEPTH
 from src.engine.adaptive import Planner
 from src.engine.market import Market, Move, Quote, RangeModel
 from src.engine.packages import Cost, Packages, Terms, natural
@@ -52,7 +52,7 @@ class Limits:
             if not self.later_days:
                 raise ValueError("Delivery extension disabled")
             lead += self.later_days
-        return Terms(units, original.freight, lead, pay)
+        return Terms(units, original.freight, lead, pay, original.duty_bps)
 
 
 @dataclass(frozen=True)
@@ -126,23 +126,29 @@ class Position:
             if p.bundle != ():
                 raise ValueError("Cover cannot have seller concessions")
             return None
+        if p.move.bid and (risk_blocked(self, q, p.move.price) or downside_blocked(self, q)):
+            raise ValueError("Bid exceeds desk risk cap or fallback loss limit")
         if p.bundle not in self.options(q) or (not p.move.bid and p.bundle != self.locked.get(q.seller, ())):
             raise ValueError("Cannot change a confirmed package on purchase or after a counter")
         contract = self.book.contracts[q.seller][p.bundle]
         contract.cost(p.move.price)
         return contract
 
-    def advance(self, p: Proposal, reply: int | None, *, declined: bool = False) -> Position:
+    def advance(
+        self, p: Proposal, reply: int | None, *, declined: bool = False, elapsed: int | None = None
+    ) -> Position:
         contract = self.check(p)
         if contract is None or not p.move.bid:
             raise ValueError("Cannot continue a finished purchase")
         timing = self.timing
         if timing is not None:
-            board, timing = timing.advance(self.board, p.move, reply, declined)
+            board, timing = timing.advance(self.board, p.move, reply, declined, elapsed)
         else:
+            if elapsed is not None:
+                raise ValueError("Elapsed seconds require quote windows")
             board = self.board.advance(p.move, reply)
         locked = {
-            q.seller: p.bundle if q.seller == p.move.seller and reply is not None else self.locked[q.seller]
+            q.seller: p.bundle if q.seller == p.move.seller and reply is not None else self.locked.get(q.seller, ())
             for q in board.quotes
             if q.local.turn
         }
@@ -167,6 +173,26 @@ def purchase(pos: Position) -> Decision:
         if value < best.score:
             best = Decision(Proposal(Move(q.seller, q.local.ask), bundle), value, 0, value)
     return best
+
+
+def risk_blocked(pos, q, price):
+    risk = pos.timing.risk if pos.timing else None
+    return risk is not None and risk.risk(q.local.ask, price) > risk.cap + OPT_TOL
+
+
+def downside_blocked(pos, q):
+    timing = pos.timing
+    if timing is None or timing.max_extra is None:
+        return False
+    # At the longest modeled wait a subset of the earlier alternatives remains.
+    at = timing.now + max(t for t, _ in timing.get(q.seller).waits())
+    units = pos.book.contracts[q.seller][()].packages.order.quantity
+    outside = pos.board.emergency * units
+    for other in pos.board.quotes:
+        if other != q and at < timing.get(other.seller).expires_at:
+            cost = pos.book.contracts[other.seller][pos.locked.get(other.seller, ())].cost(other.local.ask)
+            outside = min(outside, cost.cash + cost.funding + cost.delay)
+    return outside - round(purchase(pos).expected * units) > timing.max_extra
 
 
 class Responses:
@@ -343,42 +369,51 @@ class Negotiator:
             contract = pos.book.contracts[q.seller][pos.locked.get(q.seller, ())]
             return contract.cost(q.local.ask).per_unit
 
-        def later(p: Proposal, reply: int | None, declined: bool = False):
-            after = pos.advance(p, reply, declined=declined)
+        def later(p: Proposal, reply: int | None, declined: bool, wait: int):
+            after = pos.advance(p, reply, declined=declined, elapsed=wait)
             key = (after.board, after.timing, tuple(sorted(after.locked.items())))
             if key not in continuations:
                 continuations[key] = self.rank(after, lookahead=False)[0]
             return continuations[key]
 
         for q in pos.board.quotes:
-            if not further_bid:
-                # At the horizon we can only buy. Every price facing this seller
-                # shares the same wait and rival quotes. Replay still uses advance().
-                window = timing.get(q.seller)
-                at = timing.now + window.reply_seconds
+            window = timing.get(q.seller)
+            waits = []
+            for wait, weight in window.waits():
+                at = timing.now + wait
                 rivals = (standing(r) for r in pos.board.quotes if r != q and at < timing.get(r.seller).expires_at)
                 outside = min(pos.board.emergency, min(rivals, default=pos.board.emergency))
                 valid = at < window.expires_at
                 refused_cost = min(outside, standing(q)) if valid and window.hold == "confirmed" else outside
+                waits.append((wait, weight, outside, valid, refused_cost))
+            if downside_blocked(pos, q):
+                continue
             for bundle in self.options(pos, q, rival=False):
                 contract = pos.book.contracts[q.seller][bundle]
                 for price, accept, walk, counters in self.menu(q.seller, q.local, bundle):
+                    if risk_blocked(pos, q, price):
+                        continue
                     p = Proposal(Move(q.seller, price, True), bundle)
                     amount, exits = accept * contract.cost(price).per_unit, walk
-                    decline = 1 - accept - walk - sum(m for m, _ in counters)
-                    if further_bid:
-                        paths = [(walk, None, False), (decline, None, True)]
-                        paths.extend((m, ask, False) for m, ask in counters)
-                        for mass, reply, refused in paths:
-                            if mass > 0:
-                                nxt = later(p, reply, refused)
-                                amount += mass * nxt.expected
-                                exits += mass * nxt.exits
-                    else:
-                        amount += walk * outside
-                        amount += max(0.0, decline) * refused_cost
-                        for mass, ask in counters:
-                            amount += mass * (min(outside, contract.cost(ask).per_unit) if valid else outside)
+                    if window.refusal_bps:
+                        counters = tuple((m * (1 - window.refusal_bps / BASIS_POINTS_PER_UNIT), a) for m, a in counters)
+                    decline = max(0.0, 1 - accept - walk - sum(m for m, _ in counters))
+                    for wait, weight, outside, valid, refused_cost in waits:
+                        if further_bid:
+                            paths = [(walk, None, False), (decline, None, True)]
+                            paths.extend((m, ask, False) for m, ask in counters)
+                            for mass, reply, refused in paths:
+                                if mass > OPT_TOL:
+                                    nxt = later(p, reply, refused, wait)
+                                    amount += weight * mass * nxt.expected
+                                    exits += weight * mass * nxt.exits
+                        else:
+                            amount += weight * walk * outside
+                            amount += weight * decline * refused_cost
+                            for mass, ask in counters:
+                                amount += (
+                                    weight * mass * (min(outside, contract.cost(ask).per_unit) if valid else outside)
+                                )
                     yield Decision(p, amount, exits, amount + self.walk_cost * exits)
 
     @staticmethod

@@ -230,7 +230,7 @@ def test_real_desk_schema_read_only_and_cli(tmp_path, monkeypatch, capsys, base)
                     expires_at=int(time.time()) + 7200,
                     opening=940,
                     history=[],
-                    terms=dict(moq=80, freight=500, lead_days=14, pay_day=15),
+                    terms=dict(moq=80, freight=500, lead_days=14, pay_day=15, duty_bps=0),
                 )
             ),
         )

@@ -71,7 +71,7 @@ def resolve(folder, case, actual, now):
             raise ValueError("Unexpected response fields")
         at = actual["at"]
         natural(at, now)
-        if not p["recorded_at"] < at <= now:
+        if not p["recorded_at"] <= at <= now:
             raise ValueError("Outcome time precedes review or is in future")
         if row[1] is not None:
             prior = json.loads(row[1])

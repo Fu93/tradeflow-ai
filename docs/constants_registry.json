@@ -764,9 +764,9 @@
       "justification": "Most paid model calls one server process makes per UTC day (desk reader, dashboard reader, Stage-2). A small Token Factory balance must last the judging window; past the cap the rule reader carries on and the reason is shown. TRADEFLOW_LLM_DAILY_CALLS overrides it; 0 turns paid calls off."
     },
     "DEAL_MIN_SUPPLIERS": {
-      "value": 4,
+      "value": 2,
       "category": "d",
-      "justification": "Fewest suppliers on one deal. The decision compares each supplier with the others; fewer than four gives too thin a rival set."
+      "justification": "Fewest suppliers on one deal. Each supplier needs at least one rival for a comparison."
     },
     "DEAL_MAX_SUPPLIERS": {
       "value": 5,
@@ -1062,6 +1062,36 @@
       ],
       "category": "d",
       "justification": "Core v3 uses discrete bid sizes in percent of the latest comparable ask."
+    },
+    "MINOR_PER_UNIT": {
+      "value": 100,
+      "category": "c",
+      "justification": "The pilot accepts integer hundredths of each supported currency unit."
+    },
+    "READING_PRIOR": {
+      "value": 100,
+      "category": "d",
+      "justification": "Shrink sparse response groups toward 100 observations at the pooled rate."
+    },
+    "READING_SUPPORT": {
+      "value": 60,
+      "category": "d",
+      "justification": "Require sixty training paths before matching a narrower response group."
+    },
+    "READING_SMALL_DENOM": {
+      "value": 4,
+      "category": "d",
+      "justification": "A seller closing less than a quarter of the gap makes a small concession."
+    },
+    "READING_PROGRESS": {
+      "value": 5,
+      "category": "d",
+      "justification": "Group progress from the last buyer bid into fifths of the remaining gap."
+    },
+    "READING_OPENING": {
+      "value": 20,
+      "category": "d",
+      "justification": "Group the initial requested discount in five percentage point increments."
     },
     "V3_PERCENT_SCALE": {
       "value": 100,

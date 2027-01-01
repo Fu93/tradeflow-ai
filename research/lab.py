@@ -69,7 +69,7 @@ def build(seed: int, index: int, mode: str) -> dict:
                     seller=quote.seller,
                     ask=quote.local.ask,
                     through=quote.through,
-                    **asdict(standing.terms),
+                    **{k: v for k, v in asdict(standing.terms).items() if k != "duty_bps" or v},
                     total=cost.cash + cost.delay + cost.funding,
                 )
             )

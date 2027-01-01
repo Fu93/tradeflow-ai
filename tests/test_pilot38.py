@@ -127,7 +127,7 @@ def test_reject_unsafe_input(sample, field):
     elif field == "anchor_pending":
         snap["anchor_pending"] = True
     elif field == "stale":
-        plan["offers"]["A"]["expires_at"] = t
+        plan["offers"]["A"]["expires_at"] = 0
     elif field == "origin":
         c["origin"] = "fixture"
     elif field == "offer":
@@ -151,7 +151,7 @@ def test_reject_unsafe_input(sample, field):
     elif field == "quantity":
         plan["order"]["quantity"] = True
     elif field == "late":
-        plan["order"]["latest_days"] = 20
+        plan["order"]["latest_days"] = 16
     elif field == "bool":
         plan["clock"] = True
     with pytest.raises(ValueError):

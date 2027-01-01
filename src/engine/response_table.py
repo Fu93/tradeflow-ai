@@ -15,7 +15,7 @@ PATH = Path(__file__).resolve().parents[2] / "models/core_v38.json"
 def features(s: State, price: int):
     gap = round((s.ask - price) * 100 / s.ask)
     prefix = (s.turn, gap)
-    if s.history:
+    if s.history and not s.declines:
         last = s.history[-1][0]
         cut = round(50 * (s.opening - s.ask) / s.opening)
         initial = round(100 * (s.opening - s.history[0][0]) / s.opening)

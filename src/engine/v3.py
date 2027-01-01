@@ -33,17 +33,25 @@ class State:
     cover: tuple[int, ...]
     history: tuple[tuple[int, int], ...] = ()  # our rejected bid, seller's new ask
 
+    declines: tuple[int, ...] = ()  # zero-based positions, held asks are not counters
+
     def __post_init__(self) -> None:
         if not isinstance(self.cover, tuple) or not isinstance(self.history, tuple):
             raise ValueError("Use immutable tuples for cover and history")
-        if len(self.cover) < len(self.history) + 2:
+        if len(self.cover) < len(self.history) + 1 or len(self.cover) < 2:
             raise ValueError("Need a current and a terminal fallback")
         if any(type(p) is not int or p <= 0 for p in (self.opening, self.ceiling, *self.cover)):
             raise ValueError("Use positive integer prices")
         if max(self.cover) > self.ceiling:
             raise ValueError("Fallback exceeds mandate")
+        if (
+            not isinstance(self.declines, tuple)
+            or any(type(i) is not int or not 0 <= i < len(self.history) for i in self.declines)
+            or tuple(sorted(set(self.declines))) != self.declines
+        ):
+            raise ValueError("Invalid refusal history")
         previous, ask = 0, self.opening
-        for pair in self.history:
+        for i, pair in enumerate(self.history):
             if not isinstance(pair, tuple) or len(pair) != 2:
                 raise ValueError("Expected a bid and reply pair")
             bid, reply = pair
@@ -51,6 +59,8 @@ class State:
                 type(bid) is not int
                 or type(reply) is not int
                 or not previous <= bid < reply <= ask
+                or (i in self.declines and reply != ask)
+                or (i - 1 in self.declines and bid <= previous)
                 or bid <= 0
                 or bid > self.ceiling
             ):
@@ -72,14 +82,20 @@ class State:
     def after(self, bid: int, reply: int) -> State:
         return replace(self, history=self.history + ((bid, reply),))
 
+    def declined(self, bid: int) -> State:
+        return replace(self, history=self.history + ((bid, self.ask),), declines=self.declines + (self.turn,))
+
     def actions(self) -> tuple[Action, ...]:
         choices = [Action("cover", self.cover[self.turn])]
         if self.ask <= self.ceiling:
             choices.append(Action("accept", self.ask))
+        if not self.remaining:
+            return tuple(choices)
         minimum = self.history[-1][0] if self.history else 1
+        minimum += int(self.turn - 1 in self.declines)
         prices = {self.ask * pct // V3_PERCENT_SCALE for pct in V3_BID_PERCENT}
         prices.add(min(self.ceiling, self.ask))
-        if self.history:
+        if self.history and self.turn - 1 not in self.declines:
             prices.add(minimum)
         choices.extend(Action("bid", p) for p in sorted(prices) if minimum <= p < self.ask and p <= self.ceiling)
         return tuple(choices)
@@ -155,7 +171,7 @@ def _merge(left: Range, right: Range) -> Range:
 
 
 def _search(state: State, belief: Range, depth: int, max_walk: float) -> tuple[Estimate, ...]:
-    fallback = state.cover[state.turn + 1]
+    fallback = state.cover[min(state.turn + 1, len(state.cover) - 1)]
     estimates = []
     for action in state.actions():
         if action.kind != "bid":

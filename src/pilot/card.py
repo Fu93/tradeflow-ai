@@ -30,7 +30,8 @@ def audit_panel(audit):
             return f"備援含全部費用 {amount(row['total'])}"
         return (
             f"貨款 {amount(row['price'] * row['units'])} ＋ 固定費 {amount(row['freight'])}"
-            f" ＋ 資金成本 {amount(row['funding'])} ＋ 延誤 {amount(row['delay'])} ＝ {amount(row['total'])}"
+            + (f" ＋ 關稅 {amount(row['duty'])}" if "duty" in row else "")
+            + f" ＋ 資金成本 {amount(row['funding'])} ＋ 延誤 {amount(row['delay'])} ＝ {amount(row['total'])}"
         )
 
     def breakdown(row):
@@ -49,6 +50,17 @@ def audit_panel(audit):
             f"<p>相似模擬 {row['samples']:,} 筆，接受 {row['accepted']:,} 筆，退出 {row['walked']:,} 筆。"
             f"{source}依{matched}分組，{match}。查表位置 {escape(row['mode'])} / {escape(str(row['key']))}</p>"
         )
+        if row["table"] == "reading":
+            w, pool = row["weight"], row["pooled"]
+            html = f"<p>{cost(row)}</p>" + (
+                f"<p>相似情境 {row['samples']:,} 筆，接受 {row['accepted']:,} 筆，退出 {row['walked']:,} 筆。"
+                f"同輪次、價差及交期的整體樣本 {pool[0]:,} 筆，接受 {pool[1]:,} 筆，退出 {pool[2]:,} 筆。"
+                f"接受率 ＝ {w:.1%} × {row['accepted'] / row['samples']:.1%} ＋ "
+                f"{1 - w:.1%} × {pool[1] / pool[0]:.1%} ≈ {row['accept_rate']:.1%}。"
+                f"退出率同法計算，約 {row['walk_rate']:.1%}。分組 {escape(str(row['key']))}</p>"
+            )
+        if "desk_risk" in row:
+            html += f"<p>工作台的增量風險 {row['desk_risk']:.2%}，另按買方上限把關。</p>"
         for b in row["branches"]:
             event = {
                 "accept": "接受",
@@ -59,12 +71,15 @@ def audit_panel(audit):
                 "held": "拒絕新價，原價仍可買",
             }[b["event"]]
             if reason := b.get("original_offer"):
-                event = "拒絕新價，" + {
-                    "confirmed": "原價仍可買",
-                    "released": "原價已撤回",
-                    "unknown": "保價未確認，暫不列入備案",
-                    "expired": "等到回覆時原價已到期",
-                }[reason]
+                event = (
+                    "拒絕新價，"
+                    + {
+                        "confirmed": "原價仍可買",
+                        "released": "原價已撤回",
+                        "unknown": "保價未確認，暫不列入備案",
+                        "expired": "等到回覆時原價已到期",
+                    }[reason]
+                )
             if b["counter"] is not None:
                 event += " " + amount(b["counter"])
             if "available" in b:
@@ -100,7 +115,14 @@ def audit_panel(audit):
     current = "".join(
         f"<p>{label(p)}　{status.get(p.get('extension'), '')}<br>{cost(p)}</p>" for p in audit["purchases"]
     )
-    omitted = "、".join(label(dict(v, bid=True)) for v in audit["unsupported"]) or "無"
+    reasons = {"risk": "超過風險上限", "loss": "備援價差超限"}
+    omitted = (
+        "、".join(
+            label(dict(v, bid=True)) + "（" + reasons.get(v.get("reason"), "樣本不足") + "）"
+            for v in audit["unsupported"]
+        )
+        or "無"
+    )
     options = "".join(
         f"<details><summary>{i}　{label(row)}　評分 {amount(row['score'])}</summary>{breakdown(row)}</details>"
         for i, row in enumerate(rows, 1)
@@ -115,9 +137,9 @@ def audit_panel(audit):
     <p>數量上限 {order["max_units"]} 件，最晚第 {order["latest_days"]} 天交付。
     資金成本按年利率 {order["annual_bps"] / 100}% 和預付天數除以 365 計算，進位到分。
     超過目標日每天增加 {amount(order["late_per_day"])}。</p>
-    <p>按現價的 {grid} 試算，向下取到分。上次出價是下限，也列入比較。
+    <p>按現價的 {grid} 試算，向下取到分。出價不能倒退，若上次遭明確拒絕，須提高出價或改選其他方案。
     單價上限 {amount(audit["inputs"]["ceiling"])}。現買只取總成本最低者參與排名。</p>
-    {current}<p>缺乏模擬資料而排除的方案　{omitted}</p></details>
+    {current}<p>排除的方案　{omitted}</p></details>
     <details><summary>展開全部 {len(rows)} 個方案的排名與計算</summary>
     <p>逐條路徑以回應機率乘上預期成本，加總後再計退出風險。評分越低越好，排名用未四捨五入的數字。
     平手時依序優先退出較少、直接買、少改條件、較低單價及供應商代號。</p>{options}</details></section>"""
@@ -154,7 +176,7 @@ def render(data):
         return f"""<article><small>{label}</small><h2>{seat}　{title}</h2>
         每件 <strong>{money(item["price"])}</strong> × {item["units"]} 件
         <p>{condition}</p><p>第 {item["lead"]} 天交貨 · 第 {item["pay"]} 天付款</p>
-        <div>現金支出含固定費用 <b>{money(item["cash"])}</b></div>
+        <div>現金支出含固定費用及關稅 <b>{money(item["cash"])}</b></div>
         <div>資金成本 <b>{money(item["funding"])}</b></div><div>延期費 <b>{money(item["delay"])}</b></div>
         <div class="total">若成交的總成本 <b>{money(item["total"])}</b></div></article>"""
 
@@ -164,6 +186,8 @@ def render(data):
     if forecast:
         note = f"""<p>模型預測接受率 {forecast["deal"]:.1%}，退出率 {forecast["walk"]:.1%}。
         估算依據為 {forecast["samples"]:,} 筆相似的模擬出價。</p>"""
+        if timing and any(w.get("late_bps") for w in timing["windows"]):
+            note += "<p>以下備援比較採最長等待時間。期望成本則按各種等待時間的機率加權。</p>"
         if risk := forecast.get("last_bid"):
             condition = "未成交且報價到期" if risk["expires_now"] else "這家供應商退出"
             if timing:
@@ -177,6 +201,44 @@ def render(data):
             比現在直接買多 {money(risk["extra_if_lost"])}。
             計入退出風險後，再出價的估計優勢為 {money(risk["score_margin"])}。
             請先確認備用方案與可承受的損失。</aside>"""
+    if d.get("profiles"):
+        strategy = "讀牌試算" if d["strategy"] == "reader" else "只看整體機率的對照組"
+        signal = {
+            "decline": "明確拒絕，原價保留",
+            "stall": "維持原價",
+            "small": "讓步較小",
+            "split": "對半分價差",
+            "partial": "部分讓步",
+            "large": "讓步超過一半",
+        }
+        note += f"<h2>{strategy} · 本單看到了什麼？</h2>"
+        for seat, read in d["profiles"].items():
+            moves = []
+            for obs in read["evidence"]:
+                moves.append(
+                    f"原價 {money(obs['ask'])}，我方出 {money(obs['bid'])}，回覆 {money(obs['reply'])}，"
+                    f"讓了價差的 {obs['closed']:.1%}（{signal[obs['signal']]}）"
+                )
+            note += (
+                f"<p><strong>{escape(seat)}</strong>　" + (" → ".join(moves) or "還沒有回覆，先參考整體樣本。") + "</p>"
+            )
+        if d["strategy"] == "reader":
+            note += (
+                "<p>價差是原價減我方出價。只看這筆訂單，對半分價差單獨計算。"
+                "相似樣本不足 60 筆就擴大分組。相似組權重為筆數除以（筆數＋100），其餘用整體樣本。"
+                "沒有可用線索或遇到單純拒絕時，用整體機率。</p>"
+            )
+        else:
+            note += "<p>只用輪次、價差和交期估算機率，前面觀察到的讓步幅度僅供檢視。</p>"
+    reasons = {
+        "blocked": "工作台已停用此報價",
+        "expired": "已到期",
+        "exit": "已退出",
+        "mandate": "超出預算、單價、數量或交期限制",
+        "unheld": "原價未保留",
+    }
+    for seat, reason in d.get("excluded", {}).items():
+        note += f"<p>已排除 {escape(seat)}（{reasons[reason]}）。</p>"
     local = d.get("local_estimate")
     if local:
         if local["status"] == "reference_only":
@@ -190,7 +252,16 @@ def render(data):
         timing_header = "到期時間 UTC ／ 預估等待 ／ 拒絕後原價"
         holds = {"confirmed": "確認保留", "released": "不保留", "unknown": "未確認"}
         for w in timing["windows"]:
-            details[w["seller"]] = f"{stamp(w['expires_at'])} ／ {w['reply_seconds']} 秒 ／ {holds[w['hold']]}"
+            wait = f"{w['reply_seconds']} 秒"
+            if w.get("late_bps"):
+                wait += f"（{1 - w['late_bps'] / 10000:.1%}）或 {w['late_seconds']} 秒（{w['late_bps'] / 10000:.1%}）"
+            details[w["seller"]] = f"{stamp(w['expires_at'])} ／ {wait} ／ {holds[w['hold']]}"
+            if w.get("refusal_bps"):
+                note += f"<p>假設 {escape(w['seller'])} 有 {w['refusal_bps'] / 10000:.1%} 的還價情形改為直接拒絕。</p>"
+        if timing.get("risk"):
+            note += f"<p>工作台的增量風險上限 {timing['risk']['cap']:.2%}，和模擬退出率分開計算。</p>"
+        if "max_extra" in timing:
+            note += f"<p>假設對方在最長等待後退出，改買的額外成本不得超過 {money(timing['max_extra'])}。</p>"
         note += """<p>出一次價用掉一次機會，立即回覆可以是 0 秒。等待時間是試算假設。
         未確認保留的原價不列入拒絕後的備案。即使確認保留，到期或對方退出後也不能沿用。
         收到新報價時請更新條件並重算。</p>"""
@@ -226,6 +297,6 @@ footer{{color:#475d68;font-size:.9rem}}@media(max-width:680px){{.grid{{grid-temp
 <h2>估計最終成本　{money(d["expected_cost"])}</h2>
 <p>預估值按各種回覆的機率計算，包含後續還價與備援採購成本。</p>
 {note}{audit_panel(d.get("audit"))}<details open><summary>報價、回覆與期限</summary><table><thead><tr>
-<th>供應商</th><th>單價</th><th>還價次數</th><th>{timing_header}</th></tr></thead><tbody>{rows}</tbody></table></details>
+<th>供應商</th><th>單價</th><th>已談輪數</th><th>{timing_header}</th></tr></thead><tbody>{rows}</tbody></table></details>
 <footer>建立於 {stamp(d["recorded_at"])}<br>自 {stamp(d["valid_until_exclusive"])} 起或任一條件變動時失效。
 使用前請核對工作台最新報價、付款與交期。</footer></main></html>"""

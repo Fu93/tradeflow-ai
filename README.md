@@ -53,6 +53,12 @@ The [Python planner](src/engine/exchange.py) rules out bids that break budget or
 
 </details>
 
+## Does reading the supplier pay off?
+
+C asks $10. You offer $8. C comes back at $9.60, closing 20% of the gap. The buyer using average response rates stays with C at $8.64. The reader sees that suppliers who moved this little accepted that price less often. It switches to B at $8.78. [Change C’s reply and check both calculations](docs/demo/reading.html) (offline, Traditional Chinese).
+
+**The reader saved $2.17 and $2.55 per order in two standard-market simulations.** The first estimate is uncertain. Against suppliers who rarely moved, the second batch cost $0.42 more. Both agents used expected value and planned ahead. Only one used the pattern of concessions to estimate the next reply. RC2 remains the default. [Study design](docs/READING_PROTOCOL.md) · [Results](results/reading.json) · [Run the Python loop](research/reading_demo.py)
+
 ## Which part actually helps?
 
 We gave different versions of TradeFlow the same simulated orders and changed one part of the decision at a time.

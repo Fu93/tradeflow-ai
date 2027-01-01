@@ -6,6 +6,7 @@ import json
 import re
 import sqlite3
 from contextlib import closing
+from dataclasses import replace
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -27,16 +28,28 @@ def cents(value: object) -> int:
 def snapshot(path: Path, deal_id: str) -> dict:
     """Never open DeskStore, which can migrate or create a database."""
     with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+        # Outcome and snapshot publication are separate writes. Check both in one
+        # read transaction, including older snapshots lacking a terminal flag.
+        db.execute("BEGIN")
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='hazard_outcomes'").fetchone():
+            if db.execute(
+                "SELECT 1 FROM hazard_outcomes WHERE deal_id=? AND outcome='agreed' LIMIT 1", (deal_id,)
+            ).fetchone():
+                raise ValueError("Order already agreed")
         row = db.execute("SELECT payload_json FROM snapshots WHERE deal_id=?", (deal_id,)).fetchone()
     if row is None:
         raise ValueError("Missing snapshot")
     return json.loads(row[0])
 
 
-def build(snap: dict, plan: dict, now: int, *, demo: bool = False) -> tuple[Market, Packages]:
+def build(
+    snap: dict, plan: dict, now: int, *, demo: bool = False, skip_inactive: bool = False
+) -> tuple[Market, Packages]:
     deal = snap["deal"]
     if (
-        deal["id"] != plan["deal_id"]
+        snap.get("stop") is True
+        or (snap.get("headline") or {}).get("agreed_landed") is not None
+        or deal["id"] != plan["deal_id"]
         or deal["currency"] != plan["currency"]
         or not re.fullmatch("[A-Z]{3}", plan["currency"])
         or deal["include_unverified"] is not False
@@ -61,7 +74,11 @@ def build(snap: dict, plan: dict, now: int, *, demo: bool = False) -> tuple[Mark
     for alias, spec in sorted(plan["offers"].items()):
         if alias not in ("A", "B", "C", "D", "E") or spec["confirmed"] is not True:
             raise ValueError("Expected confirmed terms for a unique anonymous seat")
+        if spec["id"] not in cards:
+            raise ValueError("Unknown or repeated supplier")
         card = cards.pop(spec["id"])
+        if skip_inactive and (card["walked_away"] is True or card["blocked"] is True):
+            continue
         if (
             card["quote_confirmed"] is not True
             or card["currency"] != plan["currency"]
@@ -90,7 +107,7 @@ def build(snap: dict, plan: dict, now: int, *, demo: bool = False) -> tuple[Mark
         stamp = datetime.fromisoformat(spec["received_at"])
         expiry = spec["expires_at"]
         natural(expiry)
-        if stamp.tzinfo is None or stamp.timestamp() > now or expiry <= now:
+        if stamp.tzinfo is None or stamp.timestamp() > now or expiry <= stamp.timestamp():
             raise ValueError("Quote stale or not yet observed")
         validity = card.get("quote_validity")
         if validity and (
@@ -98,12 +115,40 @@ def build(snap: dict, plan: dict, now: int, *, demo: bool = False) -> tuple[Mark
             or datetime.fromtimestamp(expiry, timezone.utc).date() > date.fromisoformat(validity["valid_until"])
         ):
             raise ValueError("Conflicting or overstated validity")
+        if expiry <= now:
+            if not skip_inactive:
+                raise ValueError("Expired quote")
+            continue
         through = min(3, clock + (expiry - now - 1) // slot)
-        local = State(spec["opening"], ceiling, (cover,) * 4, tuple(tuple(pair) for pair in spec["history"]))
+        local = State(
+            spec["opening"],
+            ceiling,
+            (cover,) * 4,
+            tuple(tuple(pair) for pair in spec["history"]),
+            tuple(spec.get("declines", [])),
+        )
         if local.ask != cents(card["latest_quote"]):
             raise ValueError("History and current price disagree")
         quotes.append(Quote(alias, through, local))
         contract = Terms(**spec["terms"])
+        parsed = event["parsed"]
+        # Desk charges are per unit, plan freight includes all fixed shipping and fees.
+        # Never import a tax-inclusive adder as a constant across bid prices.
+        freight, fees, duty = (parsed.get(k) for k in ("freight", "fees", "duty_rate"))
+        if duty is not None:
+            rate = Decimal(str(duty)) * 10000
+            if not rate.is_finite() or rate < 0 or rate != rate.to_integral_value():
+                raise ValueError("Duty must be exact to a basis point")
+            if "duty_bps" in spec["terms"] and contract.duty_bps != rate:
+                raise ValueError("Conflicting duty rates")
+            contract = replace(contract, duty_bps=int(rate))
+        elif "landed_status" in card and "duty_bps" not in spec["terms"]:
+            raise ValueError("Confirm duty_bps explicitly for incomplete desk costs")
+        if freight is not None or fees is not None:
+            fixed = sum(Decimal(str(x)) for x in (freight, fees) if x is not None)
+            amount = fixed * max(order.quantity, contract.moq) * 100
+            if amount > contract.freight or (None not in (freight, fees) and amount != contract.freight):
+                raise ValueError("Desk shipping and fees disagree with confirmed order freight")
         for key, field, amount in (
             ("supplier_moq", "quantity", contract.moq),
             ("supplier_lead_time", "days", contract.lead_days),

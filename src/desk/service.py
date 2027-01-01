@@ -164,7 +164,7 @@ def create_deal(
     addresses = [require_contact(item["address"], channel) for item, channel in zip(suppliers, channels, strict=True)]
     if not int(DEAL_MIN_SUPPLIERS) <= len(suppliers) <= int(DEAL_MAX_SUPPLIERS):
         raise DeskRejected(
-            f"A deal needs {DEAL_MIN_SUPPLIERS} or {DEAL_MAX_SUPPLIERS} suppliers, one per line; "
+            f"A deal needs {DEAL_MIN_SUPPLIERS} to {DEAL_MAX_SUPPLIERS} suppliers, one per line; "
             f"this has {len(suppliers)}."
         )
     if any(not name for name in names):
@@ -450,6 +450,8 @@ def record_outcome(
         supplier = store.supplier(deal_id, supplier_id)
         if supplier is None:
             raise DeskRejected("That supplier is not on this deal.")
+        if any(row["outcome"] == "agreed" for row in store.outcomes(deal_id)):
+            raise DeskRejected("This order has already been agreed.")
         if outcome == "agreed" and agreed_price is None:
             raise DeskRejected("An agreed outcome needs the agreed price.")
         snapshot = store.get_snapshot(deal_id) or {}
@@ -982,6 +984,8 @@ async def send_draft(
             raise KeyError(draft_id)
         if draft["status"] == "sent" and draft.get("transmitted"):
             return draft
+        if any(row["outcome"] == "agreed" for row in store.outcomes(draft["deal_id"])):
+            raise DraftStale("This order has already been agreed.")
         if draft["status"] in {"superseded", "sending"}:
             raise DraftStale("This draft changed. Read the new text and approve it again.")
         digest = draft_digest(draft["body"])

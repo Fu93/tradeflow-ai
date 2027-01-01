@@ -1,13 +1,14 @@
-"""Rebuild RC2 decision costs from public terms, before observing any outcome."""
+"""Rebuild negotiation costs from public terms, before observing any outcome."""
 
 from __future__ import annotations
 
 from dataclasses import asdict
 from math import fsum, isclose
 
-from src.config.heuristics import OPT_TOL, V3_BID_PERCENT, V3_DEPTH
+from src.config.heuristics import BASIS_POINTS_PER_UNIT, OPT_TOL, V3_BID_PERCENT, V3_DEPTH
 from src.engine.closing import ClosingMenus, closing_keys
-from src.engine.exchange import Decision, Negotiator, Position, Proposal
+from src.engine.exchange import Decision, Negotiator, Position, Proposal, downside_blocked, risk_blocked
+from src.engine.reading import ReadingMenus
 from src.engine.market import Move
 from src.engine.packages import Order
 from src.engine.response_table import features
@@ -25,6 +26,8 @@ def _price(pos: Position, p: Proposal, units: int) -> dict:
     if contract is None:
         return dict(**row, units=units, total=move.price * units, freight=0, funding=0, delay=0)
     cost = contract.cost(move.price)
+    if contract.terms.duty_bps:
+        row["duty"] = cost.cash - move.price * cost.units - contract.terms.freight
     return dict(
         **row,
         units=cost.units,
@@ -60,7 +63,13 @@ def _purchase(pos: Position) -> Decision:
 
 
 def _explain(
-    pos: Position, d: Decision, model: ClosingMenus, agent: Negotiator, units: int, depth: int, cache: dict
+    pos: Position,
+    d: Decision,
+    model: ClosingMenus | ReadingMenus,
+    agent: Negotiator,
+    units: int,
+    depth: int,
+    cache: dict,
 ) -> dict:
     p = d.proposal
     row = _price(pos, p, units)
@@ -75,34 +84,43 @@ def _explain(
         return row
     if q is None or depth < 1:
         raise ValueError("Invalid bid branch")
-    source, mode, key, level, (n, accept, walk, cuts) = _cell(model, q.local, p)
+    if isinstance(model, ReadingMenus):
+        mode, key, level, local, pooled, weight, result = model.estimate(q.local, p.move.price, p.bundle)
+        n, accept, walk, cuts = result
+        key = list(key)
+        source = "reading"
+        row.update(local=list(local), pooled=list(pooled), weight=weight, accept_rate=accept, walk_rate=walk)
+    else:
+        source, mode, key, level, (n, accept, walk, cuts) = _cell(model, q.local, p)
+    if pos.timing and pos.timing.risk:
+        row["desk_risk"] = pos.timing.risk.risk(q.local.ask, p.move.price)
     row.update(
         table=source,
         mode=mode,
         key=key,
         broader_by=level,
         samples=n,
-        accepted=round(n * accept),
-        walked=round(n * walk),
+        accepted=local[1] if source == "reading" else round(n * accept),
+        walked=local[2] if source == "reading" else round(n * walk),
     )
     branches = []
 
     # Distinguish refusal from withdrawal, including when the original quote survives.
     # Keep voluntary exits separate because only those carry an exit charge.
-    def branch(event: str, prob: float, ask: int | None = None):
+    def branch(event: str, prob: float, ask: int | None = None, wait=None):
         if prob < -OPT_TOL:
             raise ValueError("Negative response probability")
         if prob <= 0:
             return
         b = dict(event=event, probability=prob, counter=ask, cost=row["total"], exits=0)
         if event != "accept":
-            after = pos.advance(p, ask, declined=event == "no_deal")
+            after = pos.advance(p, ask, declined=event == "no_deal", elapsed=wait)
             if pos.timing:
                 live = [r.seller for r in after.board.quotes]
                 window = pos.timing.get(q.seller)
-                b.update(available=live, wait_seconds=window.reply_seconds)
+                b.update(available=live, wait_seconds=wait)
                 if event == "no_deal":
-                    expired = pos.timing.now + window.reply_seconds >= window.expires_at
+                    expired = pos.timing.now + wait >= window.expires_at
                     b["original_offer"] = "expired" if expired else window.hold
                 if ask is not None:
                     b["event"] = "counter" if q.seller in live else "expired"
@@ -118,13 +136,17 @@ def _explain(
         branches.append(b)
 
     branch("accept", accept)
-    branch("exit", walk)
-    for mass, cut in cuts:
-        ask = max(p.move.price + 1, q.local.ask - round((q.local.ask - p.move.price) * cut))
-        branch("counter" if q.through > pos.board.clock else "expired", mass, ask)
+    window = pos.timing.get(q.seller) if pos.timing else None
+    if window and window.refusal_bps:
+        cuts = [(mass * (1 - window.refusal_bps / BASIS_POINTS_PER_UNIT), cut) for mass, cut in cuts]
     remainder = 1 - fsum([accept, walk, *(mass for mass, _ in cuts)])
-    if abs(remainder) > OPT_TOL:
-        branch("no_deal", remainder)
+    for wait, weight in window.waits() if window else ((None, 1),):
+        branch("exit", walk * weight, wait=wait)
+        for mass, cut in cuts:
+            ask = max(p.move.price + 1, q.local.ask - round((q.local.ask - p.move.price) * cut))
+            branch("counter" if q.through > pos.board.clock else "expired", mass * weight, ask, wait)
+        if abs(remainder) > OPT_TOL:
+            branch("no_deal", remainder * weight, wait=wait)
     _same(fsum(b["probability"] for b in branches), 1)
     for field, target in (("cost", "expected"), ("exits", "exits")):
         _same(fsum(b["probability"] * b[field] for b in branches), row[target])
@@ -132,7 +154,9 @@ def _explain(
     return row
 
 
-def audit(pos: Position, order: Order, model: ClosingMenus, exit_cost: float, ranked: list[Decision]) -> dict:
+def audit(
+    pos: Position, order: Order, model: ClosingMenus | ReadingMenus, exit_cost: float, ranked: list[Decision]
+) -> dict:
     """One reproducible public record per round. All amounts in minor currency units."""
     agent = Negotiator(model, exit_cost)
     board = pos.board
@@ -147,7 +171,9 @@ def audit(pos: Position, order: Order, model: ClosingMenus, exit_cost: float, ra
         quotes=[],
     )
     if pos.timing:
-        inputs["timing"] = dict(now=pos.timing.now, windows=[asdict(w) for w in pos.timing.windows])
+        inputs["timing"] = pos.timing.public()
+    if isinstance(model, ReadingMenus):
+        inputs["strategy"] = "reader" if model.read else "ev"
     unavailable = []
     purchases = []
     for q in board.quotes:
@@ -178,10 +204,22 @@ def audit(pos: Position, order: Order, model: ClosingMenus, exit_cost: float, ra
                 extended=bool(locked),
             )
         )
+        if s.declines:
+            inputs["quotes"][-1]["declines"] = list(s.declines)
+        if not terms.duty_bps:
+            del inputs["quotes"][-1]["base_terms"]["duty_bps"]
         for action in s.actions():
             if action.kind == "bid" and board.clock < V3_DEPTH:
                 for bundle in pos.options(q):
-                    if model.forecast(s, action.price, bundle) is None:
+                    if downside_blocked(pos, q):
+                        unavailable.append(
+                            dict(seller=q.seller, price=action.price, delivery=bool(bundle), reason="loss")
+                        )
+                    elif risk_blocked(pos, q, action.price):
+                        unavailable.append(
+                            dict(seller=q.seller, price=action.price, delivery=bool(bundle), reason="risk")
+                        )
+                    elif model.forecast(s, action.price, bundle) is None:
                         unavailable.append(dict(seller=q.seller, price=action.price, delivery=bool(bundle)))
         purchases[-1]["extension"] = extension
     purchases.append(_price(pos, Proposal(Move(None, board.emergency)), units))

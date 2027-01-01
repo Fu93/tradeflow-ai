@@ -37,7 +37,12 @@ def compare_history(plan, prediction, archive):
     table = SellerCalibration(scope["market"], scope["started_at"], events())
     move = prediction["suggestion"]
     seat = move["seller"]
-    if move["action"] != "bid" or move["terms"] or len(plan["offers"][seat]["history"]) != 1:
+    if (
+        move["action"] != "bid"
+        or move["terms"]
+        or plan["offers"][seat].get("declines")
+        or len(plan["offers"][seat]["history"]) != 1
+    ):
         return {"status": "incompatible_turn"}
     first, counter = plan["offers"][seat]["history"][0]
     query = Bid(scope["sellers"][seat], first, counter, move["price"])

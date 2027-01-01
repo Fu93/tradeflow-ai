@@ -36,7 +36,7 @@ def test_create_deal_rejects_bad_inputs(tmp_path, monkeypatch):
     store = DeskStore(os.environ["TRADEFLOW_DESK_DB"])
     base = _deal_kwargs()
     with pytest.raises(DeskRejected):
-        create_deal(store, **{**base, "suppliers": SUPPLIERS[:2]})
+        create_deal(store, **{**base, "suppliers": SUPPLIERS[:1]})
     blank = [dict(item) for item in SUPPLIERS]
     blank[0]["name"] = " "
     with pytest.raises(DeskRejected):

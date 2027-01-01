@@ -1,0 +1,18 @@
+{
+  "rc2": {
+    "orders": 300,
+    "bids": 292,
+    "repeated": 0,
+    "lower_available": 0,
+    "p50_ms": 7.587392,
+    "p95_ms": 29.857597
+  },
+  "reader": {
+    "orders": 300,
+    "bids": 292,
+    "repeated": 0,
+    "lower_available": 0,
+    "p50_ms": 9.879028,
+    "p95_ms": 31.536459
+  }
+}

@@ -20,8 +20,10 @@ class Terms:
     lead_days: int
     pay_day: int  # days from order to full payment
 
+    duty_bps: int = 0
+
     def __post_init__(self) -> None:
-        natural(self.moq, self.freight, self.lead_days, self.pay_day)
+        natural(self.moq, self.freight, self.lead_days, self.pay_day, self.duty_bps)
         if not self.moq:
             raise ValueError("Missing MOQ")
 
@@ -71,7 +73,9 @@ class Order:
         natural(price, credit_day)
         units = max(self.quantity, terms.moq)
         goods = units * price
-        cash = goods + terms.freight
+        subtotal = goods + terms.freight
+        # Same taxable base as desk.landed_unit_cost. Round once, up to an invoice cent.
+        cash = subtotal + (subtotal * terms.duty_bps + BASIS_POINTS_PER_UNIT - 1) // BASIS_POINTS_PER_UNIT
         if not price or cash > self.budget or units > self.max_units or terms.lead_days > self.latest_days:
             raise ValueError("Package exceeds mandate")
         # ACT/365 through receipt or the forfeited credit date, whichever is later.

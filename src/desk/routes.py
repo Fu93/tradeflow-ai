@@ -100,10 +100,10 @@ class DealIn(BaseModel):
     @classmethod
     def _supplier_count(cls, value: list[SupplierIn]) -> list[SupplierIn]:
         # The decision compares each supplier with the others, so a deal needs
-        # four or five. Say so in words rather than as a list-length error.
+        # at least two. Say so in words rather than as a list-length error.
         if len(value) < DEAL_MIN_SUPPLIERS or len(value) > DEAL_MAX_SUPPLIERS:
             raise ValueError(
-                f"A deal needs {DEAL_MIN_SUPPLIERS} or {DEAL_MAX_SUPPLIERS} suppliers, one per line; "
+                f"A deal needs {DEAL_MIN_SUPPLIERS} to {DEAL_MAX_SUPPLIERS} suppliers, one per line; "
                 f"this has {len(value)}."
             )
         return value

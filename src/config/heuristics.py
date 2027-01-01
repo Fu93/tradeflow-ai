@@ -497,10 +497,8 @@ LLM_TIMEOUT_SECONDS = 20
 # overrides it (0 turns paid calls off).
 LLM_DAILY_CALL_CAP = 40
 
-# Rationale: suppliers on one deal. The decision compares each supplier with
-# the others, so fewer than four gives too thin a rival set; more than five is
-# outside what the desk was built and tested for.
-DEAL_MIN_SUPPLIERS = 4
+# Rationale: compare at least two suppliers. The desk supports up to five.
+DEAL_MIN_SUPPLIERS = 2
 DEAL_MAX_SUPPLIERS = 5
 
 # Rationale: HTTP statuses with which the model service refuses the account
@@ -729,6 +727,13 @@ LEGACY_BETA_CF_TINY = 1e-30
 V3_BID_PERCENT = (75, 80, 85, 90, 95, 98)
 # Rationale: exact integer denominator for percentage calculations.
 V3_PERCENT_SCALE = 100
+MINOR_PER_UNIT = 100
+# Public response grouping and smoothing assumptions, see docs/READING_PROTOCOL.md.
+READING_PRIOR = 100
+READING_SUPPORT = 60
+READING_SMALL_DENOM = 4
+READING_PROGRESS = 5
+READING_OPENING = 20
 # Rationale: bound the branching cost of receding-horizon search.
 V3_DEPTH = 3
 # Rationale: equally weighted hypotheses about floor / opening, before evidence.

@@ -8,7 +8,9 @@ from src.engine.inquiry import conservative
 from src.engine.response_table import LIMITS
 from src.engine.closing import ClosingMenus
 from src.engine.trace import audit
-from src.engine.timing import Timing, Window
+from src.engine.timing import RiskLimit, Timing, Window
+from src.engine.reading import ReadingMenus, profile
+from src.engine.hazard_fit import load_hazard_fit
 from src.engine.packages import Order
 from src.pilot.confirmed import build
 
@@ -28,9 +30,9 @@ FIELDS = {
 }
 
 
-def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
+def prepare(snap: dict, plan: dict, now: int, *, demo: bool = False):
     if (
-        set(plan) != FIELDS
+        set(plan) - {"strategy", "max_extra"} != FIELDS
         or plan["allowed"] not in ([], ["delivery"])
         or plan["terms_confirmed"] is not True
         or snap["stop"] is not False
@@ -39,10 +41,12 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
         or not plan["deal_id"]
     ):
         raise ValueError("Check order confirmations, allowed terms, currency and desk status")
+    if "hazard_assumptions" in snap and "risk_tolerance" not in snap["deal"]:
+        raise ValueError("Missing desk risk limit")
     if not isinstance(plan["offers"], dict):
         raise ValueError("Invalid offers")
     for spec in plan["offers"].values():
-        if set(spec) - {"reply_seconds", "hold"} != {
+        if set(spec) - {"reply_seconds", "hold", "late_seconds", "late_bps", "refusal_bps", "declines"} != {
             "id",
             "event_id",
             "received_at",
@@ -59,29 +63,49 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
             raise ValueError("Invalid history")
         if any(not isinstance(pair, list) or len(pair) != 2 for pair in spec["history"]):
             raise ValueError("Expected previous price-only bids and counters")
-        if type(spec["expires_at"]) is not int or spec["expires_at"] <= now:
-            raise ValueError("Expired quote")
+        if type(spec["expires_at"]) is not int:
+            raise ValueError("Invalid expiry")
+        if not isinstance(spec.get("declines", []), list):
+            raise ValueError("Expected refusal indices")
     if any(
         not isinstance(c, dict)
         or c.get("quote_confirmed")
+        and c.get("walked_away") is not True
         and c["id"] not in {v["id"] for v in plan["offers"].values()}
         for c in snap["suppliers"]
     ):
         raise ValueError("Missing confirmed supplier")
-    board, packages = build(snap, plan, now, demo=demo)
-    if len(board.quotes) != len(plan["offers"]):
-        raise ValueError("Quote exceeds cash, price, quantity or date constraints")
+    board, packages = build(snap, plan, now, demo=demo, skip_inactive=True)
+    live = {q.seller for q in board.quotes}
+    excluded = {}
+    cards = {c["id"]: c for c in snap["suppliers"]}
+    for name, spec in plan["offers"].items():
+        if name in live:
+            continue
+        if cards[spec["id"]]["walked_away"]:
+            excluded[name] = "exit"
+        elif cards[spec["id"]]["blocked"]:
+            excluded[name] = "blocked"
+        elif spec["expires_at"] <= now:
+            excluded[name] = "expired"
+        else:
+            excluded[name] = "mandate"
+    if not live:
+        raise ValueError("No active feasible quotes. Verify the fallback separately.")
     # Only a confirmed seven-day extension can be carried over. Restore the
     # original terms so the catalog charges the extension exactly once.
     locked = plan["locked_delivery"]
     if (
         not isinstance(locked, list)
         or sorted(set(locked)) != locked
-        or not set(locked).issubset({q.seller for q in board.quotes if q.local.turn})
+        or not set(locked).issubset(
+            {q.seller for q in board.quotes if q.local.turn > len(q.local.declines)} | set(excluded)
+        )
         or locked
         and not plan["allowed"]
     ):
         raise ValueError("Invalid delivery history")
+    locked = [name for name in locked if name in live]
     original = dict(packages.terms)
     for name in locked:
         actual = original[name]
@@ -90,7 +114,9 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
     initial = replace(
         board,
         clock=0,
-        quotes=tuple(replace(q, local=replace(q.local, opening=q.local.ask, history=())) for q in board.quotes),
+        quotes=tuple(
+            replace(q, local=replace(q.local, opening=q.local.ask, history=(), declines=())) for q in board.quotes
+        ),
     )
     limits = replace(LIMITS, allowed=tuple(plan["allowed"]))
     selected = conservative(Book(initial, packages, limits))
@@ -101,27 +127,56 @@ def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
         raise ValueError("Unauthorized or overdue extension")
     # Each bid consumes one decision, including a reply within the same second.
     # The historical slot duration is only a fallback estimate for missing reply times.
+    risk = None
+    if "risk_tolerance" in snap["deal"]:
+        params = snap.get("hazard_assumptions", {})
+        fit = load_hazard_fit()
+        risk = RiskLimit(
+            snap["deal"]["risk_tolerance"],
+            params.get("intercept", fit.intercept),
+            params.get("quote_gap", fit.gap_coef),
+        )
     timing = Timing(
         now,
         tuple(
             Window(
-                name, spec["expires_at"], spec.get("reply_seconds", plan["slot_seconds"]), spec.get("hold", "unknown")
+                name,
+                spec["expires_at"],
+                spec.get("reply_seconds", plan["slot_seconds"]),
+                spec.get("hold", "unknown"),
+                spec.get("late_seconds"),
+                spec.get("late_bps", 0),
+                spec.get("refusal_bps", 0),
             )
             for name, spec in sorted(plan["offers"].items())
+            if name in live
         ),
+        risk,
+        plan.get("max_extra"),
     )
-    pos = Position(selected, board, locks, timing)
+    return Position(selected, board, locks, timing), packages.order, excluded
+
+
+def response_model(strategy):
+    if strategy not in ("rc2", "reader", "ev"):
+        raise ValueError("Unknown decision strategy")
+    return ClosingMenus() if strategy == "rc2" else ReadingMenus(strategy == "reader")
+
+
+def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
+    pos, order, excluded = prepare(snap, plan, now, demo=demo)
     return dict(
-        **decision_record(pos, packages.order, plan["exit_cost"], plan["currency"]),
+        **decision_record(pos, order, plan["exit_cost"], plan["currency"], strategy=plan.get("strategy", "rc2")),
+        **({"excluded": excluded} if excluded else {}),
         demo=demo,
         recorded_at=now,
-        valid_until_exclusive=timing.valid_until(board.clock),
+        valid_until_exclusive=pos.timing.valid_until(pos.board.clock),
     )
 
 
-def decision_record(pos: Position, order: Order, exit_cost: int, currency: str) -> dict:
+def decision_record(pos: Position, order: Order, exit_cost: int, currency: str, *, strategy="rc2") -> dict:
     """Price the confirmed public position. Replay has no desk or wall clock dependency."""
-    menu = ClosingMenus()
+    menu = response_model(strategy)
     ranked = Negotiator(menu, exit_cost).rank(pos)
     board = pos.board
 
@@ -173,7 +228,9 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str) 
         if board.clock + 1 == V3_DEPTH:
             # Explicit exit always loses this seller, even with a price hold.
             # Rank again with no bids left, preserving each surviving contract.
-            after = pos.advance(best.proposal, None)
+            waits = pos.timing.get(quote.seller).waits() if pos.timing else ((None, 1),)
+            longest = waits[-1][0]
+            after = pos.advance(best.proposal, None, elapsed=longest)
             fallback = Negotiator(menu, exit_cost).rank(after)[0]
             loss = round((fallback.expected - direct.expected) * order.quantity)
             margin = (direct.score - best.score) * order.quantity
@@ -182,14 +239,13 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str) 
                 "extra_if_lost": loss,
                 "score_margin": round(margin),
                 "expires_now": (
-                    pos.timing.now + pos.timing.get(quote.seller).reply_seconds
-                    >= pos.timing.get(quote.seller).expires_at
+                    pos.timing.now + (longest or 0) >= pos.timing.get(quote.seller).expires_at
                     if pos.timing
                     else quote.through == board.clock
                 ),
             }
             if pos.timing and quote.local.remaining == 1 and deal + walk < 1 - 1e-10:
-                refusal = pos.advance(best.proposal, None, declined=True)
+                refusal = pos.advance(best.proposal, None, declined=True, elapsed=longest)
                 next_buy = Negotiator(menu, exit_cost).rank(refusal)[0]
                 forecast["if_declined"] = dict(
                     total=round(next_buy.expected * order.quantity),
@@ -204,7 +260,11 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str) 
         flags.append("verify_cover")
     if currency != "USD" or order.quantity != 100 or any(not 910 <= q.local.opening <= 1090 for q in board.quotes):
         flags.append("outside_benchmark_scale")
+    extra: dict = {}
+    if strategy != "rc2":
+        extra.update(strategy=strategy, profiles={q.seller: profile(q.local) for q in board.quotes})
     return dict(
+        **extra,
         version=VERSION + "-timed" if pos.timing else VERSION,
         review_required=True,
         automatic_execution=False,
@@ -226,7 +286,7 @@ def decision_record(pos: Position, order: Order, exit_cost: int, currency: str) 
                 locked=list(pos.locked.get(q.seller, ())),
                 through=q.through,
                 turn=q.local.turn,
-                previous=q.local.history[-1][0] if q.local.turn else 1,
+                previous=q.local.history[-1][0] + int(q.local.turn - 1 in q.local.declines) if q.local.turn else 1,
             )
             for q in board.quotes
         },

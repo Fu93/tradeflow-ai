@@ -13,7 +13,7 @@ from src.engine.market import Market, Quote
 from src.engine.packages import Order, Packages, Terms
 from src.engine.response_table import LIMITS
 from src.engine.trace import audit
-from src.engine.timing import Timing, Window
+from src.engine.timing import RiskLimit, Timing, Window
 from src.engine.v3 import State
 from src.pilot.review import decision_record
 
@@ -30,13 +30,13 @@ def public_position(inputs: dict) -> Position:
         if name not in ("A", "B", "C", "D", "E"):
             raise ValueError("Expected a supplier alias")
         history = tuple(tuple(pair) for pair in entry["history"])
-        state = State(entry["opening"], ceiling, (cover,) * (V3_DEPTH + 1), history)
+        state = State(entry["opening"], ceiling, (cover,) * (V3_DEPTH + 1), history, tuple(entry.get("declines", [])))
         quotes.append(Quote(name, entry["through"], state))
         terms[name] = Terms(**entry["base_terms"])
         if history:
             locks[name] = ("delivery",) if entry["extended"] else ()
     board = Market(inputs["clock"], tuple(quotes), ceiling, cover)
-    initial = tuple(replace(q, local=replace(q.local, opening=q.local.ask, history=())) for q in quotes)
+    initial = tuple(replace(q, local=replace(q.local, opening=q.local.ask, history=(), declines=())) for q in quotes)
     limits = replace(LIMITS, allowed=("delivery",) if inputs["allow_delivery"] else ())
     book = conservative(Book(replace(board, clock=0, quotes=initial), Packages(order, terms), limits))
     if len(book.initial.quotes) != len(quotes):
@@ -44,7 +44,12 @@ def public_position(inputs: dict) -> Position:
     timing = None
     if "timing" in inputs:
         spec = inputs["timing"]
-        timing = Timing(spec["now"], tuple(Window(**w) for w in spec["windows"]))
+        timing = Timing(
+            spec["now"],
+            tuple(Window(**w) for w in spec["windows"]),
+            RiskLimit(**spec["risk"]) if "risk" in spec else None,
+            spec.get("max_extra"),
+        )
     return Position(book, board, locks, timing)
 
 
@@ -86,7 +91,7 @@ def verify(record: dict) -> int:
                 or pos.timing.valid_until(pos.board.clock) != record["valid_until_exclusive"]
             ):
                 raise ValueError("Quote timing mismatch")
-            reference = decision_record(pos, order, penalty, record["currency"])
+            reference = decision_record(pos, order, penalty, record["currency"], strategy=inputs.get("strategy", "rc2"))
             if not same({k: record[k] for k in reference}, reference):
                 raise ValueError("Decision mismatch")
             return 1
