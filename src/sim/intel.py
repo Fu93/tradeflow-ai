@@ -95,7 +95,7 @@ def answer(q: Question, private: Preferences, rng: Random, mode: str) -> str:
     return "left" if left else "right"
 
 
-def probe(case: Case, book: Book, seed: int, index: int, mode: str, placebo: bool = False):
+def probe(case: Case, book: Book, seed: int, index: int, mode: str, placebo: bool = False, *, model: Model = MODEL):
     histories = {}
     for j, name in enumerate(book.contracts):
         issues = available(book, name)
@@ -110,7 +110,7 @@ def probe(case: Case, book: Book, seed: int, index: int, mode: str, placebo: boo
                 and next(x.through for x in book.initial.quotes if x.seller == name) < wave
             ):
                 break
-            q = MODEL.infer(issues, history).question
+            q = model.infer(issues, history).question
             if q is None:
                 break
             rng = Random(f"response/{seed}/{index}/{name}/{wave}")

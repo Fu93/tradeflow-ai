@@ -42,6 +42,7 @@ class Model:
     scale: float
     lapse: float
     hurdle: tuple[int, ...]
+    fixed_order: tuple[Question, ...] = ()
 
     def __post_init__(self):
         if (
@@ -112,6 +113,12 @@ class Model:
                 for col, mean in zip(zip(*grid, strict=True), means, strict=True)
             ) / (prob * (1 - prob))
 
+        if self.fixed_order and history and len(history) < budget:
+            # Matched non-adaptive control. Keep the common opener, ignore previous choices when asking.
+            ask = next((q for q in self.fixed_order if q in questions), None)
+            if ask is None:
+                raise ValueError("Incomplete fixed comparison schedule")
+            return Belief(means, top, ask)
         if len(issues) == len(ISSUES) and len(history) == 1:
             first = history[0]
             winner = first.question.left if first.answer == "left" else first.question.right
