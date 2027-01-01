@@ -1,4 +1,4 @@
-# Architecture: two generations, one map
+# Architecture of the live desk and negotiation experiments
 
 Read this before touching `src/`. It explains a naming situation that
 otherwise looks wrong.
@@ -69,12 +69,13 @@ compatibility surface only, not an internal dependency, which is what makes
 | `src/app/heuristics_view.py` | The documented-constants view. Above both config and engine. |
 | `src/app/round/` | Extracted pure stages of the round handler. Currently `circuit_breaker`. |
 | `src/web/`, `extension/` | Dashboard and Chrome extension (v1 demo surface) |
+| `src/engine/v3.py` | Experimental public state, range updates and multi-round search. No I/O or simulator imports. See [Core v3](docs/CORE_V3.md). |
+| `src/sim/arena*.py` | Synthetic sellers, fixed policies, local LLM recording, paired replay and CLI demo. These modules may import the pure v3 engine. |
 | `src/sim/` | Labelled simulator (never imported by production decision paths) |
 
 ## Rules for future changes
 
-1. New negotiation logic → v2 core files (`src/engine/decision.py` & co),
-   never into `src/legacy/`.
+1. Keep live negotiation logic in the v2 core. Experimental multi-round logic belongs in `src/engine/v3.py`. Keep both independent of `src/sim/`.
 2. Bug fixes in v1 behavior stay in `src/legacy/` (the shim makes them
    visible through `src.engine` automatically).
 3. Do not "clean up" the shims by deleting `src/legacy/` — that deletes

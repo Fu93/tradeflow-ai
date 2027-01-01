@@ -1050,6 +1050,71 @@
       "value": 32,
       "category": "n",
       "justification": "Gauss-Legendre nodes for centred moments on very narrow interior intervals; avoids subtracting nearly equal first and second moments. Not a sampling or pricing budget."
+    },
+    "V3_BID_PERCENT": {
+      "value": [
+        75,
+        80,
+        85,
+        90,
+        95,
+        98
+      ],
+      "category": "d",
+      "justification": "Core v3 uses discrete bid sizes in percent of the latest comparable ask."
+    },
+    "V3_PERCENT_SCALE": {
+      "value": 100,
+      "category": "c",
+      "justification": "Core v3 uses an exact integer denominator for percentage calculations."
+    },
+    "V3_DEPTH": {
+      "value": 3,
+      "category": "d",
+      "justification": "Bound the branching cost of receding-horizon search."
+    },
+    "V3_FLOORS": {
+      "value": [
+        0.7,
+        0.78,
+        0.84,
+        0.9,
+        0.96,
+        1.0
+      ],
+      "category": "d",
+      "justification": "Start with equally weighted hypotheses about floor / opening, before evidence."
+    },
+    "V3_HOLDOUT": {
+      "value": [
+        0.12,
+        0.55
+      ],
+      "category": "d",
+      "justification": "Assumed probability of holding out even above the floor, by supplier style."
+    },
+    "V3_GAP_SCALE": {
+      "value": 0.25,
+      "category": "d",
+      "justification": "Reference distance below ask used to scale conditional walk risk."
+    },
+    "V3_WALK": {
+      "value": 0.4,
+      "category": "d",
+      "justification": "Upper scale for walk probability given rejection, before the style multiplier."
+    },
+    "V3_NOISE": {
+      "value": 0.05,
+      "category": "d",
+      "justification": "Keep both concession categories possible under model error."
+    },
+    "V3_CUTS": {
+      "value": [
+        0.1,
+        0.55
+      ],
+      "category": "d",
+      "justification": "Projected modest and substantial cuts as fractions of the bid gap."
     }
   },
   "inline": [

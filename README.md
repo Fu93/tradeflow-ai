@@ -6,6 +6,10 @@ Compare supplier quotes and draft a counteroffer in the supplier’s language. T
 
 ![A buyer comparing confirmed offers and choosing a counteroffer](docs/screenshots/submission-desk-desktop.png)
 
+## Core v3 negotiation arena
+
+Run `python -m src.sim.arena_demo` for an offline three-round negotiation. Inspect candidate bids, predicted costs and seller responses, then compare policies against the same seller. The experiment runs separately from the live desk. [Benchmark results, model traces and replay instructions](docs/CORE_V3.md).
+
 ## From supplier message to counteroffer
 
 Paste a quote, check the suggested amount against the original wording and confirm the unit price. Compare the offers, choose a counter and review the draft. The hosted demo uses fictional suppliers and stops at approval.
