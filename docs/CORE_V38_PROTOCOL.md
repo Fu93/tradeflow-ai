@@ -1,3 +1,7 @@
 # 3.8 field calibration protocol
 
 Do not import marketplace prices into procurement. Use only the third adjacent 64 MiB segment of the NBER Best Offer threads archive, dropping all previously encountered threads. Reuse the v3.3 chronological definition with two days of separation. Exclude re-used listing IDs across fit and test, inconsistent identities and prices not representable in cents. Score all outcomes including expiry and competing sales. Require 30 examples per supported price group. Primary test is lower binary acceptance Brier loss vs the existing gap-and-history estimator fit on the identical early sample. Use paired seller-clustered intervals. Inspect 10-bin calibration, exact action support, new and repeat sellers, and no-memory ablations as secondary diagnostics. Positive lower bound and at least 90% coverage of otherwise eligible rows required. Inference is conditional on the fitted table and this archive segment.
+
+## Independent calibration check
+
+The additive residual improved Brier on segment three but increased the absolute 10-bin calibration error. Retain its results. Use a logistic random intercept with a unit normal prior approximated on a fixed grid ±4, preserving each baseline population rate by bisection. Segment four only, excluding threads seen in the first three. Require improved Brier vs history with a positive seller-clustered lower bound and no increase in overall 10-bin absolute calibration error. Do not adjust using segment four.

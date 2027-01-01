@@ -98,3 +98,52 @@ class Calibration:
         if not isfinite(p):
             raise ValueError("Non-finite estimate")
         return Estimate(p, rate, self.total[key], n)
+
+
+class SellerCalibration(Calibration):
+    """Seller random intercept integrated on a fixed grid, centered at each public cell rate."""
+
+    def __init__(self, market: str, cutoff: int, observations):
+        from math import exp, log
+
+        rows = list(observations)
+        super().__init__(market, cutoff, rows)
+        effects = tuple(i / 4 for i in range(-16, 17))
+        prior = tuple(-x * x / 2 for x in effects)
+
+        def normalize(log_weights):
+            peak = max(log_weights)
+            weights = [exp(x - peak) for x in log_weights]
+            total = sum(weights)
+            return tuple(x / total for x in weights)
+
+        self.prior = normalize(prior)
+        self.cells = {}
+        for k, mean in self.rates.items():
+            lo, hi = -32.0, 32.0
+            for _ in range(48):
+                mid = (lo + hi) / 2
+                curve = tuple(1 / (1 + exp(-mid - v)) for v in effects)
+                if sum(w * p for w, p in zip(self.prior, curve, strict=True)) < mean:
+                    lo = mid
+                else:
+                    hi = mid
+            self.cells[k] = curve
+        logs = {}
+        for _, _, b, y in rows:
+            group, full = b.keys()
+            key = full if self.total[full] >= 30 else group
+            weights = logs.setdefault(b.seller, list(prior))
+            for i, p in enumerate(self.cells[key]):
+                weights[i] += log(p if y else 1 - p)
+        self.personal = {s: normalize(w) for s, w in logs.items()}
+
+    def predict(self, market: str, at: int, bid: Bid) -> Estimate | None:
+        base = super().predict(market, at, bid)
+        if base is None:
+            return None
+        group, full = bid.keys()
+        key = full if self.total[full] >= 30 else group
+        weights = self.personal.get(bid.seller, self.prior)
+        p = sum(w * q for w, q in zip(weights, self.cells[key], strict=True))
+        return Estimate(p, base.population, base.support, base.seller_samples)
