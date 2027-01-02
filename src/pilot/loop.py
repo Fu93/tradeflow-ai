@@ -36,6 +36,7 @@ class QuoteLoop:
             plan.get("strategy", DEFAULT_STRATEGY),
             market,
             loss_weight_bps=plan.get("loss_weight_bps"),
+            appetite=plan.get("appetite"),
         )
         self.currency = plan["currency"]
         self.demo = demo

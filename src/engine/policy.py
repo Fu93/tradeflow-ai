@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from src.config.heuristics import DOWNSIDE_BPS
+from src.engine.appetite import Appetite, AppetiteNegotiator
 from src.engine.downside import DynamicMenus, DynamicNegotiator
 from src.engine.acceptance_rates import AcceptanceMenus
 from src.engine.calibration import CalibratedAgent, CalibratedMenus
@@ -92,6 +93,7 @@ class RankedTurn:
     expected: float
     exits: float
     payoff: PayoffEvidence | None
+    appetite: Appetite | None = None
 
 
 class TurnPlanner:
@@ -104,8 +106,12 @@ class TurnPlanner:
         market: History | None = None,
         *,
         loss_weight_bps: int | None = None,
+        appetite: dict | None = None,
     ):
         self.strategy = strategy
+        if appetite is not None and (strategy != DynamicMenus.strategy or loss_weight_bps is not None):
+            raise ValueError("Use appetite only with dynamic pricing and without a fixed loss weight")
+        self.appetite = Appetite.parse(appetite) if appetite is not None else None
         # A one-off acceptance review starts at the published market prior.
         if strategy == AcceptanceMenus.strategy and market is None:
             market = AcceptanceMenus([])
@@ -119,7 +125,9 @@ class TurnPlanner:
         self.market = market
         self.model = response_model(strategy, market)
         self.agent: Negotiator | PayoffAgent
-        if isinstance(self.model, DynamicMenus):
+        if isinstance(self.model, DynamicMenus) and self.appetite is not None:
+            self.agent = AppetiteNegotiator(self.model, self.appetite)
+        elif isinstance(self.model, DynamicMenus):
             self.agent = DynamicNegotiator(self.model, DOWNSIDE_BPS if loss_weight_bps is None else loss_weight_bps)
         elif isinstance(self.model, CalibratedMenus):
             self.agent = CalibratedAgent(self.model, exit_cost)
@@ -143,5 +151,15 @@ class TurnPlanner:
                     raise ValueError("Expected RC2 fallback")
                 menu = payoff.baseline.responses
         return RankedTurn(
-            pos, order, self.strategy, self.market, menu, self.agent.walk_cost, ranked, expected, exits, payoff
+            pos,
+            order,
+            self.strategy,
+            self.market,
+            menu,
+            self.agent.walk_cost,
+            ranked,
+            expected,
+            exits,
+            payoff,
+            self.appetite,
         )

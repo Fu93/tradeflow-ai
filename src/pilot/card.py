@@ -388,6 +388,46 @@ def payoff_note(report):
     return text + "</details>"
 
 
+def appetite_note(policy, money):
+    """Show the reason for the risk preference, even when the recommendation is to stop."""
+    weight = policy["weight_bps"] / BASIS_POINTS_PER_UNIT
+    header = f"<h2>這一輪為什麼用 {weight:.2%} 的風險權重？</h2>"
+    if not policy["seller"]:
+        return header + "<p>緊急採購已是最低成本方案，失去供應商不會提高改買成本。</p>"
+    label = "關鍵訂單" if policy["critical"] else "一般訂單"
+    slack = policy["slack_days"]
+    delivery = f"比目標晚 {-slack} 天" if slack < 0 else f"比目標早 {slack} 天" if slack else "剛好趕上目標"
+    n = len(policy["alternatives"])
+    text = (
+        f"<p>{label}。目前最低價的 {escape(policy['seller'])} 預計{delivery}。"
+        f"若等 {policy['wait_seconds']} 秒後這家退出，改買成本從 {money(policy['immediate'])} "
+        f"升至 {money(policy['fallback'])}，差額 {money(policy['gap'])}。</p>"
+        f"<p>能準時交貨、屆時報價仍有效且價格可接受的其他供應商有 {n} 家。"
+        "緊急採購另計。下列試算只改變排名。損失參考額不會禁止出價，若需限制請另設改買上限。</p>"
+    )
+    for rival in policy["rivals"]:
+        issues = []
+        if not rival["active"]:
+            issues.append("屆時已過期")
+        if not rival["on_time"]:
+            issues.append("晚於目標")
+        if not rival["affordable"]:
+            issues.append("高於緊急採購或超出參考額")
+        reason = "、".join(issues) or "可替代"
+        text += f"<p>{escape(rival['seller'])}　{money(rival['total'])}　{reason}</p>"
+    text += (
+        f"<p>關鍵訂單將改買差額加倍。這次為 {money(policy['gap'])} × {2 if policy['critical'] else 1}"
+        f" ＝ {money(policy['exposure'])}。交期仍可達標且餘裕少於 {policy['extension_days']} 天時，"
+        "保留原來的緩衝額，其他情況緩衝額加倍。</p>"
+        f"<p>緩衝額 ＝ 損失參考額 {money(policy['loss_tolerance'])} × (1 ＋ {n}) × "
+        f"{1 if policy['tight'] else 2} ＝ {money(policy['buffer'])}。</p>"
+    )
+    if not policy["gap"]:
+        return header + text + "<p>改買沒有價差，本輪權重為零。</p>"
+    x, y = money(policy["exposure"]), money(policy["buffer"])
+    return header + text + f"<p>權重 ＝ {x} ÷ ({x} ＋ {y}) ≈ {weight:.2%}。收到實際回覆後再重算。</p>"
+
+
 def downside_note(row):
     """Amounts are already whole-order minor units and include procurement risk in the mean."""
 
@@ -648,6 +688,8 @@ def render(data):
         else:
             explanation += "<p>目前只剩直接採購，沒有符合限制且可評估的出價。</p>"
         note = explanation + note
+        if "appetite" in d:
+            note = appetite_note(d["appetite"], money) + note
     if d.get("profiles"):
         strategy = "讀牌試算" if d["strategy"] == "reader" else "只看整體機率的對照組"
         signal = {
@@ -687,6 +729,8 @@ def render(data):
             note += joint_note(d["market"])
         if d["strategy"] in ("acceptance", "dynamic"):
             strategy = "動態風險定價" if d["strategy"] == "dynamic" else "成交機率校準"
+            if "appetite" in d:
+                strategy = "動態風險偏好"
             market = d["market"]
             note += (
                 f"<p>最近 {len(market['history'])} 張訂單中有 {market['n']} 次可用的首輪回覆。"

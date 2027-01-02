@@ -38,6 +38,10 @@ def _evidence(turn: RankedTurn, *, quick=False) -> dict:
             data["acceptance"] = model.explanation(q.local, action.move.price, action.bundle)
     if isinstance(turn.ranked[0], RiskDecision):
         data["downside"] = turn.ranked[0].exposure(turn.order.quantity)
+    if turn.appetite is not None:
+        data["appetite"] = turn.appetite.assess(turn.pos)
+        if data["appetite"]["weight_bps"] != data["downside"]["weight_bps"]:
+            raise ValueError("Preference does not match ranking")
     if turn.payoff:
         data["payoff"] = deepcopy(turn.payoff.last)
     if isinstance(turn.market, JointMenus):
@@ -104,9 +108,12 @@ def decision_record(
     strategy=DEFAULT_STRATEGY,
     market=None,
     loss_weight_bps=None,
+    appetite=None,
 ) -> dict:
     """Recalculate a public position from scratch, including for independent replay."""
-    turn = TurnPlanner(exit_cost, strategy, market, loss_weight_bps=loss_weight_bps).evaluate(pos, order)
+    turn = TurnPlanner(exit_cost, strategy, market, loss_weight_bps=loss_weight_bps, appetite=appetite).evaluate(
+        pos, order
+    )
     return detailed_view(turn, currency)
 
 

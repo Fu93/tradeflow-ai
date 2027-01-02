@@ -378,6 +378,10 @@ def audit_turn(turn: RankedTurn) -> tuple[dict, dict | None]:
     if turn.payoff:
         return payoff_audit(turn.pos, turn.order, turn.payoff)
     trace = audit(turn.pos, turn.order, turn.menu, turn.exit_cost, turn.ranked)
+    if turn.appetite is not None:
+        # Replay must derive the weight from the order and public quotes.
+        del trace["inputs"]["loss_weight_bps"]
+        trace["inputs"]["appetite"] = asdict(turn.appetite)
     if isinstance(turn.market, Window):
         # A stream can select RC2 or a reader. Replay also needs the window that selected it.
         trace["inputs"].update(strategy=turn.strategy, market_history=turn.market.explain()["history"])

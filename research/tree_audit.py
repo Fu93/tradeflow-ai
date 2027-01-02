@@ -38,12 +38,14 @@ class Distribution:
     anchor: int
     paths: list[tuple[float, int, int]]
 
+    weight: int = LOSS_BPS
+
     @property
     def score(self):
-        return self.amount + self.loss * LOSS_BPS / 10000
+        return self.amount + self.loss * self.weight / 10000
 
 
-def reference(pos, order, model, future, fee, *, dynamic=False):
+def reference(pos, order, model, future, fee, *, dynamic=False, appetite=None):
     """Use public forecast cells and approved contracts, independently resolve every timed response."""
     time = pos.timing
     assert time and time.max_extra is None and not time.risk
@@ -65,6 +67,36 @@ def reference(pos, order, model, future, fee, *, dynamic=False):
     # subproblem can lose this purchase option but must keep the same benchmark.
     anchor = min([cover, *(invoice(q.seller, pos.locked.get(q.seller, ()), q.local.ask) for q in pos.board.quotes)])
 
+    weight = LOSS_BPS
+    if appetite is not None:
+        # Compute directly from independently priced invoices, without consulting the policy.
+        standing = []
+        for q in pos.board.quotes:
+            seat = q.seller
+            bundle = pos.locked.get(seat, ())
+            days = pos.book.contracts[seat][bundle].terms.lead_days
+            standing.append((seat, invoice(seat, bundle, q.local.ask), days))
+        weight = 0
+        if anchor < cover:
+            first, _, days = next(item for item in standing if item[1] == anchor)
+            w = windows[first]
+            deadline = time.now + (w.late_seconds or w.reply_seconds)
+            costs = [cover]
+            count = 0
+            for seat, cost, lead in standing:
+                if seat != first and windows[seat].expires_at > deadline:
+                    costs.append(cost)
+                    if lead <= order.target_days and cost <= cover and cost - anchor <= appetite.loss_tolerance:
+                        count += 1
+            gap = min(costs) - anchor
+            if gap:
+                buffer = appetite.loss_tolerance * (count + 1)
+                if days > order.target_days or days + 7 <= order.target_days:
+                    buffer *= 2
+                stress = gap * (1 + appetite.critical)
+                whole, remainder = divmod(10000 * stress, stress + buffer)
+                weight = whole + (2 * remainder >= stress + buffer)
+
     def totals(paths):
         if not isclose(fsum(p for p, _, _ in paths), 1, rel_tol=0, abs_tol=1e-12):
             raise ValueError("Incomplete tree")
@@ -83,6 +115,7 @@ def reference(pos, order, model, future, fee, *, dynamic=False):
             max((loss for _, loss in losses), default=0),
             anchor,
             paths,
+            weight,
         )
 
     @cache
@@ -158,7 +191,7 @@ def inspect(turn, risk_errors=None):
     fee = turn.exit_cost * turn.order.quantity
     continuation = ClosingMenus() if turn.payoff else turn.menu
     dynamic = turn.strategy == "dynamic"
-    expected = reference(turn.pos, turn.order, turn.menu, continuation, fee, dynamic=dynamic)
+    expected = reference(turn.pos, turn.order, turn.menu, continuation, fee, dynamic=dynamic, appetite=turn.appetite)
     if set(expected) != {row.proposal for row in turn.ranked} or len(expected) != len(turn.ranked):
         raise ValueError("Action set mismatch")
     errors = []
@@ -166,7 +199,7 @@ def inspect(turn, risk_errors=None):
         row = expected[decision.proposal]
         if dynamic:
             amount, exits = row.amount, row.exits
-            if not isinstance(decision, RiskDecision) or fee or decision.weight_bps != LOSS_BPS:
+            if not isinstance(decision, RiskDecision) or fee or decision.weight_bps != row.weight:
                 raise ValueError("Unexpected risk preference")
             n = turn.order.quantity
             checks = dict(

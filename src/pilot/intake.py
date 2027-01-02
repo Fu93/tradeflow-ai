@@ -28,7 +28,8 @@ FIELDS = {
 
 def prepare(snap: dict, plan: dict, now: int, *, demo: bool = False):
     if (
-        set(plan) - {"strategy", "max_extra", "loss_weight_bps"} != FIELDS
+        set(plan) - {"strategy", "max_extra", "loss_weight_bps", "appetite"} != FIELDS
+        or ("appetite" in plan and type(plan["appetite"]) is not dict)
         or ("loss_weight_bps" in plan and type(plan["loss_weight_bps"]) is not int)
         or plan["allowed"] not in ([], ["delivery"])
         or plan["terms_confirmed"] is not True

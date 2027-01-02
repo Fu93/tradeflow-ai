@@ -12,8 +12,8 @@ REPORT = RESULTS / "downside.json"
 COVERS = (110000, 120000)
 
 
-def check(rows):
-    slots = ((mode, seed, i) for mode, seed in jobs() for i in range(ORDERS))
+def check(rows, *, streams=None, arms=ARMS):
+    slots = ((mode, seed, i) for mode, seed in (jobs() if streams is None else streams) for i in range(ORDERS))
     for row, key in zip(rows, slots, strict=True):
         if (row["mode"], row["seed"], row["index"]) != key:
             raise ValueError("Missing or out-of-order scenario")
@@ -22,7 +22,7 @@ def check(rows):
             raise ValueError("Different public timing or replacement price")
         if not (0 <= row["eligible"] <= 3 and 0 < row["direct"] <= row["emergency"]):
             raise ValueError("Invalid immediate purchase")
-        for arm in ARMS:
+        for arm in arms:
             r = {k: row[f"{arm}_{k}"] for k in FIELDS}
             replies = r["instant"] + r["delayed"]
             if (
@@ -62,7 +62,7 @@ def tail_mean(losses):
     return (20 * fsum(ordered[:full]) + fraction * ordered[full]) / len(ordered)
 
 
-def compare(rows):
+def compare(rows, *, arms=ARMS, subject="dynamic"):
     groups = defaultdict(list)
     for row in rows:
         groups[row["seed"]].append(row)
@@ -85,16 +85,16 @@ def compare(rows):
     def pairs(outcome):
         return {
             arm: interval(
-                [fmean(outcome(r, arm) - outcome(r, "dynamic") for r in group) / 100 for group in groups.values()]
+                [fmean(outcome(r, arm) - outcome(r, subject) for r in group) / 100 for group in groups.values()]
             )
-            for arm in ARMS
-            if arm != "dynamic"
+            for arm in arms
+            if arm != subject
         }
 
     return dict(
         n=len(rows),
         direct=fmean(r["direct"] for r in rows) / 100,
-        metrics={a: metrics(a) for a in ARMS},
+        metrics={a: metrics(a) for a in arms},
         savings=pairs(lambda r, a: r[a + "_cents"]),
         less_loss=pairs(excess),
     )
