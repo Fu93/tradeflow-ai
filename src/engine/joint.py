@@ -12,6 +12,7 @@ from src.engine.drift import opening_signal, tables
 from src.engine.closing import ClosingMenus
 from src.engine.reading import ReadingMenus
 from src.engine.exchange import SellerMenus
+from src.engine.position import PUBLIC_SEATS
 from src.engine.response_table import LIMITS, PATH
 from src.config.heuristics import (
     BASIS_POINTS_PER_UNIT,
@@ -140,7 +141,7 @@ class JointMenus(SellerMenus):
         self.models = {}
         self._routes = {}
         for seat, obs in self.history:
-            if seat is not None and seat not in ("A", "B", "C", "D", "E"):
+            if seat is not None and seat not in PUBLIC_SEATS:
                 raise ValueError("Invalid anonymous seat")
             if obs is not None:
                 if (

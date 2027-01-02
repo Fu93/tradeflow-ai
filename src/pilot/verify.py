@@ -1,25 +1,20 @@
 """Replay price rankings from a local buyer review or an exported lab session."""
 
 import argparse
-from dataclasses import replace
 import json
 from pathlib import Path
 
 from src.config.heuristics import V3_DEPTH
 from src.engine.closing import ClosingMenus
-from src.engine.drift import Window as MarketWindow
-from src.engine.joint import JointMenus
-from src.engine.trust import TrustMenus
-from src.engine.payoff import PayoffMenus
-from src.engine.exchange import Book, Negotiator, Position
-from src.engine.inquiry import conservative
+from src.engine.exchange import Negotiator, Position
+from src.engine.policy import DEFAULT_STRATEGY, policy_for
+from src.engine.position import PUBLIC_SEATS, restore_position
 from src.engine.market import Market, Quote
 from src.engine.packages import Order, Packages, Terms
-from src.engine.response_table import LIMITS
 from src.engine.trace import audit
 from src.engine.timing import RiskLimit, Timing, Window
 from src.engine.v3 import State
-from src.pilot.review import decision_record
+from src.pilot.report import decision_record
 
 
 def public_position(inputs: dict) -> Position:
@@ -27,11 +22,11 @@ def public_position(inputs: dict) -> Position:
     ceiling, cover = inputs["ceiling"], inputs["emergency"]
     quotes, terms = [], {}
     locks: dict[str, tuple[str, ...]] = {}
-    if len(inputs["quotes"]) > 5:
+    if len(inputs["quotes"]) > len(PUBLIC_SEATS):
         raise ValueError("Too many suppliers")
     for entry in inputs["quotes"]:
         name = entry["seller"]
-        if name not in ("A", "B", "C", "D", "E"):
+        if name not in PUBLIC_SEATS:
             raise ValueError("Expected a supplier alias")
         history = tuple(tuple(pair) for pair in entry["history"])
         state = State(entry["opening"], ceiling, (cover,) * (V3_DEPTH + 1), history, tuple(entry.get("declines", [])))
@@ -40,11 +35,7 @@ def public_position(inputs: dict) -> Position:
         if history:
             locks[name] = ("delivery",) if entry["extended"] else ()
     board = Market(inputs["clock"], tuple(quotes), ceiling, cover)
-    initial = tuple(replace(q, local=replace(q.local, opening=q.local.ask, history=(), declines=())) for q in quotes)
-    limits = replace(LIMITS, allowed=("delivery",) if inputs["allow_delivery"] else ())
-    book = conservative(Book(replace(board, clock=0, quotes=initial), Packages(order, terms), limits))
-    if len(book.initial.quotes) != len(quotes):
-        raise ValueError("Infeasible input")
+    allowed = ("delivery",) if inputs["allow_delivery"] else ()
     timing = None
     if "timing" in inputs:
         spec = inputs["timing"]
@@ -54,7 +45,7 @@ def public_position(inputs: dict) -> Position:
             RiskLimit(**spec["risk"]) if "risk" in spec else None,
             spec.get("max_extra"),
         )
-    return Position(book, board, locks, timing)
+    return restore_position(board, Packages(order, terms), allowed, locks, timing)
 
 
 def same(left, right):
@@ -75,44 +66,43 @@ def same(left, right):
 
 
 def verify(record: dict) -> int:
-    lab = "rounds" in record
-    rounds = record["rounds"] if lab else [record]
+    if "rounds" in record:
+        if "audit" in record:
+            raise ValueError("Ambiguous lab and buyer record")
+        return _verify_lab(record["rounds"])
+    inputs = record["audit"]["inputs"]
+    pos = public_position(inputs)
+    if pos.timing and (
+        pos.timing.now != record["recorded_at"]
+        or pos.timing.valid_until(pos.board.clock) != record["valid_until_exclusive"]
+    ):
+        raise ValueError("Quote timing mismatch")
+    strategy = inputs.get("strategy", DEFAULT_STRATEGY)
+    market = policy_for(strategy).restore(inputs)
+    reference = decision_record(
+        pos, Order(**inputs["order"]), inputs["exit_per_unit"], record["currency"], strategy=strategy, market=market
+    )
+    # Extra desk/journal metadata is allowed. Policy evidence must match in both directions.
+    evidence = {"strategy", "profiles", "market", "confidence", "payoff", "payoff_audit"}
+    if evidence.intersection(record) != evidence.intersection(reference):
+        raise ValueError("Decision evidence mismatch")
+    if not reference.keys() <= record.keys() or not same({k: record[k] for k in reference}, reference):
+        raise ValueError("Decision mismatch")
+    return 1
+
+
+def _verify_lab(rounds: list) -> int:
+    """Follow the exported choices from the first board using the lab's fixed RC2 model."""
     if not 1 <= len(rounds) <= V3_DEPTH + 1:
         raise ValueError("Invalid round count")
+    inputs = rounds[0]["audit"]["inputs"]
+    pos = public_position(inputs)
+    order = Order(**inputs["order"])
+    penalty = inputs["exit_per_unit"]
     model = ClosingMenus()
-    pos = None
+    agent = Negotiator(model, penalty)
     for step, item in enumerate(rounds):
         saved = item["audit"]
-        inputs = saved["inputs"]
-        if pos is None:
-            pos = public_position(inputs)
-            order = Order(**inputs["order"])
-            penalty = inputs["exit_per_unit"]
-            agent = Negotiator(model, penalty)
-        if not lab:
-            if pos.timing and (
-                pos.timing.now != record["recorded_at"]
-                or pos.timing.valid_until(pos.board.clock) != record["valid_until_exclusive"]
-            ):
-                raise ValueError("Quote timing mismatch")
-            strategy = inputs.get("strategy", "rc2")
-            if (strategy in ("stream", "joint", "trust", "payoff")) != ("market" in record):
-                raise ValueError("Missing or unexpected market evidence")
-            market: JointMenus | MarketWindow | None = None
-            if (strategy == "payoff") != ("payoff" in record) or (strategy == "payoff") != ("payoff_audit" in record):
-                raise ValueError("Missing or unexpected payoff comparison")
-            if strategy == "payoff":
-                market = PayoffMenus.restore(inputs.get("market_history"))
-            elif strategy == "stream":
-                market = MarketWindow.restore(inputs.get("market_history"))
-            elif strategy == "trust":
-                market = TrustMenus.restore(inputs.get("market_history"))
-            elif strategy == "joint":
-                market = JointMenus.restore(inputs.get("market_history"))
-            reference = decision_record(pos, order, penalty, record["currency"], strategy=strategy, market=market)
-            if not same({k: record[k] for k in reference}, reference):
-                raise ValueError("Decision mismatch")
-            return 1
         ranked = agent.rank(pos)
         rebuilt = audit(pos, order, model, penalty, ranked)
         if not same(saved, rebuilt):

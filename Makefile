@@ -1,28 +1,26 @@
 PY ?= python
 
-.PHONY: install test test-legacy figures cover pitch video clean engine help
+.PHONY: architecture demo server install test test-legacy figures cover pitch video clean engine help
 
 help:
 	@echo "TradeFlow AI — offline make targets"
+	@echo "  make demo         print the Core v3 simulated buyer decision"
+	@echo "  make architecture check module boundaries and dependency cycles"
 	@echo "  make install   install dependencies"
-	@echo "  make test      run the FULL pytest suite (same command as CI)"
-	@echo "  make engine    run 5-round negotiation demo"
+	@echo "  make test      check architecture and run the full pytest suite"
+	@echo "  make engine    run the legacy 5-round demo"
 	@echo "  make figures   generate 5 demo figures + bench.json"
 	@echo "  make cover     generate 1280x720 submission cover"
 	@echo "  make pitch     build 10-slide pitch.pptx"
 	@echo "  make video     render demo_video.mp4 (no GPU required)"
 	@echo "  make server    start FastAPI on :8000"
-	@echo "  make clean     remove generated results"
+	@echo "  make clean     remove temporary video and slide previews"
 
 install:
 	$(PY) -m pip install -r requirements.txt
 	$(PY) -m pip install fastapi httpx imageio imageio-ffmpeg
 
-# [修正] 舊版 `make test` 只直接執行 4 個測試檔（test_engine/test_evolus/
-# test_benchmark/test_api），而 CI 跑的是 `python -m pytest tests -q`。
-# 兩者不一致，正是 .github/workflows/ci.yml 註解所抱怨的情況：本機「測試通過」
-# 不代表 CI 會通過。現改為與 CI 完全相同的指令。
-test:
+test: architecture
 	$(PY) -m pytest tests -q
 
 # 保留舊的逐檔執行方式，供只改動單一模組時快速回饋。
@@ -31,6 +29,12 @@ test-legacy:
 	$(PY) tests/test_evolus.py
 	$(PY) tests/test_benchmark.py
 	$(PY) tests/test_api.py
+
+architecture:
+	$(PY) -S scripts/check_architecture.py
+
+demo:
+	@$(PY) -S -m src.pilot demo
 
 engine:
 	PYTHONUTF8=1 $(PY) -m src.cli
@@ -51,5 +55,4 @@ server:
 	uvicorn src.app.main:app --host 0.0.0.0 --port $${PORT:-8000}
 
 clean:
-	rm -f results/*.png results/*.json results/*.mp4 results/*.gif results/*.pptx
 	rm -rf results/_frames results/pitch_preview

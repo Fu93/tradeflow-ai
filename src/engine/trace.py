@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import asdict
 from math import fsum, isclose
 
-from src.config.heuristics import BASIS_POINTS_PER_UNIT, OPT_TOL, V3_BID_PERCENT, V3_DEPTH
+from src.config.heuristics import BASIS_POINTS_PER_UNIT, OPT_TOL, REFUSAL_MASS_TOL, V3_BID_PERCENT, V3_DEPTH
 from src.engine.closing import ClosingMenus, closing_keys
 from src.engine.exchange import Decision, Negotiator, Position, Proposal, downside_blocked, risk_blocked
 from src.engine.confidence import ConfidenceMenus
 from src.engine.reading import ReadingMenus
 from src.engine.joint import JointMenus
-from src.engine.payoff import PayoffMenus, PayoffAgent
+from src.engine.payoff import PayoffMenus, PayoffAgent, PayoffEvidence
 from src.engine.market import Move
+from src.engine.policy import RankedTurn
+from src.engine.drift import Window
 from src.engine.packages import Order
 from src.engine.response_table import features
 
@@ -173,7 +176,7 @@ def audit(
     order: Order,
     model: ClosingMenus | ReadingMenus | JointMenus,
     exit_cost: float,
-    ranked: list[Decision],
+    ranked: Sequence[Decision],
 ) -> dict:
     """One reproducible public record per round. All amounts in minor currency units."""
     agent = Negotiator(ClosingMenus() if isinstance(model, PayoffMenus) else model, exit_cost)
@@ -265,7 +268,7 @@ def audit(
     )
 
 
-def payoff_audit(pos, order, agent: PayoffAgent):
+def payoff_audit(pos, order, agent: PayoffAgent | PayoffEvidence):
     """Verify both nominations and every conditional action cost used by the gate."""
     base = agent.baseline.responses
     if not isinstance(base, ClosingMenus):
@@ -282,3 +285,57 @@ def payoff_audit(pos, order, agent: PayoffAgent):
         model = base if name == "rc2" else agent.responses.models[name]
         checks[name] = [_explain(pos, d, model, agent.baseline, order.quantity, 2, cache) for d in decisions]
     return picked, dict(alternative=other, checks=checks)
+
+
+def bid_forecast(turn: RankedTurn, direct: Decision) -> dict | None:
+    """Explain the selected bid, including outside options after a last-round refusal or exit."""
+    pos, order, best = turn.pos, turn.order, turn.ranked[0]
+    menu, exit_cost = turn.menu, turn.exit_cost
+    board, move = pos.board, best.proposal.move
+    if not move.bid:
+        return None
+    quote = board.check(move)
+    if quote is None:
+        raise ValueError("Missing quote")
+    source = menu.for_seller(quote.seller, quote.local, best.proposal.bundle) if isinstance(menu, JointMenus) else menu
+    count, deal, walk, _ = source.forecast(quote.local, move.price, best.proposal.bundle)
+    forecast = dict(deal=deal, walk=walk, samples=count, source="synthetic")
+    if board.clock + 1 == V3_DEPTH:
+        # Explicit exit always loses this seller, even with a price hold.
+        # Rank again with no bids left, preserving each surviving contract.
+        waits = pos.timing.get(quote.seller).waits() if pos.timing else ((None, 1),)
+        longest = waits[-1][0]
+        after = pos.advance(best.proposal, None, elapsed=longest)
+        fallback = Negotiator(menu, exit_cost).rank(after)[0]
+        loss = round((fallback.expected - direct.expected) * order.quantity)
+        margin = (direct.score - best.score) * order.quantity
+        forecast["last_bid"] = {
+            "fallback_total": round(fallback.expected * order.quantity),
+            "extra_if_lost": loss,
+            "score_margin": round(margin),
+            "expires_now": (
+                pos.timing.now + (longest or 0) >= pos.timing.get(quote.seller).expires_at
+                if pos.timing
+                else quote.through == board.clock
+            ),
+        }
+        if pos.timing and quote.local.remaining == 1 and deal + walk < 1 - REFUSAL_MASS_TOL:
+            refusal = pos.advance(best.proposal, None, declined=True, elapsed=longest)
+            next_buy = Negotiator(menu, exit_cost).rank(refusal)[0]
+            forecast["if_declined"] = dict(
+                total=round(next_buy.expected * order.quantity),
+                seller=next_buy.proposal.move.seller,
+                held=any(q.seller == quote.seller for q in refusal.board.quotes),
+            )
+    return forecast
+
+
+def audit_turn(turn: RankedTurn) -> tuple[dict, dict | None]:
+    """Reconstruct branch costs for the stored ranking and preserve the policy's public inputs."""
+    if turn.payoff:
+        return payoff_audit(turn.pos, turn.order, turn.payoff)
+    trace = audit(turn.pos, turn.order, turn.menu, turn.exit_cost, turn.ranked)
+    if isinstance(turn.market, Window):
+        # A stream can select RC2 or a reader. Replay also needs the window that selected it.
+        trace["inputs"].update(strategy=turn.strategy, market_history=turn.market.explain()["history"])
+    return trace, None

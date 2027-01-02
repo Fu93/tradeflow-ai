@@ -10,10 +10,10 @@ from pathlib import Path
 from research.stress_v38 import Shift
 from src.engine.closing import ClosingMenus
 from src.engine.trace import audit
-from src.engine.exchange import Book, Negotiator, Position
-from src.engine.inquiry import conservative
+from src.engine.exchange import Book, Negotiator as Negotiator, Position
+from src.engine.position import conservative
+from src.engine.policy import VERSION, TurnPlanner
 from src.engine.response_table import LIMITS
-from src.pilot.review import VERSION
 from src.sim.exchange import Case, market, resolve_step
 from src.sim.market import EXIT_COST
 
@@ -51,13 +51,15 @@ def shortlist(ranking):
 def build(seed: int, index: int, mode: str) -> dict:
     case = scenario(seed, index, mode)
     initial = conservative(Book(case.board, case.packages, LIMITS)).start()
-    menu = ClosingMenus()
-    agent = Negotiator(menu, EXIT_COST)
+    planner = TurnPlanner(EXIT_COST, "rc2")
     order = case.packages.order
     nodes: list[dict] = []
 
     def visit(pos: Position) -> int:
-        ranking = agent.rank(pos)
+        turn = planner.evaluate(pos, order)
+        menu, ranking = turn.menu, turn.ranked
+        if not isinstance(menu, ClosingMenus):
+            raise ValueError("The offline lab requires the RC2 policy")
         picks = shortlist(ranking)
         here = len(nodes)
         quotes = []

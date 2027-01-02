@@ -473,6 +473,10 @@ GOLDEN_CONJUGATE = 0.6180339887498949
 # guard, not a price.
 OPT_TOL = 1e-12
 
+# Rationale: ignore rounding residue in the last-bid refusal explanation.
+# This threshold only controls whether a refusal branch is displayed.
+REFUSAL_MASS_TOL = 1e-10
+
 # Rationale: continued-fraction iterations for the regularized incomplete
 # beta function. A numerical guard.
 BETA_CF_ITERS = 1024

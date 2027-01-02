@@ -1,6 +1,7 @@
 """Compare the cost of taking a read with the cost of missing it."""
 
 from copy import deepcopy
+from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import sha256
 from itertools import product
@@ -17,7 +18,7 @@ from src.config.heuristics import (
     OPT_TOL,
 )
 from src.engine.closing import ClosingMenus
-from src.engine.exchange import Negotiator
+from src.engine.exchange import Decision, Negotiator
 from src.engine.joint import PROFILES, pricing, update, likelihood
 from src.engine.response_table import PATH
 from src.engine.trust import TrustMenus
@@ -179,6 +180,19 @@ def compare(rows, fee):
     )
 
 
+@dataclass(frozen=True)
+class PayoffEvidence:
+    """Keep the two nominations and scenario costs together after the agent moves on."""
+
+    responses: PayoffMenus
+    baseline: Negotiator
+    walk_cost: float
+    last: dict
+    safe_rank: tuple[Decision, ...]
+    read_rank: tuple[Decision, ...]
+    repriced: dict[str, tuple[Decision, ...]]
+
+
 class PayoffAgent:
     def __init__(self, model: PayoffMenus, walk_cost: float):
         self.responses = model
@@ -266,6 +280,19 @@ class PayoffAgent:
 
     def __call__(self, pos):
         return self.rank(pos)[0].proposal
+
+    def evidence(self) -> PayoffEvidence:
+        if not self.safe_rank:
+            raise ValueError("Rank the position before collecting evidence")
+        return PayoffEvidence(
+            self.responses,
+            self.baseline,
+            self.walk_cost,
+            deepcopy(self.last),
+            tuple(self.safe_rank),
+            tuple(self.read_rank),
+            {name: tuple(rows) for name, rows in self.repriced.items()},
+        )
 
     def totals(self, best, units):
         """Expected order cost and exits averaged over the scenarios used for this choice."""

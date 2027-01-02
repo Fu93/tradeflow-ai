@@ -2,18 +2,18 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
 from dataclasses import replace
 
 from src.engine.drift import Observation, Window as MarketWindow, opening
 from src.config.heuristics import DRIFT_WINDOW
 from src.engine.joint import JointMenus, observe
 from src.engine.trust import TrustMenus
-from src.engine.payoff import PayoffAgent, PayoffMenus
-from src.engine.exchange import Negotiator, Proposal
+from src.engine.payoff import PayoffMenus
+from src.engine.exchange import Proposal
 from src.engine.packages import natural
-from src.engine.reading import profile
-from src.pilot.review import confidence_for, decision_record, prepare, response_model
+from src.engine.policy import DEFAULT_STRATEGY, TurnPlanner
+from src.pilot.intake import prepare
+from src.pilot.report import quick_view, timed_record
 
 
 class QuoteLoop:
@@ -24,77 +24,49 @@ class QuoteLoop:
     """
 
     def __init__(self, snapshot, plan, now, *, demo=False, market: MarketWindow | JointMenus | None = None):
-        self.pos, self.order, self.excluded = prepare(snapshot, plan, now, demo=demo)
-        self.strategy = plan.get("strategy", "rc2")
-        self.market = market
+        pos, order, self.excluded = prepare(snapshot, plan, now, demo=demo)
         self.first_seat: str | None = None
         self.first_reply: Observation | None = None
         self.closed_at: int | None = None
-        model = response_model(self.strategy, market)
-        self.agent = (
-            PayoffAgent(model, plan["exit_cost"])
-            if isinstance(model, PayoffMenus)
-            else Negotiator(model, plan["exit_cost"])
-        )
+        self._planner = TurnPlanner(plan["exit_cost"], plan.get("strategy", DEFAULT_STRATEGY), market)
         self.currency = plan["currency"]
         self.demo = demo
         self.closed = False
-        self.ranked = self.agent.rank(self.pos)
+        self._turn = self._planner.evaluate(pos, order)
+
+    @property
+    def pos(self):
+        return self._turn.pos
+
+    @property
+    def order(self):
+        return self._turn.order
+
+    @property
+    def strategy(self):
+        return self._turn.strategy
+
+    @property
+    def market(self):
+        return self._turn.market
+
+    @property
+    def agent(self):
+        return self._planner.agent
+
+    @property
+    def ranked(self):
+        return () if self.closed else self._turn.ranked
 
     def current(self):
         if self.closed:
             return dict(closed=True, automatic_execution=False)
-        pos = self.pos
-        best = self.ranked[0]
-        move = best.proposal.move
-        extra = {}
-        if isinstance(self.market, JointMenus):
-            extra["market"] = self.market.report(pos)
-        elif self.market is not None:
-            extra["market"] = self.market.explain()
-        expected, exits = best.expected * self.order.quantity, best.exits
-        if isinstance(self.agent, PayoffAgent):
-            extra["payoff"] = deepcopy(self.agent.last)
-            expected, exits = self.agent.totals(best, self.order.quantity)
-        if self.strategy == "adaptive":
-            extra["confidence"] = confidence_for(self.agent.responses, pos, best.proposal)
-        return dict(
-            **extra,
-            closed=False,
-            review_required=True,
-            automatic_execution=False,
-            demo=self.demo,
-            strategy=self.strategy,
-            currency=self.currency,
-            clock=pos.board.clock,
-            as_of=pos.timing.now,
-            valid_until_exclusive=pos.timing.valid_until(pos.board.clock) if pos.board.quotes else None,
-            profiles={q.seller: profile(q.local) for q in pos.board.quotes},
-            excluded=dict(self.excluded),
-            suggestion=dict(
-                action="bid" if move.bid else "accept" if move.seller else "cover",
-                seller=move.seller,
-                price=move.price,
-                terms=list(best.proposal.bundle),
-            ),
-            expected_cost=round(expected),
-            risk_charge=round(exits * self.agent.walk_cost * self.order.quantity),
-        )
+        return quick_view(self._turn, self.currency, self.demo, self.excluded)
 
     def explain(self):
-        if self.closed or not self.pos.board.quotes:
+        if self.closed:
             raise ValueError("No active negotiation")
-        data = decision_record(
-            self.pos, self.order, self.agent.walk_cost, self.currency, strategy=self.strategy, market=self.market
-        )
-        data.update(
-            demo=self.demo,
-            recorded_at=self.pos.timing.now,
-            valid_until_exclusive=self.pos.timing.valid_until(self.pos.board.clock),
-        )
-        if self.excluded:
-            data["excluded"] = dict(self.excluded)
-        return data
+        return timed_record(self._turn, self.currency, self.demo, self.excluded)
 
     def _opening(self, pos, sent, event, price=None):
         if self.market is None or pos.board.clock != 0 or not sent.move.bid:
@@ -123,7 +95,6 @@ class QuoteLoop:
             self._opening(pos, sent, event)
             self.closed_at = at
             self.closed = True
-            self.ranked = []
             return self.current()
         if not sent.move.bid or event not in ("counter", "decline", "exit"):
             raise ValueError("Expected a bid response")
@@ -135,7 +106,7 @@ class QuoteLoop:
             windows = tuple(replace(w, hold=hold) if w.seller == sent.move.seller else w for w in pos.timing.windows)
             pos = replace(pos, timing=replace(pos.timing, windows=windows))
         after = pos.advance(sent, price, declined=event == "decline", elapsed=at - pos.timing.now)
-        ranked = self.agent.rank(after)
+        turn = self._planner.evaluate(after, self.order)
         self._opening(pos, sent, "walk" if event == "exit" else event, price)
         live = {q.seller for q in after.board.quotes}
         for w in pos.timing.windows:
@@ -145,7 +116,7 @@ class QuoteLoop:
                     if w.seller == sent.move.seller and event == "exit"
                     else ("expired" if w.expires_at <= at else "unheld")
                 )
-        self.pos, self.ranked = after, ranked
+        self._turn = turn
         return self.current()
 
 

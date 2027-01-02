@@ -738,6 +738,11 @@
       "category": "n",
       "justification": "Relative tolerance of the bounded scalar maximiser and the incomplete-beta continued fraction. A numerical guard, not a price."
     },
+    "REFUSAL_MASS_TOL": {
+      "value": 1e-10,
+      "category": "n",
+      "justification": "Ignore floating-point residue when displaying the refusal branch of the last-bid forecast. The ranking uses the original probabilities."
+    },
     "BETA_CF_ITERS": {
       "value": 1024,
       "category": "n",

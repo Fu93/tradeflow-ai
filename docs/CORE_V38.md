@@ -2,7 +2,7 @@
 
 Core 3.8 RC2 讀取已確認的報價，比較立即採購與繼續議價的預期成本，並記錄買方的選擇和後續結果。試點在本機執行，訊息發送與下單由採購人員處理。
 
-[上一輪能力驗證](CORE_V37_VALIDATION.md) · [各輪事前設計](CORE_V38_PROTOCOL.md) · [發布判定 JSON](../results/core_v38_release.json) · [固定示範輸入](../data/eval/core_v38_demo.json)
+[系統架構與計算案例](ARCHITECTURE.zh-TW.md) · [上一輪能力驗證](CORE_V37_VALIDATION.md) · [各輪事前設計](CORE_V38_PROTOCOL.md) · [發布判定 JSON](../results/core_v38_release.json) · [固定示範輸入](../data/eval/core_v38_demo.json)
 
 [新增的對手讀牌模式與六種市場實驗](READING.md)可與整體期望值版本並排比較。預設沿用 RC2。
 

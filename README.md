@@ -4,6 +4,10 @@ TradeFlow helps buyers decide **who to buy from, what to offer in exchange for a
 
 [繁體中文](docs/README.zh-TW.md) · [One-page case](docs/demo/TradeFlow-EN.pdf) · [Try the numbers](docs/demo/brief.html#en) · [Play offline](docs/demo/negotiation.html) · [Watch 60 seconds](docs/demo/negotiation-lab.mp4) · [Architecture](ARCHITECTURE.md) · [MIT](LICENSE)
 
+**How a quote becomes a recommendation** · [Follow one order through the system](ARCHITECTURE.md)
+
+The buyer sets the limits. TradeFlow checks which offers remain valid, compares the next moves and shows the buyer the costs behind its recommendation. Each confirmed reply starts a new comparison. The buyer controls sending and purchasing.
+
 ## With a 91% chance of a discount, would you bid again?
 
 You need 100 units in 21 days. Three suppliers quote on this simulated order. All costs are in US dollars.
@@ -59,6 +63,11 @@ C asks $10. You offer $8. C comes back at $9.60, closing 20% of the gap. The buy
 
 **The reader saved $2.17 and $2.55 per order in two standard-market simulations.** The first estimate is uncertain. Against suppliers who rarely moved, the second batch cost $0.42 more. Both agents used expected value and planned ahead. Only one used the pattern of concessions to estimate the next reply. RC2 remains the default. [Study design](docs/READING_PROTOCOL.md) · [Results](results/reading.json) · [Run the Python loop](research/reading_demo.py)
 
+The review pilot defaults to **RC2**. The following experiments explore when supplier history might justify a different offer.
+
+<details>
+<summary>Explore five experiments on supplier behavior, market shifts and risk</summary>
+
 ### When should the buyer trust the read?
 
 The experimental agent checks whether past concessions helped predict similar replies in a separate simulation. When the evidence is weak, it uses the market average for that bid. It relied on the read for **45% of bids made after a supplier had replied**.
@@ -88,6 +97,8 @@ This check reduced reliance on random patterns but slowed adaptation to market r
 In one simulated order the buyer estimated a 58% chance of reading the suppliers correctly. Changing the offer could save $26.62 on average if right and cost $17.43 extra if wrong. After allowing for the extra exit risk, the estimated advantage was **$2.92 per order**. [Change the probability and see when the buyer switches](docs/demo/payoff.html).
 
 Across two new batches, three of five main scenarios consistently beat both RC2 and the average-rate buyer on procurement cost. Only the shift from firm pricing to clearance passed in both batches after also assigning $75 per actual exit. The model sometimes overstated savings. RC2 remains the default. [Paired results](docs/PAYOFF.md) · [Decision rule and evidence](docs/PAYOFF_PROTOCOL.md)
+
+</details>
 
 ## Which part actually helps?
 
@@ -160,9 +171,10 @@ In clearance, the interval spans zero, so there was no clear winner. On [one ord
 
 ## Run locally
 
-These three commands use only Python 3.12 and its standard library. Run them from the repository root. For the review card, choose a new filename.
+These four commands use only Python 3.12 and its standard library. Run them from the repository root. For the review card, choose a new filename.
 
 ```sh
+python -S scripts/check_architecture.py    # Check dependencies and cycles
 python -m research.lab --check             # Verify the bundled decision trees
 python -m src.pilot demo --html review.html # Create a new review card
 python -m research.release_v38             # Check the recorded results
@@ -172,10 +184,11 @@ python -m research.release_v38             # Check the recorded results
 
 | Question | Implementation |
 |---|---|
+| Where is the decision made? | [Strategy selection and turn ranking](src/engine/policy.py) and [the reply loop](src/pilot/loop.py) |
 | Which terms can the buyer offer? | [Package constraints and costs](src/engine/packages.py) and [supplier-specific commitments](src/engine/exchange.py) |
 | How does the agent handle changing bids? | [Response tables](src/engine/response_table.py) and [last-round model](src/engine/closing.py) |
 | What can the planner observe? | [Simulator boundary](src/sim/exchange.py) and [complete path tests](tests/test_negotiation_lab.py) |
-| How does a buyer audit a recommendation? | [Read-only adapter](src/pilot/confirmed.py), [decision logic](src/pilot/review.py) and [SQLite journal](src/pilot/journal.py) |
+| How does a buyer audit a recommendation? | [Shared views](src/pilot/report.py), [branch costs](src/engine/trace.py) and [independent replay](src/pilot/verify.py) |
 
 [Development setup](CONTRIBUTING.md) · [Earlier experiments](docs/CORE_HISTORY.md) · [Pilot guide in Chinese](docs/CORE_V38.md)
 
