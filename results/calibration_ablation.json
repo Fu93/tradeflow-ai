@@ -1,0 +1,514 @@
+{
+  "9101": {
+    "all": {
+      "saving_with_buffer": {
+        "mean": -0.3340869140625,
+        "ci": [
+          -0.6091947818860682,
+          -0.0589790462389318
+        ],
+        "positive": 2
+      },
+      "adjusted": {
+        "mean": -0.23754039417613637,
+        "ci": [
+          -0.5368768200642395,
+          0.06179603171196685
+        ],
+        "positive": 6
+      },
+      "fewer_exits": 29,
+      "fewer_cover": 2,
+      "fewer_late": 6
+    },
+    "markets": {
+      "sell": {
+        "saving_with_buffer": {
+          "mean": -1.23193359375,
+          "ci": [
+            -2.2903544142334376,
+            -0.17351277326656245
+          ],
+          "positive": 3
+        },
+        "adjusted": {
+          "mean": -0.755859375,
+          "ci": [
+            -1.776276395964496,
+            0.26455764596449605
+          ],
+          "positive": 4
+        },
+        "fewer_exits": 13,
+        "fewer_cover": 1,
+        "fewer_late": 4
+      },
+      "tighten": {
+        "saving_with_buffer": {
+          "mean": -1.035146484375,
+          "ci": [
+            -1.9751674705447204,
+            -0.09512549820527971
+          ],
+          "positive": 4
+        },
+        "adjusted": {
+          "mean": -0.412587890625,
+          "ci": [
+            -1.5749003048932086,
+            0.7497245236432086
+          ],
+          "positive": 6
+        },
+        "fewer_exits": 17,
+        "fewer_cover": 1,
+        "fewer_late": 9
+      },
+      "split": {
+        "saving_with_buffer": {
+          "mean": -0.3256005859375,
+          "ci": [
+            -0.8765755255480359,
+            0.22537435367303588
+          ],
+          "positive": 11
+        },
+        "adjusted": {
+          "mean": -0.3988427734375,
+          "ci": [
+            -1.0552742269111584,
+            0.25758868003615837
+          ],
+          "positive": 10
+        },
+        "fewer_exits": -2,
+        "fewer_cover": -1,
+        "fewer_late": -2
+      },
+      "mixed": {
+        "saving_with_buffer": {
+          "mean": -0.060380859375,
+          "ci": [
+            -0.22151123324732985,
+            0.10074951449732984
+          ],
+          "positive": 1
+        },
+        "adjusted": {
+          "mean": -0.097001953125,
+          "ci": [
+            -0.27226264583941007,
+            0.07825873958941008
+          ],
+          "positive": 1
+        },
+        "fewer_exits": -1,
+        "fewer_cover": 0,
+        "fewer_late": -1
+      },
+      "single": {
+        "saving_with_buffer": {
+          "mean": -0.4635400390625001,
+          "ci": [
+            -1.1160733685842135,
+            0.18899329045921343
+          ],
+          "positive": 4
+        },
+        "adjusted": {
+          "mean": -0.3536767578125,
+          "ci": [
+            -1.0798656506670037,
+            0.3725121350420036
+          ],
+          "positive": 4
+        },
+        "fewer_exits": 3,
+        "fewer_cover": 1,
+        "fewer_late": 0
+      },
+      "iid": {
+        "saving_with_buffer": {
+          "mean": -0.073564453125,
+          "ci": [
+            -0.2303633733400195,
+            0.08323446709001951
+          ],
+          "positive": 0
+        },
+        "adjusted": {
+          "mean": -0.073564453125,
+          "ci": [
+            -0.2303633733400195,
+            0.08323446709001951
+          ],
+          "positive": 0
+        },
+        "fewer_exits": 0,
+        "fewer_cover": 0,
+        "fewer_late": -1
+      },
+      "rapid": {
+        "saving_with_buffer": {
+          "mean": -0.11390625,
+          "ci": [
+            -0.3995794078531489,
+            0.1717669078531489
+          ],
+          "positive": 3
+        },
+        "adjusted": {
+          "mean": -0.11390625,
+          "ci": [
+            -0.3995794078531489,
+            0.1717669078531489
+          ],
+          "positive": 3
+        },
+        "fewer_exits": 0,
+        "fewer_cover": 1,
+        "fewer_late": -1
+      },
+      "standard": {
+        "saving_with_buffer": {
+          "mean": -0.10462890625,
+          "ci": [
+            -0.26219094644200913,
+            0.05293313394200912
+          ],
+          "positive": 0
+        },
+        "adjusted": {
+          "mean": -0.10462890625,
+          "ci": [
+            -0.26219094644200913,
+            0.05293313394200912
+          ],
+          "positive": 0
+        },
+        "fewer_exits": 0,
+        "fewer_cover": 0,
+        "fewer_late": 0
+      },
+      "fixed": {
+        "saving_with_buffer": {
+          "mean": -0.15392578125,
+          "ci": [
+            -0.5111567128993101,
+            0.20330515039931008
+          ],
+          "positive": 2
+        },
+        "adjusted": {
+          "mean": -0.190546875,
+          "ci": [
+            -0.6565170116705061,
+            0.2754232616705062
+          ],
+          "positive": 2
+        },
+        "fewer_exits": -1,
+        "fewer_cover": -1,
+        "fewer_late": 0
+      },
+      "shuffled": {
+        "saving_with_buffer": {
+          "mean": -0.0519482421875,
+          "ci": [
+            -0.21694706810932834,
+            0.11305058373432836
+          ],
+          "positive": 2
+        },
+        "adjusted": {
+          "mean": -0.0519482421875,
+          "ci": [
+            -0.21694706810932834,
+            0.11305058373432836
+          ],
+          "positive": 2
+        },
+        "fewer_exits": 0,
+        "fewer_cover": 0,
+        "fewer_late": -1
+      },
+      "loss": {
+        "saving_with_buffer": {
+          "mean": -0.060380859375,
+          "ci": [
+            -0.22151123324732985,
+            0.10074951449732984
+          ],
+          "positive": 1
+        },
+        "adjusted": {
+          "mean": -0.060380859375,
+          "ci": [
+            -0.22151123324732985,
+            0.10074951449732984
+          ],
+          "positive": 1
+        },
+        "fewer_exits": 0,
+        "fewer_cover": 0,
+        "fewer_late": -1
+      }
+    }
+  },
+  "9201": {
+    "all": {
+      "saving_with_buffer": {
+        "mean": -0.06858975497159092,
+        "ci": [
+          -0.3642496563540604,
+          0.22707014641087858
+        ],
+        "positive": 4
+      },
+      "adjusted": {
+        "mean": 0.09786976207386364,
+        "ci": [
+          -0.25660144926445094,
+          0.45234097341217827
+        ],
+        "positive": 8
+      },
+      "fewer_exits": 50,
+      "fewer_cover": -8,
+      "fewer_late": 13
+    },
+    "markets": {
+      "sell": {
+        "saving_with_buffer": {
+          "mean": -0.259443359375,
+          "ci": [
+            -1.2536792299660942,
+            0.7347925112160942
+          ],
+          "positive": 8
+        },
+        "adjusted": {
+          "mean": 0.765947265625,
+          "ci": [
+            -0.4077481319879118,
+            1.9396426632379118
+          ],
+          "positive": 10
+        },
+        "fewer_exits": 28,
+        "fewer_cover": 3,
+        "fewer_late": 2
+      },
+      "tighten": {
+        "saving_with_buffer": {
+          "mean": -1.1256396484375,
+          "ci": [
+            -1.94436067399664,
+            -0.30691862287836
+          ],
+          "positive": 2
+        },
+        "adjusted": {
+          "mean": -0.5397021484375,
+          "ci": [
+            -1.5469764480844521,
+            0.46757215120945217
+          ],
+          "positive": 8
+        },
+        "fewer_exits": 16,
+        "fewer_cover": 2,
+        "fewer_late": 1
+      },
+      "split": {
+        "saving_with_buffer": {
+          "mean": 0.1636669921875,
+          "ci": [
+            -0.17350182599145467,
+            0.5008358103664546
+          ],
+          "positive": 10
+        },
+        "adjusted": {
+          "mean": 0.1270458984375,
+          "ci": [
+            -0.32150833148556357,
+            0.5756001283605636
+          ],
+          "positive": 9
+        },
+        "fewer_exits": -1,
+        "fewer_cover": -2,
+        "fewer_late": 3
+      },
+      "mixed": {
+        "saving_with_buffer": {
+          "mean": 0.1637548828125,
+          "ci": [
+            -0.09322968026694889,
+            0.4207394458919489
+          ],
+          "positive": 4
+        },
+        "adjusted": {
+          "mean": 0.20037597656249997,
+          "ci": [
+            -0.13358665986614596,
+            0.5343386129911459
+          ],
+          "positive": 4
+        },
+        "fewer_exits": 1,
+        "fewer_cover": -1,
+        "fewer_late": 1
+      },
+      "single": {
+        "saving_with_buffer": {
+          "mean": -0.09787109375,
+          "ci": [
+            -0.6446390291121495,
+            0.4488968416121495
+          ],
+          "positive": 6
+        },
+        "adjusted": {
+          "mean": -0.024628906249999992,
+          "ci": [
+            -0.6571930187574555,
+            0.6079352062574555
+          ],
+          "positive": 6
+        },
+        "fewer_exits": 2,
+        "fewer_cover": -2,
+        "fewer_late": 1
+      },
+      "iid": {
+        "saving_with_buffer": {
+          "mean": 0.0766357421875,
+          "ci": [
+            -0.02900158605111021,
+            0.18227307042611018
+          ],
+          "positive": 3
+        },
+        "adjusted": {
+          "mean": 0.0766357421875,
+          "ci": [
+            -0.02900158605111021,
+            0.18227307042611018
+          ],
+          "positive": 3
+        },
+        "fewer_exits": 0,
+        "fewer_cover": -1,
+        "fewer_late": 1
+      },
+      "rapid": {
+        "saving_with_buffer": {
+          "mean": -0.08188476562500001,
+          "ci": [
+            -0.48380790506534205,
+            0.320038373815342
+          ],
+          "positive": 2
+        },
+        "adjusted": {
+          "mean": -0.008642578125000026,
+          "ci": [
+            -0.4640600973422885,
+            0.44677494109228844
+          ],
+          "positive": 2
+        },
+        "fewer_exits": 2,
+        "fewer_cover": -1,
+        "fewer_late": 0
+      },
+      "standard": {
+        "saving_with_buffer": {
+          "mean": 0.09128417968749998,
+          "ci": [
+            -0.24064186478625904,
+            0.423210224161259
+          ],
+          "positive": 2
+        },
+        "adjusted": {
+          "mean": 0.20114746093749997,
+          "ci": [
+            -0.2228713059277192,
+            0.6251662278027191
+          ],
+          "positive": 3
+        },
+        "fewer_exits": 3,
+        "fewer_cover": -1,
+        "fewer_late": 0
+      },
+      "fixed": {
+        "saving_with_buffer": {
+          "mean": 0.13881347656249998,
+          "ci": [
+            -0.3900269589039723,
+            0.6676539120289723
+          ],
+          "positive": 8
+        },
+        "adjusted": {
+          "mean": 0.1021923828125,
+          "ci": [
+            -0.5443123228478947,
+            0.7486970884728946
+          ],
+          "positive": 7
+        },
+        "fewer_exits": -1,
+        "fewer_cover": -2,
+        "fewer_late": 1
+      },
+      "shuffled": {
+        "saving_with_buffer": {
+          "mean": -0.06183105468750001,
+          "ci": [
+            -0.31588338130751775,
+            0.19222127193251776
+          ],
+          "positive": 4
+        },
+        "adjusted": {
+          "mean": -0.09845214843750001,
+          "ci": [
+            -0.4273873222053775,
+            0.2304830253303775
+          ],
+          "positive": 4
+        },
+        "fewer_exits": -1,
+        "fewer_cover": -2,
+        "fewer_late": 2
+      },
+      "loss": {
+        "saving_with_buffer": {
+          "mean": 0.23802734374999998,
+          "ci": [
+            -0.1473449183449482,
+            0.6233996058449481
+          ],
+          "positive": 5
+        },
+        "adjusted": {
+          "mean": 0.2746484375,
+          "ci": [
+            -0.18817941377652808,
+            0.737476288776528
+          ],
+          "positive": 5
+        },
+        "fewer_exits": 1,
+        "fewer_cover": -1,
+        "fewer_late": 1
+      }
+    }
+  }
+}

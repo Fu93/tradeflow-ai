@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from html import escape
 
 from src.engine.trace import decision_rates
+from src.config.heuristics import CALIBRATION_MIN, CALIBRATION_SEEDS
 
 
 JOINT_LABELS = {
@@ -224,6 +225,44 @@ def confidence_note(info):
     return note
 
 
+def calibration_note(check, money):
+    phase, move, styles = check["group"].split("/")
+    label = {
+        "buy": "改為直接買入",
+        "open": "改為出價",
+        "switch": "換供應商",
+        "terms": "改條件",
+        "lower": "向同一家壓價",
+        "raise": "向同一家加價",
+    }
+    why = {
+        "cost": "計入實際虧損或退出代價後沒有優勢，沿用 RC2",
+        "uncertain": "預估優勢小於或等於估計誤差，沿用 RC2",
+        "sparse": "可比較紀錄不足，沿用 RC2",
+        "supported": "兩項估計扣掉誤差後仍有優勢，採用讀牌方案",
+    }
+    style = "合併各種打法" if styles == "*" else "、".join(JOINT_LABELS[x] for x in styles.split("+"))
+    text = (
+        f"<h2>照過去的結果，這次值得改嗎？</h2><p><b>{why[check['reason']]}。</b></p>"
+        f"<p>{'首輪' if phase == 'first' else '後續回合'} · {label[move]} · {style}。"
+        f"共 {check['n']:,} 次可比較的模擬決策，來自 {check['seeds']} 條訂單序列。</p>"
+    )
+    if check["reason"] == "sparse":
+        return text + f"<p>至少需要 {CALIBRATION_MIN} 次決策，分布在 {CALIBRATION_SEEDS} 條序列。</p>"
+    loss = money(check["loss_when_worse"]) if check["loss_when_worse"] is not None else "無虧損樣本"
+    return text + (
+        f"<p>用今天直接買的成本 {money(check['reference'])} 換算，"
+        f"平均可省 {money(check['gain'])}，減去平均損失 {money(check['loss'])}，"
+        f"估計每次省 <b>{money(check['saving'])}</b>。兩項平均都包含零。負數代表多花。</p>"
+        f"<p>改價後多花錢的比例為 {check['loss_probability']:.1%}。只看這些情況，平均多花 {loss}。"
+        f"所有情況中最差 5% 的平均損失為 {money(check['worst_five'])}。</p>"
+        f"<p>退出代價差額 {money(check['charge'])}，扣除後還剩 {money(check['net'])}。"
+        f"採購節省和計入退出後的優勢，須分別大於 {money(check['cash_se'])} 和 {money(check['net_se'])}。"
+        "這兩個門檻各取一個標準誤，按完整訂單序列估計。每收到新回覆就重新判斷。</p>"
+        "<p>上述校準只用於判斷是否改變決定。以下保留原始估價，方便核對。</p>"
+    )
+
+
 def payoff_note(report):
     def money(x):
         return f"{x / 100:,.2f}"
@@ -242,6 +281,7 @@ def payoff_note(report):
         "no_read": "沒有符合條件的讀牌，沿用 RC2",
         "same": "兩種方法選了相同動作，沿用 RC2",
         "unsupported": "有情境缺乏估價資料，沿用 RC2",
+        "stop": "原始估價建議改價，經歷史核對後沿用 RC2",
         "worth": "預期支出較低，計入退出代價後仍有利，採用讀牌方案",
         "protect": "至少一項未能省錢，沿用 RC2",
     }
@@ -257,6 +297,8 @@ def payoff_note(report):
         f"<h2>這一手值得改嗎？</h2><p>{reason[report['reason']]}。</p>"
         f"<p>RC2　{bid(report['safe'])}<br>讀牌　{bid(report['read'])}</p>"
     )
+    if check := report.get("calibration"):
+        text += calibration_note(check, money)
     v = report["value"]
     if v:
         text += (
@@ -525,8 +567,8 @@ def render(data):
             "partial": "部分讓步",
             "large": "讓步超過一半",
         }
-        if d["strategy"] == "payoff":
-            strategy = "出價得失試算"
+        if d["strategy"] in ("payoff", "calibrated"):
+            strategy = "收益校準" if d["strategy"] == "calibrated" else "出價得失試算"
             rates = decision_rates(d)
             blend = ""
             if rates and rates["components"]:
@@ -568,11 +610,11 @@ def render(data):
                 )
             empty = (
                 "尚未回覆，參考市場和已確認的往來紀錄。"
-                if d["strategy"] in ("joint", "trust", "payoff")
+                if d["strategy"] in ("joint", "trust", "payoff", "calibrated")
                 else "還沒有回覆，先參考整體樣本。"
             )
             note += f"<p><strong>{escape(seat)}</strong>　" + (" → ".join(moves) or empty) + "</p>"
-        if d["strategy"] in ("joint", "trust", "payoff"):
+        if d["strategy"] in ("joint", "trust", "payoff", "calibrated"):
             note += "<p>本單確認後才會更新跨單紀錄。推演中的還價只用來比較方案。</p>"
         elif d["strategy"] == "stream":
             note += "<p>前面訂單的首輪回覆用來選模型，本單的讓價紀錄用來估計下一步。</p>"

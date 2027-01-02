@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from src.engine.calibration import CalibratedAgent, CalibratedMenus
 from src.engine.closing import ClosingMenus
 from src.engine.confidence import ConfidenceMenus
 from src.engine.drift import Window
@@ -57,6 +58,7 @@ POLICIES = MappingProxyType(
         JointMenus.strategy: Policy(history=JointMenus),
         TrustMenus.strategy: Policy(history=TrustMenus),
         PayoffMenus.strategy: Policy(history=PayoffMenus),
+        CalibratedMenus.strategy: Policy(history=CalibratedMenus),
     }
 )
 
@@ -94,11 +96,13 @@ class TurnPlanner:
         self.strategy = strategy
         self.market = market
         self.model = response_model(strategy, market)
-        self.agent = (
-            PayoffAgent(self.model, exit_cost)
-            if isinstance(self.model, PayoffMenus)
-            else Negotiator(self.model, exit_cost)
-        )
+        self.agent: Negotiator | PayoffAgent
+        if isinstance(self.model, CalibratedMenus):
+            self.agent = CalibratedAgent(self.model, exit_cost)
+        elif isinstance(self.model, PayoffMenus):
+            self.agent = PayoffAgent(self.model, exit_cost)
+        else:
+            self.agent = Negotiator(self.model, exit_cost)
 
     def evaluate(self, pos: Position, order: Order) -> RankedTurn:
         ranked = tuple(self.agent.rank(pos))

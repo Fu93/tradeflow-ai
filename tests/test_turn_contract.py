@@ -9,6 +9,7 @@ from src.engine.drift import Window
 from src.engine.exchange import Negotiator
 from src.engine.joint import JointMenus
 from src.engine.payoff import PayoffMenus
+from src.engine.calibration import CalibratedMenus
 from src.engine.policy import POLICIES, TurnPlanner, policy_for
 from src.engine.trust import TrustMenus
 from src.pilot.loop import QuoteLoop
@@ -21,8 +22,10 @@ def history(strategy):
     signal = ("price", 20, "split")
     if strategy == "stream":
         return Window((signal,) * 8)
-    if strategy in ("joint", "trust", "payoff"):
-        factory = {"joint": JointMenus, "trust": TrustMenus, "payoff": PayoffMenus}[strategy]
+    if strategy in ("joint", "trust", "payoff", "calibrated"):
+        factory = {"joint": JointMenus, "trust": TrustMenus, "payoff": PayoffMenus, "calibrated": CalibratedMenus}[
+            strategy
+        ]
         return factory([("A", signal), ("C", signal)] * 4)
     return None
 

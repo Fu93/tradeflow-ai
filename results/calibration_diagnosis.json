@@ -1,0 +1,260 @@
+{
+  "chosen": {
+    "n": 3293,
+    "forecast": 10.691589838586346,
+    "realized": 0.6273094442757364,
+    "overestimate": 10.06428039431061,
+    "immediate_error": 1.363310047878036,
+    "continuation_error": 8.700970346432573,
+    "gain": 21.792392954752504,
+    "downside": 21.16508351047677,
+    "wins": 1250,
+    "losses": 895
+  },
+  "correct": {
+    "n": 2141,
+    "forecast": 11.299155172328591,
+    "realized": -0.10483886034563288,
+    "overestimate": 11.403994032674223,
+    "immediate_error": 0.7947539343961846,
+    "continuation_error": 10.609240098278043,
+    "gain": 22.908855674918264,
+    "downside": 23.013694535263895,
+    "wins": 858,
+    "losses": 578
+  },
+  "mistaken": {
+    "n": 1152,
+    "forecast": 9.562425446622674,
+    "realized": 1.9880121527777777,
+    "overestimate": 7.574413293844897,
+    "immediate_error": 2.4199755330904007,
+    "continuation_error": 5.154437760754488,
+    "gain": 19.71743923611111,
+    "downside": 17.729427083333334,
+    "wins": 392,
+    "losses": 317
+  },
+  "correct_by_immediate_purchase": {
+    "11": {
+      "n": 482,
+      "forecast": 10.962560645971857,
+      "realized": 34.521452282157675,
+      "overestimate": -23.55889163618582,
+      "immediate_error": -23.558891636185805,
+      "continuation_error": 0.0,
+      "gain": 42.48290456431535,
+      "downside": 7.961452282157676,
+      "wins": 404,
+      "losses": 78
+    },
+    "01": {
+      "n": 186,
+      "forecast": 13.685818935712422,
+      "realized": 57.85586021505376,
+      "overestimate": -44.17004127934133,
+      "immediate_error": -81.91025456236719,
+      "continuation_error": 37.74021328302586,
+      "gain": 61.2089247311828,
+      "downside": 3.3530645161290322,
+      "wins": 135,
+      "losses": 16
+    },
+    "00": {
+      "n": 1146,
+      "forecast": 11.044059320128817,
+      "realized": -9.730706806282722,
+      "overestimate": 20.77476612641154,
+      "immediate_error": -4.263164089359292,
+      "continuation_error": 25.037930215770828,
+      "gain": 13.557879581151832,
+      "downside": 23.288586387434556,
+      "wins": 242,
+      "losses": 267
+    },
+    "10": {
+      "n": 327,
+      "forecast": 11.3317513446084,
+      "realized": -50.377981651376146,
+      "overestimate": 61.709732995984545,
+      "immediate_error": 101.46130684155915,
+      "continuation_error": -39.75157384557458,
+      "gain": 5.042538226299694,
+      "downside": 55.420519877675844,
+      "wins": 77,
+      "losses": 217
+    }
+  },
+  "correct_by_profile": {
+    "hold": {
+      "n": 673,
+      "forecast": 8.209401904952841,
+      "realized": -1.8452748885586925,
+      "overestimate": 10.054676793511534,
+      "immediate_error": 4.4120958504039285,
+      "continuation_error": 5.642580943107607,
+      "gain": 18.18594353640416,
+      "downside": 20.031218424962855,
+      "wins": 167,
+      "losses": 204
+    },
+    "clearance": {
+      "n": 412,
+      "forecast": 13.188890834806987,
+      "realized": 6.472791262135923,
+      "overestimate": 6.716099572671064,
+      "immediate_error": -0.4425788798719069,
+      "continuation_error": 7.158678452542972,
+      "gain": 28.360485436893203,
+      "downside": 21.88769417475728,
+      "wins": 234,
+      "losses": 76
+    },
+    "rounded": {
+      "n": 755,
+      "forecast": 12.296991301235543,
+      "realized": -4.6728476821192055,
+      "overestimate": 16.969838983354748,
+      "immediate_error": -1.1405787919027182,
+      "continuation_error": 18.11041777525747,
+      "gain": 24.06543046357616,
+      "downside": 28.73827814569536,
+      "wins": 352,
+      "losses": 213
+    },
+    "hold+patient": {
+      "n": 76,
+      "forecast": 7.5380938508339375,
+      "realized": 4.491842105263157,
+      "overestimate": 3.04625174557078,
+      "immediate_error": 2.734532797834855,
+      "continuation_error": 0.3117189477359247,
+      "gain": 13.326052631578948,
+      "downside": 8.83421052631579,
+      "wins": 10,
+      "losses": 17
+    },
+    "patient": {
+      "n": 148,
+      "forecast": 10.116419746466669,
+      "realized": 7.049527027027027,
+      "overestimate": 3.0668927194396414,
+      "immediate_error": 2.510808660064039,
+      "continuation_error": 0.5560840593756093,
+      "gain": 19.899932432432433,
+      "downside": 12.850405405405406,
+      "wins": 60,
+      "losses": 45
+    },
+    "patient+rounded": {
+      "n": 29,
+      "forecast": 19.995182274290983,
+      "realized": -33.50448275862069,
+      "overestimate": 53.49966503291167,
+      "immediate_error": -16.607132997130847,
+      "continuation_error": 70.10679803004254,
+      "gain": 18.90448275862069,
+      "downside": 52.40896551724138,
+      "wins": 9,
+      "losses": 13
+    },
+    "hold+rounded": {
+      "n": 45,
+      "forecast": 27.485319989923877,
+      "realized": 31.04222222222222,
+      "overestimate": -3.556902232298345,
+      "immediate_error": -5.733316469189613,
+      "continuation_error": 2.176414236891268,
+      "gain": 52.888000000000005,
+      "downside": 21.845777777777776,
+      "wins": 23,
+      "losses": 10
+    },
+    "clearance+patient": {
+      "n": 2,
+      "forecast": 22.045074246910914,
+      "realized": 15.89,
+      "overestimate": 6.155074246910914,
+      "immediate_error": -16.882861747137532,
+      "continuation_error": 23.037935994048485,
+      "gain": 15.89,
+      "downside": 0.0,
+      "wins": 2,
+      "losses": 0
+    },
+    "clearance+rounded": {
+      "n": 1,
+      "forecast": 17.59719641365832,
+      "realized": 36.86,
+      "overestimate": -19.26280358634168,
+      "immediate_error": -30.345200186159545,
+      "continuation_error": 11.082396599817784,
+      "gain": 36.86,
+      "downside": 0.0,
+      "wins": 1,
+      "losses": 0
+    }
+  },
+  "correct_by_action": {
+    "lower": {
+      "n": 1043,
+      "forecast": 10.719151919298765,
+      "realized": 2.1583125599232984,
+      "overestimate": 8.560839359375468,
+      "immediate_error": -0.28088465267817425,
+      "continuation_error": 8.841724012053644,
+      "gain": 23.94664429530201,
+      "downside": 21.788331735378716,
+      "wins": 561,
+      "losses": 199
+    },
+    "raise": {
+      "n": 153,
+      "forecast": 2.342095695952618,
+      "realized": 11.798823529411766,
+      "overestimate": -9.456727833459148,
+      "immediate_error": -6.887685525357346,
+      "continuation_error": -2.5690423081018,
+      "gain": 24.146078431372548,
+      "downside": 12.347254901960785,
+      "wins": 34,
+      "losses": 48
+    },
+    "switch": {
+      "n": 874,
+      "forecast": 12.723710562683078,
+      "realized": -6.397322654462243,
+      "overestimate": 19.12103321714532,
+      "immediate_error": 4.018891972618524,
+      "continuation_error": 15.102141244526793,
+      "gain": 20.109027459954234,
+      "downside": 26.506350114416477,
+      "wins": 224,
+      "losses": 301
+    },
+    "buy": {
+      "n": 68,
+      "forecast": 21.602182421127978,
+      "realized": 16.319264705882354,
+      "overestimate": 5.282917715245624,
+      "immediate_error": -7.014516364742536,
+      "continuation_error": 12.297434079988179,
+      "gain": 38.25176470588235,
+      "downside": 21.9325,
+      "wins": 36,
+      "losses": 30
+    },
+    "open": {
+      "n": 3,
+      "forecast": 21.201231408148097,
+      "realized": 66.91666666666667,
+      "overestimate": -45.715435258518575,
+      "immediate_error": 4.2740934663810215,
+      "continuation_error": -49.98952872489962,
+      "gain": 66.91666666666667,
+      "downside": 0.0,
+      "wins": 3,
+      "losses": 0
+    }
+  }
+}

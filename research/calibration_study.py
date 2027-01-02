@@ -130,3 +130,153 @@ def diagnostic(case, first, baseline):
             hit=int(y["hit"]),
         )
     return values
+
+
+def paired(rows):
+    """Group complete seed histories including all reused market variants in a pooled comparison."""
+    blocks = {}
+    for r in rows:
+        blocks.setdefault(r["seed"], []).append(r)
+    if len(blocks) != STREAMS or len({len(v) for v in blocks.values()}) != 1:
+        raise ValueError("Incomplete paired panel")
+
+    def diff(r, arm, fee):
+        return (r[arm + "_cents"] - r["calibrated_cents"]) / 100 + fee * (r[arm + "_walks"] - r["calibrated_walks"])
+
+    def comparison(arm, fee):
+        ds = [fmean(diff(r, arm, fee) for r in block) for block in blocks.values()]
+        return interval(ds)
+
+    def exposure(arm):
+        losses = sorted(max(0, r[arm + "_cents"] - r["rc2_cents"]) / 100 for r in rows)
+        return dict(mean_loss_vs_rc2=fmean(losses), worst_five_vs_rc2=fmean(losses[-((len(rows) + 19) // 20) :]))
+
+    return dict(
+        n=len(rows),
+        savings={a: comparison(a, 0) for a in CONTROLS},
+        adjusted={a: comparison(a, EXIT_USD) for a in CONTROLS},
+        stats={
+            a: dict(
+                mean=fmean(r[a + "_cents"] for r in rows) / 100,
+                **exposure(a),
+                **{k: sum(r[a + "_" + k] for r in rows) for k in STATS[1:]},
+            )
+            for a in ARMS
+        },
+        changed=sum("worth" in r["calibrated_path"].split("/") for r in rows),
+        stopped=sum("stop" in r["calibrated_path"].split("/") for r in rows),
+    )
+
+
+def checks(rows):
+    from collections import Counter
+
+    decisions = [
+        {k.removeprefix("calibrated_"): v for k, v in r.items() if k.startswith("calibrated_")}
+        for r in rows
+        if r["calibrated_turn"] >= 0
+    ]
+    modeled = [d for d in decisions if d["forecast"] is not None]
+    picked = [d for d in decisions if d["take"]]
+    declined = [d for d in decisions if not d["take"]]
+
+    def errors(group):
+        def mean(k):
+            return fmean(d[k] for d in group) / 100
+
+        def mae(k):
+            return fmean(abs(d[k] - d["observed"]) for d in group) / 100
+
+        return dict(
+            n=len(group),
+            raw=mean("raw"),
+            calibrated=mean("forecast"),
+            realized=mean("observed"),
+            raw_mae=mae("raw"),
+            calibrated_mae=mae("forecast"),
+            loss=mean("loss"),
+            observed_loss=fmean(max(0, -d["observed"]) for d in group) / 100,
+            loss_probability=fmean(d["loss_probability"] for d in group),
+            lost=fmean(d["observed"] < 0 for d in group),
+            wins=sum(d["observed"] > 0 for d in group),
+            losses=sum(d["observed"] < 0 for d in group),
+        )
+
+    def benefit(d):
+        return d["observed"] / 100
+
+    def policy(rule):
+        return fmean(benefit(d) if rule(d) else 0 for d in decisions)
+
+    return dict(
+        eligible=len(decisions),
+        reasons=dict(Counter(d["reason"] for d in decisions)),
+        supported=errors(modeled),
+        taken=errors(picked),
+        missed=sum(max(0, d["observed"]) for d in declined) / 100,
+        avoided=sum(max(0, -d["observed"]) for d in declined) / 100,
+        alternative_means=dict(
+            always=policy(lambda d: True),
+            positive=policy(lambda d: d["reason"] in ("supported", "uncertain")),
+            calibrated=policy(lambda d: d["take"]),
+            never=0,
+        ),
+    )
+
+
+def summary(rows):
+    from src.engine.calibration import DIGEST
+
+    expected = ((base + i, m, j) for base in PANELS for m in CASES for i in range(STREAMS) for j in range(ORDERS))
+    for r, key in zip(rows, expected, strict=True):
+        if (r["seed"], r["mode"], r["index"]) != key:
+            raise ValueError("Unexpected key or chronology")
+    report = {}
+    for base in PANELS:
+        batch = [r for r in rows if base <= r["seed"] < base + STREAMS]
+        report[str(base)] = dict(
+            markets={m: paired([r for r in batch if r["mode"] == m]) for m in CASES},
+            all=paired(batch),
+            primary=paired([r for r in batch if r["mode"] in PRIMARY]),
+            diagnostic=checks(batch),
+        )
+
+    def winners(field):
+        return [
+            m
+            for m in CASES
+            if all(x["markets"][m][field][a]["ci"][0] > 0 for x in report.values() for a in ("rc2", "ev"))
+        ]
+
+    return dict(
+        digest=DIGEST,
+        scenarios=len(rows),
+        distinct=len(rows) // len(CASES),
+        panels=report,
+        passes=winners("savings"),
+        adjusted_passes=winners("adjusted"),
+        stable=set(PRIMARY) <= set(winners("savings")),
+        diagnostic=checks(rows),
+    )
+
+
+def save(rows):
+    report = summary(rows)
+    with gzip.GzipFile(RESULTS / "calibration.csv.gz", "wb", mtime=0) as raw, TextIOWrapper(raw, newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    (RESULTS / "calibration.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+
+
+def load():
+    with gzip.open(RESULTS / "calibration.csv.gz", "rt") as f:
+        for row in csv.DictReader(f):
+            yield {
+                k: (v if k.endswith(("_reason", "_path", "_cell")) or k == "mode" else json.loads(v) if v else None)
+                for k, v in row.items()
+            }
+
+
+if __name__ == "__main__":
+    save(generate(ARMS))

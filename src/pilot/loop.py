@@ -9,6 +9,7 @@ from src.config.heuristics import DRIFT_WINDOW
 from src.engine.joint import JointMenus, observe
 from src.engine.trust import TrustMenus
 from src.engine.payoff import PayoffMenus
+from src.engine.calibration import CalibratedMenus
 from src.engine.exchange import Proposal
 from src.engine.packages import natural
 from src.engine.policy import DEFAULT_STRATEGY, TurnPlanner
@@ -218,3 +219,9 @@ class PayoffSession(SupplierSession):
     """Compare the current read against RC2 in order currency before each bid."""
 
     model_type = PayoffMenus
+
+
+class CalibratedSession(SupplierSession):
+    """Use paired outcomes to check the cost and risk of changing each offer."""
+
+    model_type = CalibratedMenus

@@ -13,6 +13,7 @@ from src.engine.joint import JointMenus, load_joint
 from src.engine.market import Move
 from src.engine.packages import Packages
 from src.engine.payoff import PayoffMenus
+from src.engine.calibration import CalibratedMenus
 from src.engine.policy import POLICIES, TurnPlanner
 from src.engine.position import conservative
 from src.engine.reading import load_reading
@@ -168,6 +169,7 @@ def planners():
         "joint": JointMenus(rows),
         "trust": TrustMenus(rows),
         "payoff": PayoffMenus(rows),
+        "calibrated": CalibratedMenus(rows),
     }
     return [TurnPlanner(75, strategy, histories.get(strategy)) for strategy in POLICIES]
 

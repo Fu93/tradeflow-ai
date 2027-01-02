@@ -278,7 +278,7 @@ def payoff_audit(pos, order, agent: PayoffAgent | PayoffEvidence):
     picked, other = (read, safe) if agent.last["take"] else (safe, read)
     if picked is None:
         raise ValueError("Missing selected ranking")
-    picked["inputs"].update(strategy="payoff", market_history=agent.responses.explain()["history"])
+    picked["inputs"].update(strategy=agent.responses.strategy, market_history=agent.responses.explain()["history"])
     cache: dict = {}
     checks = {}
     for name, decisions in agent.repriced.items():

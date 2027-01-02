@@ -8,6 +8,7 @@ from statistics import fmean
 
 from research.calibration_data import AUDIT, collect
 from research.payoff_study import PANELS
+from research.calibration_diagnosis import save
 from src.engine.calibration import ARTIFACT, group
 
 SEEDS = tuple(p + i for p in PANELS for i in range(16)) + AUDIT
@@ -57,5 +58,6 @@ def encode(data):
 if __name__ == "__main__":
     rows = collect(SEEDS)
     raw = encode(fit(rows))
+    save(rows)
     ARTIFACT.write_bytes(raw)
     print(sha256(raw).hexdigest())
