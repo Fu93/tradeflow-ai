@@ -8,6 +8,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from statistics import fmean
 from src.engine.packages import natural
+from src.engine.trace import decision_rates
 
 
 def packed(data):
@@ -105,8 +106,12 @@ def resolve(folder, case, actual, now):
         same = all(actual[k] == p["suggestion"][k] for k in ("seller", "action", "price", "terms"))
         exact = same and at < p["valid_until_exclusive"]
         error = None
+        rates = None
         if exact and action == "bid" and result is not None:
-            error = (p["forecast"]["deal"] - int(result == "deal")) ** 2
+            rates = decision_rates(p)
+            if not rates:
+                raise ValueError("Missing bid forecast")
+            error = (rates["deal"] - int(result == "deal")) ** 2
         local = p.get("local_estimate", {})
         local_error = None
         if error is not None and local.get("status") == "reference_only":
@@ -114,6 +119,8 @@ def resolve(folder, case, actual, now):
         item = dict(
             actual=actual, matched=exact, expired=at >= p["valid_until_exclusive"], brier=error, local_brier=local_error
         )
+        if rates and rates["components"]:
+            item.update(score_basis="profile_mixture", scored_probability=rates["deal"])
         db.execute("UPDATE reviews SET observed=? WHERE case_id=?", (packed(item), case))
         return item
 

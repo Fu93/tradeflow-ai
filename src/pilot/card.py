@@ -3,6 +3,8 @@
 from datetime import datetime, timezone
 from html import escape
 
+from src.engine.trace import decision_rates
+
 
 JOINT_LABELS = {
     "rc2": "一般市場（RC2）",
@@ -257,6 +259,10 @@ def payoff_note(report):
     )
     v = report["value"]
     if v:
+        text += (
+            "<p>讀對打法與實際省錢是兩件事。下列金額是模擬估計，市場快速變動時可能高估。"
+            "請先檢查改買的成本與報價期限。</p>"
+        )
         threshold = v["break_even"]
         balance = (
             f"計入退出代價後，打平需要 {threshold:.2%} 的命中率，另需預期支出下降。"
@@ -521,7 +527,22 @@ def render(data):
         }
         if d["strategy"] == "payoff":
             strategy = "出價得失試算"
-            note = payoff_note(d["payoff"]) + "<h2>選定方案所用的單一模型</h2>" + note
+            rates = decision_rates(d)
+            blend = ""
+            if rates and rates["components"]:
+                table = "".join(
+                    f"<tr><td>{JOINT_LABELS[c['profile']]}</td><td>{c['weight']:.2%}</td>"
+                    f"<td>{c['deal']:.2%}</td><td>{c['walk']:.2%}</td></tr>"
+                    for c in rates["components"]
+                )
+                blend = (
+                    f"<p><b>綜合各種打法後，這次出價估計有 {rates['deal']:.2%} 機會直接成交，"
+                    f"{rates['walk']:.2%} 機會讓對方退出。</b>事後核對成交預測時，採用這個加權成交率。</p>"
+                    "<details><summary>這個機率怎麼算？</summary>將各種打法的機率乘以對應回覆率，再加總。"
+                    "<table><thead><tr><th>打法</th><th>機率</th><th>接受</th><th>退出</th></tr></thead>"
+                    f"<tbody>{table}</tbody></table></details>"
+                )
+            note = payoff_note(d["payoff"]) + blend + "<h2>選定方案所用的單一模型</h2>" + note
             note += "<p>以下估價與回覆率按該方案的原始模型列出。上方決策已另外考慮讀錯的可能。</p>"
             note += (
                 "<details><summary>上一版如何判斷？此處僅用於分組校準</summary>"

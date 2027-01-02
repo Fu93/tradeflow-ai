@@ -17,6 +17,8 @@ PUBLIC_SEATS = ("A", "B", "C", "D", "E")
 
 def conservative(book: Book) -> Book:
     scoped = copy(book)
+    # Publish the same permissions as the filtered catalog, including on simulator books.
+    scoped.limits = replace(book.limits, allowed=tuple(k for k in book.limits.allowed if k == "delivery"))
     scoped.contracts = {
         name: {
             b: c

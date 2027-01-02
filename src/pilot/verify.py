@@ -11,7 +11,7 @@ from src.engine.policy import DEFAULT_STRATEGY, policy_for
 from src.engine.position import PUBLIC_SEATS, restore_position
 from src.engine.market import Market, Quote
 from src.engine.packages import Order, Packages, Terms
-from src.engine.trace import audit
+from src.engine.trace import audit, decision_rates
 from src.engine.timing import RiskLimit, Timing, Window
 from src.engine.v3 import State
 from src.pilot.report import decision_record
@@ -88,6 +88,8 @@ def verify(record: dict) -> int:
         raise ValueError("Decision evidence mismatch")
     if not reference.keys() <= record.keys() or not same({k: record[k] for k in reference}, reference):
         raise ValueError("Decision mismatch")
+    if market and "payoff" in record:
+        decision_rates(record)
     return 1
 
 

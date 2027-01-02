@@ -298,7 +298,7 @@ def bid_forecast(turn: RankedTurn, direct: Decision) -> dict | None:
     if quote is None:
         raise ValueError("Missing quote")
     source = menu.for_seller(quote.seller, quote.local, best.proposal.bundle) if isinstance(menu, JointMenus) else menu
-    count, deal, walk, _ = source.forecast(quote.local, move.price, best.proposal.bundle)
+    count, deal, walk, cuts = source.forecast(quote.local, move.price, best.proposal.bundle)
     forecast = dict(deal=deal, walk=walk, samples=count, source="synthetic")
     if board.clock + 1 == V3_DEPTH:
         # Explicit exit always loses this seller, even with a price hold.
@@ -319,7 +319,13 @@ def bid_forecast(turn: RankedTurn, direct: Decision) -> dict | None:
                 else quote.through == board.clock
             ),
         }
-        if pos.timing and quote.local.remaining == 1 and deal + walk < 1 - REFUSAL_MASS_TOL:
+        # The buyer can be out of turns even on a supplier's first quote.
+        # The explicit refusal assumption converts a share of counters into refusals.
+        if pos.timing:
+            window = pos.timing.get(quote.seller)
+            counter_mass = fsum(mass for mass, _ in cuts) * (1 - window.refusal_bps / BASIS_POINTS_PER_UNIT)
+            if 1 - fsum([deal, walk, counter_mass]) <= REFUSAL_MASS_TOL:
+                return forecast
             refusal = pos.advance(best.proposal, None, declined=True, elapsed=longest)
             next_buy = Negotiator(menu, exit_cost).rank(refusal)[0]
             forecast["if_declined"] = dict(
@@ -339,3 +345,60 @@ def audit_turn(turn: RankedTurn) -> tuple[dict, dict | None]:
         # A stream can select RC2 or a reader. Replay also needs the window that selected it.
         trace["inputs"].update(strategy=turn.strategy, market_history=turn.market.explain()["history"])
     return trace, None
+
+
+def decision_rates(record: dict) -> dict | None:
+    """Reconcile the selected bid's immediate event rates with the cost calculation.
+
+    The existing record stores the nominated model in forecast. Use marginal weights
+    on the chosen seller for a cross-priced Payoff bid, including a rejected read.
+    """
+    model = record.get("forecast")
+    if model is None:
+        return None
+    point = dict(deal=model["deal"], walk=model["walk"], components=[])
+    report = record.get("payoff")
+    if not report or not report["value"]:
+        return point
+    move = record["suggestion"]
+    seller = move["seller"]
+    worlds = report["scenarios"]
+    if not worlds or any(type(w["mass"]) not in (int, float) or not 0 <= w["mass"] <= 1 for w in worlds):
+        raise ValueError("Invalid payoff probability")
+    _same(fsum(w["mass"] for w in worlds), 1)
+    if seller not in worlds[0]["world"]:
+        return point
+    parts = []
+    for name, checks in record["payoff_audit"]["checks"].items():
+        mass = fsum(w["mass"] for w in worlds if w["world"][seller] == name)
+        matches = [
+            d
+            for d in checks
+            if d["seller"] == seller and d["price"] == move["price"] and d["delivery"] == bool(move["terms"])
+        ]
+        if len(matches) != 1 or not 0 <= mass <= 1:
+            raise ValueError("Missing or ambiguous action in payoff audit")
+        row = matches[0]
+        probabilities = [b["probability"] for b in row["branches"]]
+        if any(type(p) not in (int, float) or not 0 <= p <= 1 for p in probabilities):
+            raise ValueError("Invalid branch probability")
+        _same(fsum(probabilities), 1)
+        parts.append(
+            dict(
+                profile=name,
+                weight=mass,
+                deal=fsum(b["probability"] for b in row["branches"] if b["event"] == "accept"),
+                walk=fsum(b["probability"] for b in row["branches"] if b["event"] == "exit"),
+                expected=row["expected"],
+                exits=row["exits"],
+            )
+        )
+    _same(fsum(p["weight"] for p in parts), 1)
+    side = "read" if report["take"] else "safe"
+
+    def weighted(key):
+        return fsum(p["weight"] * p[key] for p in parts)
+
+    _same(weighted("expected"), report["value"][side + "_cost"])
+    _same(weighted("exits"), report["value"][side + "_exits"])
+    return dict(deal=weighted("deal"), walk=weighted("walk"), components=parts)

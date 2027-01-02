@@ -3,8 +3,9 @@
 from __future__ import annotations
 from functools import lru_cache
 import json
-from math import isfinite
+from math import fsum, isfinite
 from pathlib import Path
+from src.config.heuristics import OPT_TOL, V3_DEPTH
 from src.engine.exchange import Limits
 from src.engine.v3 import State
 
@@ -26,6 +27,23 @@ def features(s: State, price: int):
     yield prefix
 
 
+def check_forecast(row, *, terminal: bool) -> None:
+    """Only a seller's final turn can leave mass for a refusal in the original tables."""
+    n, accept, walk, cuts = row
+    if (
+        type(n) is not int
+        or n <= 0
+        or any(
+            type(p) not in (float, int) or not isfinite(p) or not 0 <= p <= 1
+            for p in (accept, walk, *(value for pair in cuts for value in pair))
+        )
+    ):
+        raise ValueError("Invalid forecast")
+    total = fsum([accept, walk, *(mass for mass, _ in cuts)])
+    if total > 1 + OPT_TOL or (not terminal and total < 1 - OPT_TOL):
+        raise ValueError("Invalid forecast probability mass")
+
+
 class Menus:
     """Only store aggregate forecasts. No process-wide cache of customer prices."""
 
@@ -40,7 +58,7 @@ class Menus:
         if not mode:
             return None
         for key in features(state, price):
-            if entry := self.table[mode].get(key):
+            if (entry := self.table[mode].get(key)) is not None:
                 return entry
         return None
 
@@ -53,7 +71,8 @@ class Menus:
                 continue
             price = action.price
             row = self.forecast(state, price, bundle)
-            if row:
+            if row is not None:
+                check_forecast(row, terminal=state.remaining == 1)
                 _, accept, walk, cuts = row
                 counters = tuple(
                     (mass, max(price + 1, state.ask - round((state.ask - price) * cut))) for mass, cut in cuts
@@ -71,16 +90,8 @@ def decode(raw):
     for name, rows in payload["modes"].items():
         group = {}
         for key, n, accept, walk, cuts in rows:
-            vals = [accept, walk] + [v for pair in cuts for v in pair]
-            total = accept + walk + sum(m for m, c in cuts)
-            if (
-                any(not isfinite(x) or not 0 <= x <= 1 for x in vals)
-                or n < 60
-                or total > 1 + 1e-8
-                or key[0] < 2
-                and abs(total - 1) > 1e-8
-                or tuple(key) in group
-            ):
+            check_forecast((n, accept, walk, cuts), terminal=key[0] == V3_DEPTH - 1)
+            if n < 60 or tuple(key) in group:
                 raise ValueError("Invalid forecast")
             group[tuple(key)] = (n, accept, walk, tuple(map(tuple, cuts)))
         table[name] = group

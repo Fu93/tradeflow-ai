@@ -1,0 +1,25 @@
+{
+  "positions": 24,
+  "candidates": {
+    "rc2": 380,
+    "ev": 380,
+    "reader": 380,
+    "adaptive": 380,
+    "stream": 380,
+    "joint": 380,
+    "trust": 380,
+    "payoff": 380
+  },
+  "max_error_cents": 5.820766091346741e-11,
+  "cells": {
+    "base": 3405,
+    "closing": 3547,
+    "reader": 1979,
+    "original": 12,
+    "hold": 1035,
+    "clearance": 1195,
+    "rounded": 1242,
+    "patient": 12,
+    "joint_patient": 983
+  }
+}

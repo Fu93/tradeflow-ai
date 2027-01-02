@@ -6,7 +6,7 @@ from functools import lru_cache
 from hashlib import sha256
 from itertools import product
 import json
-from math import fsum, prod
+from math import fsum, isfinite, prod
 
 from src.config.heuristics import (
     JOINT_MIN,
@@ -139,6 +139,20 @@ def action(p):
 
 def compare(rows, fee):
     """All money is in order minor units. Positive differences favour the proposed read."""
+
+    def nonnegative(x):
+        return type(x) in (int, float) and isfinite(x) and x >= 0
+
+    if not nonnegative(fee):
+        raise ValueError("Invalid exit fee")
+    for row in rows:
+        if (
+            type(row["correct"]) is not bool
+            or not nonnegative(row["mass"])
+            or row["mass"] > 1
+            or any(not nonnegative(row[k]) for k in ("safe_cost", "read_cost", "safe_exits", "read_exits"))
+        ):
+            raise ValueError("Invalid payoff scenario")
     if not rows or abs(fsum(x["mass"] for x in rows) - 1) > OPT_TOL:
         raise ValueError("Missing payoff probability mass")
     for x in rows:

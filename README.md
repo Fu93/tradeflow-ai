@@ -63,7 +63,7 @@ C asks $10. You offer $8. C comes back at $9.60, closing 20% of the gap. The buy
 
 **The reader saved $2.17 and $2.55 per order in two standard-market simulations.** The first estimate is uncertain. Against suppliers who rarely moved, the second batch cost $0.42 more. Both agents used expected value and planned ahead. Only one used the pattern of concessions to estimate the next reply. RC2 remains the default. [Study design](docs/READING_PROTOCOL.md) · [Results](results/reading.json) · [Run the Python loop](research/reading_demo.py)
 
-The review pilot defaults to **RC2**. The following experiments explore when supplier history might justify a different offer.
+**What happens when the read changes the offer?** In a separate check of the Payoff strategy, the model projected $10.69 in savings per changed decision. Replaying both choices on the same simulated order gave **$0.63 on average** across 3,293 changes. The 95% interval ranged from $2.94 more spent to $4.50 saved. Blending supplier profiles improved the immediate acceptance forecast, but the savings remain uncertain. [Check the arithmetic, two batches and limits](docs/DECISION_AUDIT.md)
 
 <details>
 <summary>Explore five experiments on supplier behavior, market shifts and risk</summary>

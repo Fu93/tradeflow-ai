@@ -367,6 +367,12 @@ class Negotiator:
                             later, w = continuation(b, ask, price)
                             amount += prob * later
                             exits += prob * w
+                    # Keep the signed rounding residual in the weighted sum so all weights
+                    # add to one. Only the final exit count can underflow its lower bound.
+                    if exits < -OPT_TOL:
+                        raise ValueError("Negative expected exits")
+                    if exits < 0:
+                        exits = 0.0
                     action = Proposal(Move(name, price, True), b)
                     ranked.append(Decision(action, amount, exits, amount + penalty * exits))
         return self._sorted(ranked)

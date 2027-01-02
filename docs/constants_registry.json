@@ -3578,20 +3578,8 @@
     {
       "file": "src/engine/response_table.py",
       "value": 60,
-      "context": "or n < 60",
+      "context": "if n < 60 or tuple(key) in group:",
       "justification": "Require sixty public training observations for a synthetic response cell."
-    },
-    {
-      "file": "src/engine/response_table.py",
-      "value": 1e-08,
-      "context": "or total > 1 + 1e-8",
-      "justification": "Tolerance for float rounding of the response probability sum."
-    },
-    {
-      "file": "src/engine/response_table.py",
-      "value": 1e-08,
-      "context": "and abs(total - 1) > 1e-8",
-      "justification": "Nonterminal probability mass must sum to one within rounding tolerance."
     },
     {
       "file": "src/engine/selective.py",

@@ -59,8 +59,9 @@ jobs:
         run: |
           python -m ruff check src/pilot research/lab.py tests/test_negotiation_lab.py src/sim/exchange.py
           python -m ruff check scripts/check_architecture.py tests/test_architecture.py tests/test_turn_contract.py
-          python -m ruff check src/engine/{policy,position,trace,payoff,inquiry,joint}.py
-          python -m mypy scripts/check_architecture.py src/pilot research/lab.py src/sim/exchange.py src/engine/{policy,position,trace,payoff,inquiry,joint}.py
+          python -m ruff check research/{decision_audit,tree_audit}.py tests/test_decision_audit.py
+          python -m ruff check src/engine/{policy,position,trace,payoff,inquiry,joint,exchange,response_table}.py
+          python -m mypy scripts/check_architecture.py src/pilot research/lab.py src/sim/exchange.py src/engine/{policy,position,trace,payoff,inquiry,joint,exchange,response_table}.py research/{decision_audit,tree_audit}.py
 
       - name: Ruff frozen legacy surface (F, E9)
         run: python -m ruff check src/legacy --select F,E9
