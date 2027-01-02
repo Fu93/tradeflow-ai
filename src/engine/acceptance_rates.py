@@ -128,6 +128,12 @@ class AcceptancePrices(ClosingMenus):
             return row
         return dict(reason=why, raw=base, deal=base, raw_walk=walk, walk=walk, scale=1)
 
+    def explanation(self, state, price, bundle):
+        raw = super().forecast(state, price, bundle)
+        if raw is None:
+            raise ValueError("Missing baseline forecast")
+        return self.calibrate(state, price, bundle, raw, explain=True)
+
     def forecast(self, state, price, bundle):
         row = super().forecast(state, price, bundle)
         return self.calibrate(state, price, bundle, row) if row else None
@@ -137,6 +143,14 @@ class AcceptanceMenus(JointMenus):
     """Use only completed orders to weight the tables. This order enters the lookup once."""
 
     strategy = "acceptance"
+
+    def __init__(self, history):
+        super().__init__(history)
+
+    def explain(self):
+        return dict(
+            super().explain(), acceptance_table=DIGEST, minimum_support=ACCEPTANCE_MIN, prior_strength=ACCEPTANCE_PRIOR
+        )
 
     def assess(self, seat, state, bundle):
         # The pricing key already contains this supplier's current counter history.

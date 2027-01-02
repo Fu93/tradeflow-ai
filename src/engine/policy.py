@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from src.engine.acceptance_rates import AcceptanceMenus
 from src.engine.calibration import CalibratedAgent, CalibratedMenus
 from src.engine.closing import ClosingMenus
 from src.engine.confidence import ConfidenceMenus
@@ -56,6 +57,7 @@ POLICIES = MappingProxyType(
         "adaptive": Policy(ConfidenceMenus),
         "stream": Policy(history=Window),
         JointMenus.strategy: Policy(history=JointMenus),
+        AcceptanceMenus.strategy: Policy(history=AcceptanceMenus),
         TrustMenus.strategy: Policy(history=TrustMenus),
         PayoffMenus.strategy: Policy(history=PayoffMenus),
         CalibratedMenus.strategy: Policy(history=CalibratedMenus),
@@ -94,6 +96,9 @@ class TurnPlanner:
 
     def __init__(self, exit_cost: float, strategy: str = DEFAULT_STRATEGY, market: History | None = None):
         self.strategy = strategy
+        # A one-off acceptance review starts at the published market prior.
+        if strategy == AcceptanceMenus.strategy and market is None:
+            market = AcceptanceMenus([])
         self.market = market
         self.model = response_model(strategy, market)
         self.agent: Negotiator | PayoffAgent

@@ -7,6 +7,7 @@ from dataclasses import asdict
 from math import fsum, isclose
 
 from src.config.heuristics import BASIS_POINTS_PER_UNIT, OPT_TOL, REFUSAL_MASS_TOL, V3_BID_PERCENT, V3_DEPTH
+from src.engine.acceptance_rates import AcceptancePrices
 from src.engine.closing import ClosingMenus, closing_keys
 from src.engine.exchange import Decision, Negotiator, Position, Proposal, downside_blocked, risk_blocked
 from src.engine.confidence import ConfidenceMenus
@@ -119,6 +120,13 @@ def _explain(
         accepted=local[1] if source == "reading" else round(n * accept),
         walked=local[2] if source == "reading" else round(n * walk),
     )
+    if isinstance(source_model, AcceptancePrices):
+        # Keep the archived RC2 counts above as raw evidence. Use the corrected
+        # rates for every branch, including the one-step continuations.
+        correction = source_model.calibrate(q.local, p.move.price, p.bundle, (n, accept, walk, cuts), explain=True)
+        row["acceptance"] = correction
+        accept, walk = correction["deal"], correction["walk"]
+        cuts = tuple((prob * correction["scale"], cut) for prob, cut in cuts)
     branches = []
 
     # Distinguish refusal from withdrawal, including when the original quote survives.

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from html import escape
 
 from src.engine.trace import decision_rates
-from src.config.heuristics import CALIBRATION_MIN, CALIBRATION_SEEDS
+from src.config.heuristics import ACCEPTANCE_MIN, CALIBRATION_MIN, CALIBRATION_SEEDS
 
 
 JOINT_LABELS = {
@@ -225,6 +225,35 @@ def confidence_note(info):
     return note
 
 
+def acceptance_note(info):
+    """Explain why a bid's probability moved, without presenting a weighted count as actual deals."""
+    if info["reason"] != "matched":
+        why = {
+            "certain": "基準表缺乏未成交的樣本，無法拆分各種未成交結果",
+            "refusal": "本單有明確拒絕，超出校準表的範圍",
+            "sparse": f"同類模擬的加權樣本不足 {ACCEPTANCE_MIN}",
+        }[info["reason"]]
+        return f"<p>{why}，沿用 RC2 的成交機率 {info['raw']:.1%}。</p>"
+    rows = "".join(
+        f"<tr><td>{label}</td><td>{w:.2%}</td><td>{n:,}</td><td>{wins:,}</td></tr>"
+        for label, w, (n, wins) in zip(JOINT_LABELS.values(), info["weights"], info["counts"], strict=True)
+    )
+    return (
+        f"<p>當場成交機率從 RC2 的 {info['raw']:.1%} 調整為 <strong>{info['deal']:.1%}</strong>。"
+        f"退出機率由 {info['raw_walk']:.1%} 調整為 {info['walk']:.1%}。</p>"
+        "<details><summary>逐步核算成交機率</summary>"
+        "<p>下表的權重只看已完成的訂單。本單還價用來找相似情況，重出同價和加價分開比。</p>"
+        "<div style='overflow:auto'><table><thead><tr><th>打法</th><th>權重</th>"
+        f"<th>出價數</th><th>成交數</th></tr></thead><tbody>{rows}</tbody></table></div>"
+        f"<p>各權重先除以最大權重，再乘上對應的模擬次數。加權後約有 {info['support']:,.2f} 次出價，"
+        f"{info['deals']:,.2f} 次成交。保留相當於 {info['prior']} 次出價的 RC2 估計。</p>"
+        f"<p>（{info['deals']:,.2f} ＋ {info['prior']} × {info['raw']:.2%}）÷ "
+        f"（{info['support']:,.2f} ＋ {info['prior']}）≈ {info['deal']:.2%}。</p>"
+        f"<p>未成交各種結果的機率都乘上 {info['scale']:.4f}，保留它們之間的比例。"
+        f"比對位置 {escape(str(info['key']))}，略過 {info['level']} 層。</p></details>"
+    )
+
+
 def calibration_note(check, money):
     phase, move, styles = check["group"].split("/")
     label = {
@@ -414,9 +443,11 @@ def audit_panel(audit):
                 f"{1 - w:.1%} × {pool[1] / pool[0]:.1%} ≈ {row['accept_rate']:.1%}。"
                 f"退出率同法計算，約 {row['walk_rate']:.1%}。分組 {escape(str(row['key']))}</p>"
             )
+        if "acceptance" in row:
+            html += acceptance_note(row["acceptance"])
         if "profile" in row:
             html += f"<p>本輪試算採用 {JOINT_LABELS[row['profile']]}。</p>"
-        if "supplier_read" in row:
+        if "supplier_read" in row and "acceptance" not in row:
             html += supplier_note(row["supplier_read"])
         if "confidence" in row:
             html += confidence_note(row["confidence"])
@@ -552,6 +583,8 @@ def render(data):
     if forecast:
         note = f"""<p>模型預測接受率 {forecast["deal"]:.1%}，退出率 {forecast["walk"]:.1%}。
         估算依據為 {forecast["samples"]:,} 筆相似的模擬出價。</p>"""
+        if "acceptance" in d:
+            note = acceptance_note(d["acceptance"])
         if timing and any(w.get("late_bps") for w in timing["windows"]):
             note += "<p>以下備援比較採最長等待時間。期望成本則按各種等待時間的機率加權。</p>"
         if risk := forecast.get("last_bid"):
@@ -604,6 +637,24 @@ def render(data):
         if d["strategy"] in ("joint", "trust"):
             strategy = "市場與個別供應商"
             note += joint_note(d["market"])
+        if d["strategy"] == "acceptance":
+            strategy = "成交機率校準"
+            market = d["market"]
+            note += (
+                f"<p>最近 {len(market['history'])} 張訂單中有 {market['n']} 次可用的首輪回覆。"
+                "每次出價和下一輪試算都重新估計。若樣本不足就沿用 RC2。</p>"
+                "<details><summary>市場與個別權重怎麼來？</summary>"
+                f"<p>權重依序代表{'、'.join(JOINT_LABELS[k] for k in market['profiles'])}。"
+                f"起始比重 {weights(market['prior'])}，每張訂單先朝起點回調，市場回調 {market['reset']:.1%}，"
+                f"個別供應商回調 {market['local_reset']:.1%}。再用觀察到的回覆更新。</p>"
+                f"<p>整體市場權重 {weights(market['population'])}。</p>"
+            )
+            for seat, info in market["suppliers"].items():
+                note += (
+                    f"<p>{escape(seat)} 的個別權重 {weights(info['local'])}，"
+                    f"個別占 {info['weight']:.1%}，其餘參考市場。合併後為 {weights(info['combined'])}。</p>"
+                )
+            note += "</details>"
         if d["strategy"] == "stream":
             strategy = "市場變化試算"
             note += market_note(d["market"])
@@ -620,11 +671,11 @@ def render(data):
                 )
             empty = (
                 "尚未回覆，參考市場和已確認的往來紀錄。"
-                if d["strategy"] in ("joint", "trust", "payoff", "calibrated")
+                if d["strategy"] in ("joint", "trust", "payoff", "calibrated", "acceptance")
                 else "還沒有回覆，先參考整體樣本。"
             )
             note += f"<p><strong>{escape(seat)}</strong>　" + (" → ".join(moves) or empty) + "</p>"
-        if d["strategy"] in ("joint", "trust", "payoff", "calibrated"):
+        if d["strategy"] in ("joint", "trust", "payoff", "calibrated", "acceptance"):
             note += "<p>本單確認後才會更新跨單紀錄。推演中的還價只用來比較方案。</p>"
         elif d["strategy"] == "stream":
             note += "<p>前面訂單的首輪回覆用來選模型，本單的讓價紀錄用來估計下一步。</p>"

@@ -87,7 +87,7 @@ def verify(record: dict) -> int:
         pos, Order(**inputs["order"]), inputs["exit_per_unit"], record["currency"], strategy=strategy, market=market
     )
     # Extra desk/journal metadata is allowed. Policy evidence must match in both directions.
-    evidence = {"strategy", "profiles", "market", "confidence", "payoff", "payoff_audit"}
+    evidence = {"strategy", "profiles", "market", "confidence", "payoff", "payoff_audit", "acceptance"}
     if evidence.intersection(record) != evidence.intersection(reference):
         raise ValueError("Decision evidence mismatch")
     if not reference.keys() <= record.keys() or not same({k: record[k] for k in reference}, reference):

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from src.engine.acceptance_rates import AcceptanceMenus
 from src.engine.confidence import ConfidenceMenus
 from src.engine.exchange import Position
 from src.engine.joint import JointMenus
@@ -26,6 +27,14 @@ def _evidence(turn: RankedTurn, *, quick=False) -> dict:
         data.update(strategy=turn.strategy, profiles={q.seller: profile(q.local) for q in turn.pos.board.quotes})
     if isinstance(turn.menu, ConfidenceMenus):
         data["confidence"] = confidence_for(turn.menu, turn.pos, turn.ranked[0].proposal)
+    if isinstance(turn.menu, AcceptanceMenus):
+        action = turn.ranked[0].proposal
+        if action.move.bid:
+            q = turn.pos.board.check(action.move)
+            if q is None:
+                raise ValueError("Missing bid target")
+            model = turn.menu.for_seller(q.seller, q.local, action.bundle)
+            data["acceptance"] = model.explanation(q.local, action.move.price, action.bundle)
     if turn.payoff:
         data["payoff"] = deepcopy(turn.payoff.last)
     if isinstance(turn.market, JointMenus):

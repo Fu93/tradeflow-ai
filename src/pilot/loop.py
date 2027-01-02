@@ -9,6 +9,7 @@ from src.config.heuristics import DRIFT_WINDOW
 from src.engine.joint import JointMenus, observe
 from src.engine.trust import TrustMenus
 from src.engine.payoff import PayoffMenus
+from src.engine.acceptance_rates import AcceptanceMenus
 from src.engine.calibration import CalibratedMenus
 from src.engine.exchange import Proposal
 from src.engine.packages import natural
@@ -225,3 +226,9 @@ class CalibratedSession(SupplierSession):
     """Use paired outcomes to check the cost and risk of changing each offer."""
 
     model_type = CalibratedMenus
+
+
+class AcceptanceSession(SupplierSession):
+    """Apply public acceptance corrections at the current and projected offers."""
+
+    model_type = AcceptanceMenus

@@ -9,6 +9,7 @@ from src.engine.drift import Window
 from src.engine.exchange import Negotiator
 from src.engine.joint import JointMenus
 from src.engine.payoff import PayoffMenus
+from src.engine.acceptance_rates import AcceptanceMenus
 from src.engine.calibration import CalibratedMenus
 from src.engine.policy import POLICIES, TurnPlanner, policy_for
 from src.engine.trust import TrustMenus
@@ -20,6 +21,8 @@ from tests.test_drift import bid, order
 
 def history(strategy):
     signal = ("price", 20, "split")
+    if strategy == "acceptance":
+        return AcceptanceMenus([("A", signal), ("C", signal)] * 4)
     if strategy == "stream":
         return Window((signal,) * 8)
     if strategy in ("joint", "trust", "payoff", "calibrated"):
