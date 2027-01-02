@@ -9,6 +9,9 @@ from src.engine.response_table import PATH, Menus, load
 def closing_keys(state, price):
     (bid, first), (again, last) = state.history
     gap = round(100 * (last - price) / last)
+    if state.declines:
+        yield (gap,)
+        return
     width = state.opening - bid
     split = abs(2 * first - state.opening - bid) <= 1
     cut = 10 * (state.opening - first) // width

@@ -494,7 +494,8 @@ def recompute(store: DeskStore, deal_id: str) -> dict[str, Any]:
         store.set_belief(row["id"], mean, std)
 
     active = []
-    if unconfirmed == 0:
+    agreed = any(item["outcome"] == "agreed" for rows in outcomes_by.values() for item in rows)
+    if unconfirmed == 0 and not agreed:
         active = [
             row for row in suppliers
             if row["id"] in quoting and decision_events(row["id"])
@@ -762,8 +763,10 @@ def recompute(store: DeskStore, deal_id: str) -> dict[str, Any]:
         card.pop("decision_inputs", None)
 
     mc = None
-    stop = False
+    stop = agreed
     stop_reason = "no accepted quotes yet" if not choices else "one offer per supplier; no Monte Carlo"
+    if agreed:
+        stop_reason = "order already agreed"
 
     elapsed_ms = int(round((time.perf_counter() - started) * 1000))
 

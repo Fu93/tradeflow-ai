@@ -152,11 +152,65 @@ def test_buyer_brief_compares_the_first_two_quotes_offline():
             assert "$4.47" in page.inner_text("#difference")
             assert page.locator(".win").get_attribute("id") == "a"
             page.click("#reset")
+            page.click("details summary")
             assert "$842.96" in page.inner_text("#formula")
+            assert page.inner_text("#saved") == "$1,158.48"
+            assert page.inner_text("#extra") == "$1,138.83"
+            assert page.locator("#gainBar").bounding_box()["width"] > page.locator("#lossBar").bounding_box()["width"]
             assert "$0.25" in page.inner_text("#advice")
             page.locator("#wins").press("ArrowLeft")
             assert "$845.22" in page.inner_text("#formula")
             assert "$2.01" in page.inner_text("#advice")
+            assert page.inner_text("#saved") == "$1,142.39"
+            assert page.inner_text("#extra") == "$1,301.52"
+            assert page.locator("#gainBar").bounding_box()["width"] < page.locator("#lossBar").bounding_box()["width"]
+            assert page.evaluate("document.body.scrollWidth <= innerWidth")
+            page.select_option("#hold", "confirmed")
+            assert "$845.22" in page.inner_text("#formula")
+            page.select_option("#wait", "0")
+            assert "$0.00" in page.inner_text("#extra")
+            assert "A, B, C" in page.inner_text("#fallback")
+            page.locator("#wins").press("ArrowRight")
+            assert "$828.55" in page.inner_text("#formula")
+            assert "$14.66" in page.inner_text("#advice")
+            page.locator("#wins").press("Home")
+            assert page.locator("#gainBar").bounding_box()["width"] == 0
+            page.select_option("#hold", "unknown")
+            assert "A, C" in page.inner_text("#fallback")
+            assert "$162.69" in page.inner_text("#advice")
+            assert page.evaluate("document.body.scrollWidth <= innerWidth")
+            page.click("details summary")
             page.click("#restore")
             page.click("#language")
         browser.close()
+
+
+@pytest.mark.parametrize("language", ["zh-TW", "en"])
+def test_buyer_journey_diagram_matches_negotiation(language):
+    from xml.etree import ElementTree
+
+    diagram = Path(f"docs/diagrams/negotiation-{language}.svg")
+    root = ElementTree.parse(diagram).getroot()
+    content = " ".join(t.text or "" for t in root.iter("{http://www.w3.org/2000/svg}text"))
+    for concept in ("Simulation", "Probability", "Decision Tree", "Expected Value"):
+        assert concept in content
+    if language == "zh-TW":
+        for concept in ("模擬運算", "機率估計", "決策樹", "期望值"):
+            assert concept in content
+
+    nodes = build(*EXAMPLES[0])["nodes"]
+    node = nodes[0]
+    for _ in range(2):
+        bid = node["actions"][node["pick"]]
+        assert bid["outcome"] == "counter"
+        assert f"${bid['price'] / 100:.2f}" in content
+        assert f"${bid['reply'] / 100:.2f}" in content
+        node = nodes[bid["next"]]
+    bid = node["actions"][node["pick"]]
+    assert bid["outcome"] == "deal"
+    now = min(q["total"] for q in node["quotes"])
+    backup = min(q["total"] for q in node["quotes"] if q["through"] > node["clock"])
+    for amount in (bid["price"], bid["total"], now, backup, bid["expected"], now - bid["expected"], backup - now):
+        assert f"${amount / 100:,.2f}" in content
+    for chance in (bid["deal"], 1 - bid["deal"]):
+        assert f"{chance:.1%}" in content

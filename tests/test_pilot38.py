@@ -127,7 +127,7 @@ def test_reject_unsafe_input(sample, field):
     elif field == "anchor_pending":
         snap["anchor_pending"] = True
     elif field == "stale":
-        plan["offers"]["A"]["expires_at"] = t
+        plan["offers"]["A"]["expires_at"] = 0
     elif field == "origin":
         c["origin"] = "fixture"
     elif field == "offer":
@@ -151,7 +151,7 @@ def test_reject_unsafe_input(sample, field):
     elif field == "quantity":
         plan["order"]["quantity"] = True
     elif field == "late":
-        plan["order"]["latest_days"] = 20
+        plan["order"]["latest_days"] = 16
     elif field == "bool":
         plan["clock"] = True
     with pytest.raises(ValueError):
@@ -171,7 +171,8 @@ def test_terms_remain_locked_and_clock_expires(sample):
         review(*sample)
     plan["locked_delivery"] = []
     plan["offers"]["A"]["expires_at"] = t + 3602
-    assert review(*sample)["valid_until_exclusive"] == t + 3
+    # Exactly at expiry the quote is unavailable, even on a forecast branch.
+    assert review(*sample)["valid_until_exclusive"] == t + 2
     plan["clock"] = 3
     assert review(*sample)["forecast"] is None
 

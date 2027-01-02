@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1500" viewBox="0 0 1320 1500" role="img" aria-labelledby="title desc" xml:lang="zh-TW" font-family="Arial, Liberation Sans, Noto Sans CJK TC, PingFang TC, Microsoft JhengHei, sans-serif">
+<title id="title">TradeFlow AI｜從買方需求到成交</title><desc id="desc">買方採購 100 件。TradeFlow 使用事先模擬的談判紀錄估計成交機率，透過決策樹比較可能結果，再用期望值比較總成本。買方決定出價，模擬供應商接受，整單成本為 827.12 美元。</desc>
+<rect x="0" y="0" width="1320" height="1500" rx="0" fill="#F4F8F7" stroke="none" stroke-width="2"/>
+<g id="masthead">
+<path d="M46 46H83L72 35M88 66H51L62 77" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/>
+<text x="109" y="70" font-size="39" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="-1.1">TradeFlow AI</text>
+<path d="M382 34L382 78" fill="none" stroke="#CADBD9" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<text x="408" y="69" font-size="36" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">從買方需求到成交</text>
+<text x="1273" y="65" font-size="21" font-weight="700" fill="#007866" text-anchor="end" letter-spacing="0">模擬採購  /  美元</text>
+</g>
+<g id="journey">
+<path d="M65 169V1321" fill="none" stroke="#A1C9BF" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<circle cx="65" cy="169" r="33" fill="#F4F8F7"/>
+<circle cx="65" cy="169" r="26" fill="#007866"/>
+<text x="65" y="178" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0">01</text>
+<circle cx="65" cy="440" r="33" fill="#F4F8F7"/>
+<circle cx="65" cy="440" r="26" fill="#007866"/>
+<text x="65" y="449" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0">02</text>
+<circle cx="65" cy="737" r="33" fill="#F4F8F7"/>
+<circle cx="65" cy="737" r="26" fill="#007866"/>
+<text x="65" y="746" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0">03</text>
+<circle cx="65" cy="1117" r="33" fill="#F4F8F7"/>
+<circle cx="65" cy="1117" r="26" fill="#007866"/>
+<text x="65" y="1126" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0">04</text>
+<circle cx="65" cy="1337" r="33" fill="#F4F8F7"/>
+<circle cx="65" cy="1337" r="26" fill="#007866"/>
+<text x="65" y="1346" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0">05</text>
+</g>
+<g id="purchase-request">
+<rect x="122" y="114" width="1156" height="245" rx="22" fill="#FFFFFF" stroke="#CADBD9" stroke-width="2"/>
+<g transform="translate(156 143) scale(1.7083333333333333)" fill="none" stroke="#007866" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="17" rx="2"/><rect x="9" y="2" width="6" height="5" rx="1.5" fill="#E0F5ED"/><path d="M8 12l1.4 1.5L12 10.7M14 12h2m-8 5h8"/></g>
+<text x="216" y="177" font-size="34" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">你要買 100 件商品</text>
+<text x="1241" y="176" font-size="27" font-weight="700" fill="#007866" text-anchor="end" letter-spacing="0">希望 21 天內收到　｜　現金預算 $1,320</text>
+<path d="M157 202L1241 202" fill="none" stroke="#CADBD9" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<text x="157" y="244" font-size="26" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">供應商 B 每件開價 $9.50。你願意把交期從第 10 天放寬到第 17 天，爭取折扣。</text>
+<rect x="157" y="271" width="527" height="60" rx="13" fill="#EAF3F0" stroke="none" stroke-width="2"/>
+<text x="178" y="310" font-size="23" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">第 1 輪</text>
+<text x="289" y="310" font-size="25" font-weight="400" fill="#102F39" text-anchor="start" letter-spacing="0">你出 $7.12</text>
+<path d="M453 301h42" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(500 301) rotate(0)" fill="#007866"/>
+<text x="527" y="310" font-size="25" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">B 回 $8.85</text>
+<rect x="714" y="271" width="527" height="60" rx="13" fill="#EAF3F0" stroke="none" stroke-width="2"/>
+<text x="735" y="310" font-size="23" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">第 2 輪</text>
+<text x="846" y="310" font-size="25" font-weight="400" fill="#102F39" text-anchor="start" letter-spacing="0">你出 $7.52</text>
+<path d="M1010 301h42" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="3"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(1057 301) rotate(0)" fill="#007866"/>
+<text x="1084" y="310" font-size="25" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">B 回 $7.99</text>
+</g>
+<g id="simulation">
+<rect x="122" y="387" width="540" height="269" rx="22" fill="#FFFFFF" stroke="#CADBD9" stroke-width="2"/>
+<text x="157" y="453" font-size="33" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">模擬運算</text>
+<text x="309" y="452" font-size="24" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">Simulation</text>
+<text x="157" y="506" font-size="26" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">系統事先模擬各類供應商，</text>
+<text x="157" y="545" font-size="26" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">測試不同出價和交期的組合，</text>
+<text x="157" y="584" font-size="26" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">將出價與對方的回應整理成表，</text>
+<text x="157" y="623" font-size="26" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">讓系統每輪都能查找相似案例。</text>
+</g>
+<g id="probability">
+<rect x="720" y="387" width="558" height="269" rx="22" fill="#FFFFFF" stroke="#CADBD9" stroke-width="2"/>
+<path d="M662 521H704" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="4"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(711 521) rotate(0)" fill="#007866"/>
+<text x="754" y="453" font-size="33" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">機率估計</text>
+<text x="906" y="452" font-size="24" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">Probability</text>
+<text x="754" y="506" font-size="26" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">依價差和讓步紀錄，估計對方接受、</text>
+<text x="754" y="545" font-size="26" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">還價或退出的機率。若你出 $7.83，</text>
+<text x="754" y="595" font-size="25" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">79 筆相似模擬中有 72 筆成交</text>
+<rect x="754" y="615" width="378" height="14" rx="7" fill="#F1CC97" stroke="none" stroke-width="2"/>
+<rect x="754" y="615" width="345" height="14" rx="7" fill="#007866" stroke="none" stroke-width="2"/>
+<text x="1241" y="632" font-size="29" font-weight="700" fill="#007866" text-anchor="end" letter-spacing="0">91.1%</text>
+</g>
+<g id="decision-tree">
+<rect x="122" y="684" width="1156" height="353" rx="22" fill="#FFFFFF" stroke="#CADBD9" stroke-width="2"/>
+<text x="157" y="745" font-size="33" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">決策樹</text>
+<text x="276" y="744" font-size="24" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">Decision Tree</text>
+<text x="157" y="790" font-size="26" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">本例假設等到回覆時 B、C 已到期。若提早回覆且保留原價，就仍能向 B 買。</text>
+<path d="M375 919H410V858H444" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(448 858) rotate(0)" fill="#007866"/>
+<path d="M410 919V946H444" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(448 946) rotate(0)" fill="#007866"/>
+<path d="M753 858H831" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(836 858) rotate(0)" fill="#007866"/>
+<path d="M753 946H789V928H831" fill="none" stroke="#007866" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(836 928) rotate(0)" fill="#007866"/>
+<path d="M789 946V997H831" fill="none" stroke="#BA701F" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.5"/>
+<path d="M-15 -9 1 0 -15 9 Z" transform="translate(836 997) rotate(0)" fill="#BA701F"/>
+<circle cx="410" cy="919" r="5.5" fill="#007866"/>
+<circle cx="789" cy="946" r="5.5" fill="#BA701F"/>
+<rect x="157" y="872" width="218" height="94" rx="17" fill="#103843" stroke="none" stroke-width="2"/>
+<text x="266" y="929" font-size="28" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0">最後怎麼選？</text>
+<rect x="457" y="829" width="296" height="58" rx="13" fill="#E9F0F2" stroke="none" stroke-width="2"/>
+<text x="605" y="867" font-size="26" font-weight="700" fill="#102F39" text-anchor="middle" letter-spacing="0">接受現價 $7.99</text>
+<rect x="457" y="917" width="296" height="58" rx="13" fill="#E0F5ED" stroke="none" stroke-width="2"/>
+<text x="605" y="955" font-size="26" font-weight="700" fill="#007866" text-anchor="middle" letter-spacing="0">再出價 $7.83</text>
+<rect x="847" y="831" width="395" height="54" rx="12" fill="#E9F0F2" stroke="none" stroke-width="2"/>
+<text x="865" y="867" font-size="22" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">直接向 B 購買</text>
+<text x="1222" y="867" font-size="26" font-weight="700" fill="#102F39" text-anchor="end" letter-spacing="0">$843.21</text>
+<rect x="847" y="901" width="395" height="54" rx="12" fill="#E0F5ED" stroke="none" stroke-width="2"/>
+<text x="865" y="937" font-size="22" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">91.1%　B 接受</text>
+<text x="1222" y="937" font-size="26" font-weight="700" fill="#007866" text-anchor="end" letter-spacing="0">$827.12</text>
+<rect x="847" y="970" width="395" height="54" rx="12" fill="#FFF2DB" stroke="none" stroke-width="2"/>
+<text x="865" y="1006" font-size="22" font-weight="700" fill="#914A0D" text-anchor="start" letter-spacing="0">8.9%　改向 A 買</text>
+<text x="1222" y="1006" font-size="26" font-weight="700" fill="#914A0D" text-anchor="end" letter-spacing="0">$1,005.90</text>
+</g>
+<g id="expected-value">
+<rect x="122" y="1065" width="1156" height="193" rx="22" fill="#FFFFFF" stroke="#CADBD9" stroke-width="2"/>
+<text x="157" y="1127" font-size="33" font-weight="700" fill="#102F39" text-anchor="start" letter-spacing="0">期望值</text>
+<text x="276" y="1126" font-size="24" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">Expected Value</text>
+<text x="157" y="1172" font-size="26" font-weight="400" fill="#3D5962" text-anchor="start" letter-spacing="0">把每種結果的成本乘上發生機率，再加總，就能比較兩個選擇的平均成本。</text>
+<text x="157" y="1227" font-size="32" font-weight="700" fill="#007866" text-anchor="start" letter-spacing="0">(72 × $827.12 + 7 × $1,005.90) ÷ 79 ≈ $842.96</text>
+<text x="1240" y="1225" font-size="26" font-weight="700" fill="#007866" text-anchor="end" letter-spacing="0">比現在買平均省 $0.25</text>
+</g>
+<g id="buyer-decision-and-result">
+<rect x="122" y="1286" width="1156" height="180" rx="22" fill="#103843" stroke="none" stroke-width="2"/>
+<g transform="translate(156 1316) scale(1.8333333333333333)" fill="none" stroke="#85E6C8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7.5" r="4"/><path d="M2 20v-1a7 6 0 0 1 11-5M15 17l2.2 2.2L22 14"/></g>
+<text x="215" y="1351" font-size="31" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0">你決定出價 $7.83，B 接受了</text>
+<text x="157" y="1401" font-size="25" font-weight="400" fill="#D1E8E8" text-anchor="start" letter-spacing="0">這次等到原價過期，改買會多付 $162.69。</text>
+<text x="157" y="1437" font-size="25" font-weight="400" fill="#D1E8E8" text-anchor="start" letter-spacing="0">你確認能承擔這個風險，才向 B 出價。</text>
+<path d="M811 1316V1436" fill="none" stroke="#417078" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+<text x="1044" y="1335" font-size="24" font-weight="700" fill="#D1E8E8" text-anchor="middle" letter-spacing="0">這筆模擬訂單的總成本</text>
+<text x="1044" y="1398" font-size="61" font-weight="700" fill="#85E6C8" text-anchor="middle" letter-spacing="0">$827.12</text>
+<text x="1044" y="1437" font-size="23" font-weight="400" fill="#D1E8E8" text-anchor="middle" letter-spacing="0">100 件  ·  約定第 17 天交貨</text>
+</g>
+</svg>

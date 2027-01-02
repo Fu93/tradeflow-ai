@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TradeFlow ｜ 什麼時候值得相信讀牌？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#15394a;background:#f5f7f5;font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:910px;margin:auto;padding:28px 5%}
+header{color:white;background:#102f42;border-top:5px solid #1fccac}
+header p{color:#d0e6ee;margin:6px 0}small{font-size:.88rem;letter-spacing:.06em;font-weight:bold}
+header small{color:#7ce5cc}h1,h2{margin:6px 0;line-height:1.4}h1{font-size:clamp(1.55rem,4vw,2.3rem)}
+h2{font-size:1.35rem}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+button{background:white;border:1px solid #b6c9cf;color:#15394a;font:inherit;
+font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#056859;color:white;border-color:#056859}
+article,details{border:1px solid #cfdddf;border-radius:12px;background:white;padding:18px}
+article{border-top:4px solid #7997aa}article p{margin:4px 0}hr{border:0;border-bottom:1px solid #dce4e4;margin:12px 0}
+article:first-child{border-top-color:#058573}article:first-child h2,article:first-child small{color:#006354}
+b{float:right}.note{background:#e0f2eb;border-left:4px solid #097765;padding:14px 17px}
+details{overflow-wrap:anywhere;margin-top:12px}details details{padding:10px}
+summary{cursor:pointer;font-weight:bold}footer{margin:26px 0 8px;border-top:1px solid #c6d6d6;padding-top:16px}
+footer p{margin:8px 0}.trace h2{margin-top:16px}
+@media(max-width:610px){.grid{grid-template-columns:1fr}button{font-size:.95rem;padding:8px 11px}details{padding:12px}}
+</style>
+<header><div><small>TRADEFLOW　/　採購決策實驗</small>
+<h1>什麼時候值得相信讀牌？</h1>
+<p>要買 100 件，預算 1,250 美元。A 開 9.40，但最少要買 120 件。B 從 10.20 降到 9.76。C 原本開 10 元。還能出價一次。</p>
+</div></header>
+<main><h2>選擇 C 的回覆</h2>預設我方出 8 元，對方立刻回覆。C 的報價還有 5 分鐘有效。
+<nav aria-label="供應商回覆"><!--buttons--></nav>
+<div id="results" aria-live="polite"><!--views--></div>
+<footer><h2>怎麼知道自己有沒有看走眼？</h2>
+<p>拿另一批模擬案例，讓兩種方法猜同一筆出價的結果。對成交、退出、還價和到期四種結果，各自用預測機率減去實際值（發生為 1，其餘為 0），平方後相加。猜得越準，分數越低。</p>
+<p>每個出價都會重新檢查。模擬市場的平均表現無法保證單一供應商也如此。此頁用 Python 預先運算並重新核對，金額為美元，沒有連線或下單功能。</p></footer></main>
+<script>
+const buttons=[...document.querySelectorAll('nav button')], views=[...document.querySelectorAll('#results>section')];
+buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+  views.forEach((v,j)=>v.hidden=j!==i);
+}));
+</script>
+</html>

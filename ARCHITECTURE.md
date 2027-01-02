@@ -1,37 +1,100 @@
-# How TradeFlow makes a recommendation
+# How TradeFlow makes a buying decision
 
-A buyer asks for 100 units by day 21. One supplier can deliver on day 10. Could the buyer give that supplier an extra week to get a lower price?
+[繁體中文](docs/ARCHITECTURE.zh-TW.md) · [Buyer example](README.md) · [Inspect the sample record](results/core_v38_demo.json)
+
+**Each confirmed reply creates a new decision.** The short recommendation and its full explanation use the same ranking. A reviewer can independently reproduce the calculation from the recorded inputs.
+
+## Follow an order
+
+In the [pilot example](data/eval/core_v38_demo.json), you need 100 units by day 18 with a $1,250 budget. Buying from B today costs $990.00. Would you try $8.50 per unit with C?
+
+| What the buyer sees | How the number was obtained |
+|---|---|
+| $851.96 if C accepts | $850 for goods plus $1.96 for paying seven days before delivery |
+| 43.5% estimated acceptance | 34,764 acceptances in 80,000 comparable simulated responses |
+| $930.01 expected spend | Weight acceptance, counters and fallback purchases by their probabilities |
+| $939.26 ranking score | Add the buyer's charge for the risk of losing a supplier. The engine rounds after summing. |
+| Bid with C, subject to review | The score is below the $990.00 immediate purchase. Confirm early payment and quote validity first. |
+
+The $59.99 difference in expected spend is a forecast. The actual saving becomes measurable after the buyer records the outcome. The [interactive lab](docs/demo/negotiation.html) uses a different example with a 21-day target.
 
 ```mermaid
 flowchart TD
-    Needs["Buyer sets quantity, budget and delivery target"] --> Compare["Compare the full cost of each offer"]
-    Compare --> Trade["Check possible bids and changes to delivery"]
-    Trade --> Review["Show the buyer the cost and risk of each choice"]
-    Review -->|Buy now| Buy["Buyer approves the purchase separately"]
-    Review -->|Keep negotiating| Reply["Supplier replies or a quote expires"]
-    Reply --> Compare
+    B["Buyer specifies volume, budget, deadlines and permitted trades"] --> I["Validate confirmed quotes, fees and expiry times"]
+    I --> C["List affordable purchases, bids and fallback options"]
+    S["Offline simulation of supplier responses"] --> T["Frozen response tables"]
+    T --> P["Estimate probabilities for each bid"]
+    C --> P
+    P --> D["Decision tree for acceptance, counter, refusal and exit"]
+    D --> E["Expected cost plus the buyer's risk charge"]
+    E --> R["One ranking for this turn"]
+    R --> Q["Quick recommendation"]
+    R --> A["Cost breakdown and decision record"]
+    A -.-> V["Recompute from public inputs"]
+    Q --> H{"Buyer decides"}
+    A --> H
+    H -->|Bid| F["Record the actual bid, reply and elapsed time"]
+    F -->|Still negotiating| C
+    H -->|Buy or stop| O["Record the outcome separately"]
+    F -->|Deal| O
 ```
 
-The buyer can try this flow with [simulated suppliers](docs/demo/negotiation.html). In the [review pilot](docs/CORE_V38.md), TradeFlow reads confirmed quotes and prepares a recommendation. The buyer handles supplier contact and purchasing separately.
+A counter consumes a turn even when the supplier replies immediately. After a refusal, the old price remains available only with a confirmed hold and time left. An exit removes that supplier. A changed mandate, supplier list or validity agreement requires a fresh snapshot. The recommendation itself can expire **before** a quote if waiting would change the available alternatives.
 
-## Start with Core v3
+## Where the system boundaries are
 
-The [negotiation lab](docs/NEGOTIATION_LAB.md) and [review pilot](docs/CORE_V38.md) share a constrained policy. Each buyer decision depends on a public position. The simulator keeps seller floors and future replies private.
+| Area | Owns | Boundary |
+|---|---|---|
+| [Purchasing desk v2](src/desk/) | Message intake, confirmation, live state, approval and dispatch checks | Its own [offer calculation](src/engine/decision.py) and [send gate](src/desk/verify.py) remain separate from Core v3. |
+| [Core v3 pilot](src/pilot/) | Single reviews and the in-memory negotiation loop | Reads confirmed desk snapshots in SQLite read-only mode. The CLI saves reviews and outcomes in a separate [journal](src/pilot/journal.py). A recommendation grants no authority to send or buy. |
+| [Core v3 engine](src/engine/policy.py) | Allowed actions, forecasts, ranking and branch costs | Consumes public terms, permitted history and [model files](models/). The planner cannot see a simulated supplier's private limits. |
+| [Offline lab](research/lab.py) and [studies](research/) | Hidden seller behavior, scenario design and evaluation | The simulator resolves actions. The lab runs the RC2 planner before observing the response and exports precomputed branches for the browser. |
+| [Legacy v1](src/legacy/) | Earlier solvers and compatibility imports | Existing callers keep their import paths. The [web app](src/app/main.py) hosts desk and legacy routes. |
 
-```mermaid
-flowchart LR
-    Desk[Confirmed desk snapshot] -->|read only| Pilot[Local review adapter]
-    Pilot --> Position[Public quotes and mandates]
-    Arena[Simulated market] -->|public data| Position
-    Position --> Policy[Contract checks and bid ranking]
-    Policy -->|proposal| Arena
-    Policy -->|recommendation| Review[Buyer review and local journal]
-    Arena -->|resolved branches| Lab[Offline negotiation lab]
+## Follow the code
+
+1. **Check the buyer's authority.** [Snapshot reader](src/pilot/confirmed.py) → [quote reconciliation](src/pilot/mandate.py) → [timing and authorization](src/pilot/intake.py). [Position construction](src/engine/position.py) restores the same contract catalog for live review and replay.
+2. **Rank one turn.** [One-off review](src/pilot/review.py), [QuoteLoop](src/pilot/loop.py) and the lab use [TurnPlanner](src/engine/policy.py). It selects the forecast source and produces a `RankedTurn`. The [search](src/engine/exchange.py) compares legal actions and looks ahead one further buyer decision. The [clock](src/engine/timing.py) tracks elapsed seconds separately from the turn count.
+3. **Show the evidence.** [Report views](src/pilot/report.py) use that ranking. The [trace](src/engine/trace.py) reconstructs hypothetical continuations, checks branch totals and records excluded bids. [Replay](src/pilot/verify.py) starts a fresh calculation from the public record. It checks the math. Source authenticity and real-world calibration need separate evidence.
+4. **Take the next step.** The caller supplies the authorized bid and confirmed reply to `receive()`. An active order gets a new ranking. Optional sessions update their bounded history only after a closed order is finalized with `finish()`. A buyer must keep unrelated markets in separate sessions.
+
+### What the poker analogy changes
+
+The agent can observe concessions but cannot see a supplier's minimum price. Each [strategy](src/engine/policy.py) specifies which observations it can use. The default is **RC2**. The other modes are opt-in comparisons.
+
+| Mode | Evidence used | Entry point |
+|---|---|---|
+| `rc2` | Baseline response tables with a specialized closing forecast | Single review or loop |
+| `ev` / `reader` | Compare broad response rates with rates conditioned on concessions | Single review or loop |
+| `adaptive` | Check whether the concession forecast has supporting validation data | Single review or loop |
+| `stream` | Recent responses in one comparable market | `MarketSession` |
+| `joint` | Market response patterns and a returning supplier's own history | `SupplierSession` |
+| `trust` | Whether past forecasts for that supplier held up | `TrustSession` |
+| `payoff` | Cost of following a read or staying conservative across possible supplier profiles | `PayoffSession` |
+| `calibrated` | Historical gains and losses from following a read | `CalibratedSession` |
+| `acceptance` | Observed deals after similar bids, with separate estimates for repeats and raises | Single review or `AcceptanceSession` |
+| `dynamic` | A calibrated forecast plus the risk of paying more than buying now | Single review or `DynamicSession` |
+
+The optional [buyer preference](src/engine/appetite.py) for `dynamic` uses a confirmed order's importance and reference loss, delivery slack, and affordable suppliers still available after a wait. The [planner](src/engine/downside.py) holds one weight and one immediate purchase cost through the two-bid projection. A confirmed reply triggers a fresh assessment. The [record](src/engine/trace.py) saves the buyer's inputs so [replay](src/pilot/verify.py) can recompute the weight. An optional per-bid fallback limit is checked separately. [See the calculation and paired results](docs/APPETITE.md).
+
+Sessions use up to 24 recent closed orders. They retain only the eligible opening response, with an empty observation for ineligible orders. Supplier-aware sessions require stable buyer-managed aliases. The [pilot's historical estimate](src/pilot/evidence.py) is a separate comparison and cannot change a bid.
+
+## Check an implementation change
+
+Run from the repository root with Python 3.12. The first four commands use the standard library.
+
+```sh
+python -S scripts/check_architecture.py
+python -S -m src.pilot demo > decision.json
+python -S -m src.pilot.verify decision.json
+python -S -m research.lab --check
+python -m pytest -q tests/test_architecture.py tests/test_turn_contract.py
 ```
 
-- The offline lab bundles selected branches computed by [research/lab.py](research/lab.py). The browser selects a route through the tree.
-- The [pilot](src/pilot/) opens a SQLite snapshot read-only and records predictions in its own database. The [v2 desk](src/desk/) retains its own approval and delivery flow.
-- The [engine](src/engine/exchange.py) evaluates discrete bids with a short look-ahead. [Synthetic response models](src/engine/response_table.py) drive planning. [Historical acceptance estimates](src/engine/acceptance.py) remain a separate reference for evaluation.
+[CI](.github/workflows/ci.yml) checks static imports across `src/`, including relative and function-local imports, and detects cycles reachable from the decision paths. The [boundary tests](tests/test_architecture.py) also start a fresh interpreter. The [turn tests](tests/test_turn_contract.py) cover both views and replay for every registered strategy. For a strategy change, add a registry entry, a replay case and a comparison against the unchanged baseline before considering a new default.
+
+<details>
+<summary>Module reference for maintainers</summary>
 
 ## Legacy import compatibility
 
@@ -79,8 +142,4 @@ The v1 engines live in `src/legacy/`. Ten modules in `src/engine/` preserve exis
 | `src/sim/arena*.py` | Synthetic sellers, fixed policies, local LLM recording, paired replay and CLI demo. These modules may import the pure v3 engine. |
 | `src/sim/` | Labelled simulator (never imported by production decision paths) |
 
-## Dependency rules
-
-- The desk uses the v2 decision core. Keep the Core v3 planner independent of `src/sim/` so it can also serve the local review pilot.
-- Apply v1 behavior changes in `src/legacy/` and preserve the compatibility modules for external callers.
-- [CI](.github/workflows/ci.yml) runs the full test suite. The 90% coverage threshold applies to the desk and the specified v2 modules. Separate checks verify Core v3 demo reproducibility, lint and types.
+</details>

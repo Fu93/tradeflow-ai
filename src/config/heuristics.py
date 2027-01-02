@@ -9,6 +9,7 @@ supplier parameters live in ``src.sim``, not here.
 any other production module has to move here with a ``Rationale:`` comment,
 or be derived from a file, or be removed.
 """
+
 from __future__ import annotations
 
 # Rationale: top of the normalised strategy grid. 1.0 is the buyer's target.
@@ -472,6 +473,10 @@ GOLDEN_CONJUGATE = 0.6180339887498949
 # guard, not a price.
 OPT_TOL = 1e-12
 
+# Rationale: ignore rounding residue in the last-bid refusal explanation.
+# This threshold only controls whether a refusal branch is displayed.
+REFUSAL_MASS_TOL = 1e-10
+
 # Rationale: continued-fraction iterations for the regularized incomplete
 # beta function. A numerical guard.
 BETA_CF_ITERS = 1024
@@ -497,10 +502,8 @@ LLM_TIMEOUT_SECONDS = 20
 # overrides it (0 turns paid calls off).
 LLM_DAILY_CALL_CAP = 40
 
-# Rationale: suppliers on one deal. The decision compares each supplier with
-# the others, so fewer than four gives too thin a rival set; more than five is
-# outside what the desk was built and tested for.
-DEAL_MIN_SUPPLIERS = 4
+# Rationale: compare at least two suppliers. The desk supports up to five.
+DEAL_MIN_SUPPLIERS = 2
 DEAL_MAX_SUPPLIERS = 5
 
 # Rationale: HTTP statuses with which the model service refuses the account
@@ -729,6 +732,18 @@ LEGACY_BETA_CF_TINY = 1e-30
 V3_BID_PERCENT = (75, 80, 85, 90, 95, 98)
 # Rationale: exact integer denominator for percentage calculations.
 V3_PERCENT_SCALE = 100
+MINOR_PER_UNIT = 100
+# Public response grouping and smoothing assumptions, see docs/READING_PROTOCOL.md.
+READING_PRIOR = 100
+READING_SUPPORT = 60
+READING_SMALL_DENOM = 4
+READING_PROGRESS = 5
+READING_OPENING = 20
+
+# Selective reading on held-out forecasts, see docs/CONFIDENCE_PROTOCOL.md.
+CONFIDENCE_SUPPORT = 150
+CONFIDENCE_ACCEPT_TOL = 0.1
+CONFIDENCE_EXIT_TOL = 0.05
 # Rationale: bound the branching cost of receding-horizon search.
 V3_DEPTH = 3
 # Rationale: equally weighted hypotheses about floor / opening, before evidence.
@@ -757,3 +772,56 @@ PILOT_STRONG_REPLY = 0.12
 PILOT_WEAK_REPLY = 0.04
 # Rationale: with fewer than thirty replies, back off to the wider market cell.
 PILOT_FIELD_SUPPORT = 30
+
+# Recent opening responses in one comparable order stream. See docs/DRIFT_PROTOCOL.md.
+DRIFT_WINDOW = 24
+DRIFT_MINIMUM = 8
+DRIFT_CLIP = 2
+DRIFT_THRESHOLD = 4
+DRIFT_LEAD = 2
+DRIFT_SPLIT_TOL = 0.03
+
+# Public first-reply bins and switching assumptions, see docs/JOINT_PROTOCOL.md.
+JOINT_CUT_BPS = (50, 100, 200, 300, 400, 600, 1000)
+JOINT_PRIOR = (0.6, 0.1, 0.1, 0.1, 0.1)
+JOINT_RESET = 0.06
+JOINT_LOCAL_RESET = 0.025
+JOINT_RATIO = 30
+JOINT_THRESHOLD = 0.65
+JOINT_MIN = 4
+JOINT_POOL = 3
+JOINT_DOMINANT = 0.9
+JOINT_LOCAL_CAP = 0.25
+JOINT_RECENT = 12
+JOINT_SUPPORT = 1.25
+JOINT_CONFLICT_AGE = 6
+JOINT_CONFLICT = 5
+
+# Rolling prequential score settings, see docs/TRUST_PROTOCOL.md.
+TRUST_MARKET_WARMUP = 4
+TRUST_MARKET_WINDOW = 12
+TRUST_MARKET_MIN = 4
+TRUST_SELLER_WARMUP = 2
+TRUST_SELLER_WINDOW = 4
+TRUST_SELLER_MIN = 3
+TRUST_FRESH = 6
+TRUST_VETO = 5
+
+
+# Rationale: reject sparse pre-bid calibration groups, see docs/PAYOFF_PROTOCOL.md.
+PAYOFF_MIN = 60
+
+
+# Paired action calibration uses whole seed histories as clusters.
+CALIBRATION_MIN = 60
+CALIBRATION_SEEDS = 16
+
+
+# Synthetic acceptance calibration. These choices also define the training table.
+ACCEPTANCE_PRIOR = 20
+ACCEPTANCE_MIN = 60
+ACCEPTANCE_MIDPOINT = 5
+ACCEPTANCE_BINS = 10
+
+# Buyer-adjustable extra weight on excess cost. This is a preference, not a probability.
+DOWNSIDE_BPS = 2500

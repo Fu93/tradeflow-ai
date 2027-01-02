@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TradeFlow ｜ 這一手該相信歷史嗎？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#143747;font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1000px;padding:22px 4%;margin:auto}
+header{background:#123446;color:#fff;border-top:5px solid #4fd9b3}header b{font-size:.85rem;letter-spacing:.08em;color:#8eecd2}
+h1,h2,h3,p{margin:.32em 0}h1{font-size:clamp(1.5rem,4vw,2.1rem)}h2{font-size:1.15rem}h3{font-size:1.32rem}
+nav,.tools,.legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}nav{justify-content:space-between}
+button,select{background:#fff;color:#123446;max-width:100%;padding:7px 12px;font:inherit;border:1px solid #adbfbe;border-radius:8px;cursor:pointer}
+button:hover{border-color:#008573}button:disabled{opacity:.5}select{color:#fff;background:#086855}
+section,details,article{background:#fff;border:1px solid #d3dfdd;border-radius:12px;padding:16px;margin:16px 0}
+small,.legend,footer,.sub{color:#526977;font-size:.88rem}b{color:#006554}
+.line{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:10px;margin:5px 0;font-size:.86rem}
+.strip{display:flex;height:18px;position:relative}.strip i{flex:1}
+.cursor{position:absolute;top:-2px;bottom:-2px;width:max(3px,.78125%);outline:2px solid #102533;border:1px solid #fff}
+.legend i{display:inline-block;height:11px;width:11px;border-radius:2px;margin-right:6px}
+.base{background:#d1dce1}.market{background:#3e6fb1}.both,.supplier{background:#008464}
+.abstain,.recent,.counter{background:#ffae51}
+input{width:100%;accent-color:#007f68;margin:5px 0}
+.tools{justify-content:center;margin-top:9px}#market{background:#e0eee9;border-left:4px solid #167c68;padding:12px;margin-bottom:12px}
+#vendors,#costs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+article{margin:0;border-top:4px solid #219e80}#costs{grid-template-columns:repeat(5,1fr);margin:14px 0}
+#costs div{padding:10px;background:#f1f5f5;border-radius:8px}#costs b{display:block;font-size:1.1rem}
+summary{cursor:pointer;font-weight:650}details ol{padding-left:28px}footer{padding-bottom:28px}
+@media(max-width:730px){#vendors{grid-template-columns:1fr}#costs{grid-template-columns:repeat(2,1fr)}section,article,details{padding:12px}.line{grid-template-columns:37px 1fr}button{padding:6px 9px}.tools{gap:7px}}
+</style>
+<header><div><b>TRADEFLOW　 /　採購議價實驗</b><h1>這一手該相信歷史嗎？</h1>
+<p>看三家供應商過去的回覆，檢查讀牌有沒有比隨機猜測更準。線索不足時，改用 RC2 估價。</p></div></header>
+<main>
+<nav><label for="mode"><b>市場情境</b></label>
+<select id="mode">
+<option value="loss">強硬 → 每筆隨機換打法</option>
+<option value="fixed">三種打法，各自固定</option>
+<option value="shuffled">同三種打法，每筆洗牌</option>
+<option value="single">只有一家改變打法</option>
+<option value="sell">強硬 → 清庫存</option>
+<option value="tighten">清庫存 → 強硬</option>
+<option value="split">對半還價 → 強硬</option>
+<option value="mixed">固定的強硬與耐心型</option>
+<option value="iid">每筆隨機抽強硬或耐心型</option>
+<option value="rapid">每四筆反轉</option>
+<option value="standard">維持一般市場</option>
+</select></nav>
+<section>
+<h2>每筆出價前，哪些線索通過檢查？</h2>
+<p class="sub">第 25 至 104 筆為測試期，前後是一般市場。三條色帶是三家供應商的估價選擇，實際聯絡對象依出價而定。</p>
+<div class="legend"><span><i class="supplier"></i>個別紀錄支持</span><span><i class="market"></i>僅市場支持</span>
+<span><i class="abstain"></i>放棄讀牌</span><span><i class="base"></i>原本就選 RC2</span></div>
+<div id="lanes"></div>
+<div class="line"><span>訂單</span><input aria-label="訂單編號" id="index" type="range" min="1" max="128" value="65"></div>
+<div class="tools"><button id="prev" aria-label="上一筆">−</button><strong id="number"></strong><button id="next" aria-label="下一筆">＋</button>
+<button id="reverse">第 65 筆</button><button id="stop">下次放棄</button><button id="resume">下次採用</button></div>
+</section>
+<div aria-live="polite"><div id="market"></div><div id="vendors"></div></div>
+<section><h2>只在這一單關掉檢查，會差多少？</h2>
+<p id="effect"></p><div id="costs"></div><p id="outcome"></p>
+<p class="sub">「關掉檢查」保留新版之前的所有紀錄，單獨重算這一筆。「上一版」從第一筆就自己談，有自己的紀錄。每單 100 件，美元計價，含備案、運費、延誤和資金成本。</p></section>
+<details><summary>逐筆核對預測分數</summary>
+<p>先用較早的回覆建立判斷，市場用 4 次、個別用 2 次。接著每次先預測，再看實際回覆。把每次分給實際結果的機率相乘，和一般市場以及十組隨機搭配中得分最高的那組比較。每組每次等機率抽一種打法。</p>
+<p>市場要有 4 至 12 次評分，個別要有 3 至 4 次。最近 6 筆要有新資料，得分倍數超過 1，且首選符合候選打法。這家近期或本單有強烈相反訊號時，仍會回到 RC2。倍數和成交機率不同。</p>
+<div id="evidence"></div></details>
+<footer>第一批第一條模擬序列（6901）。X、Y、Z 是固定代號。模擬設定供事後核對，系統只見到實際回覆。每次只重算最近 24 筆已結單紀錄。</footer>
+</main>
+<script>
+const data=/*data*/;
+const $=id=>document.getElementById(id),keys=["x","y","z"];
+const labels={rc2:"一般（RC2）",hold:"強硬",clearance:"清庫存",rounded:"對半還價",patient:"耐心等待"};
+const why={base:"原本就選 RC2",recent:"近期回覆與候選衝突",counter:"本次回覆與候選衝突",market:"只有市場紀錄支持",supplier:"個別紀錄支持",both:"市場與個別紀錄都支持",abstain:"候選打法未通過檢查"};
+const statusText={short:"資料不足",stale:"紀錄已舊",unproven:"沒贏過對照",ahead:"贏過對照"};
+const usd=n=>"$"+(n/100).toFixed(2),pct=n=>(n*100).toFixed(2)+"%";
+function node(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
+function description(r){
+ if(!r.obs)return "沒有可用首輪回覆";
+ const [term,gap,e]=r.obs,cut=["不超過 0.5%","0.5–1%","1–2%","2–3%","3–4%","4–6%","6–10%","超過 10%"];
+ const event={deal:"接受",walk:"退出",split:"接近對半",stall:"維持原價"}[e]||"讓價 "+cut[Number(e.slice(3))];
+ return r.contact.toUpperCase()+"，"+(term==="price"?"原交期":"延後交期")+"，要求折扣 "+gap+"%，"+event;
+}
+function brief(t){
+ if(!t||!t.rows.length)return "還沒有足夠的預測";
+ return labels[t.leader]+" · "+t.rows.length+" 次評分，"+t.ratio.toPrecision(3)+" 倍，"+statusText[t.reason];
+}
+function setup(){
+ const rows=data[$("mode").value];
+ $("lanes").replaceChildren(...keys.map(k=>{
+  const line=node("div",null,"line"),strip=node("div",null,"strip");
+  rows.forEach(r=>strip.append(node("i",null,r.v[k].why)));
+  strip.append(node("span",null,"cursor"));line.append(node("b",k.toUpperCase()),strip);return line;
+ }));draw();
+}
+function draw(){
+ const rows=data[$("mode").value],i=Number($("index").value)-1,r=rows[i];
+ $("number").textContent="第 "+(i+1)+" 筆";
+ document.querySelectorAll(".cursor").forEach(c=>c.style.left=100*i/128+"%");
+ $("market").textContent="市場預測　"+brief(r.market);
+ $("vendors").replaceChildren(...keys.map(k=>{
+  const v=r.v[k],a=node("article");
+  a.append(node("b","供應商 "+k.toUpperCase()),node("h3",v.pick==="rc2"?"採用 RC2":labels[v.pick]),
+   node("p","候選　"+labels[v.candidate]),node("p",why[v.why]),node("p","個別預測　"+brief(v.test),"sub"),
+   node("small","模擬設定　"+labels[r.actual[k]]));return a;
+ }));
+ $("costs").replaceChildren(...["新版","關掉檢查","RC2","純期望值","上一版"].map((name,j)=>{
+  const a=node("div",name);a.append(node("b",usd(r.cost[j])));return a}));
+ const delta=r.cost[1]-r.cost[0];
+ $("effect").textContent=delta===0?"這筆結算金額相同。":"開啟檢查後，這筆"+(delta>0?"少花 ":"多花 ")+usd(Math.abs(delta))+"。";
+ $("outcome").textContent="本單首輪回覆　"+description(r);
+ $("evidence").replaceChildren();
+ for(const [name,t] of [["市場",r.market],...keys.map(k=>[k.toUpperCase(),r.v[k].test])]){
+  if(!t||!t.rows.length)continue;
+  const list=node("ol");
+  t.rows.forEach(([j,p,q])=>{
+   const idx=Math.max(0,i-24)+j;
+   list.append(node("li","第 "+(idx+1)+" 筆 · "+description(rows[idx])+" · 預測 "+pct(p)+"，對照 "+pct(q)));
+  });
+  $("evidence").append(node("b",name+" ｜ 對照組　"+t.ref.split("+").map(x=>labels[x]).join(" 或 ")),list);
+ }
+ if(!$("evidence").childElementCount)$("evidence").textContent="還沒有可評分的回覆。";
+ $("prev").disabled=i===0;$("next").disabled=i===127;
+ for(const [id,valid] of [["stop",v=>v.candidate!=="rc2"&&v.pick==="rc2"],["resume",v=>v.pick!=="rc2"]]){
+  const j=rows.findIndex((r,j)=>i<j&&keys.some(k=>valid(r.v[k])));
+  $(id).disabled=j<0;$(id).onclick=()=>go(j+1);
+ }
+}
+function go(n){$("index").value=n;draw()}
+$("mode").onchange=setup;$("index").oninput=draw;
+$("prev").onclick=()=>go(Number($("index").value)-1);$("next").onclick=()=>go(Number($("index").value)+1);
+$("reverse").onclick=()=>go(65);setup();
+</script></html>

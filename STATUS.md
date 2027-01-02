@@ -4,6 +4,7 @@ Core 3.8 RC2 is available for local buyer review. The buyer decides whether to a
 
 | Component | Use it to |
 |---|---|
+| [System architecture](ARCHITECTURE.md) · [繁體中文](docs/ARCHITECTURE.zh-TW.md) | Trace one recommendation from buyer constraints to its ranked alternatives and replay. |
 | [Negotiation lab](docs/demo/negotiation.html) | Try three offline simulations in English or Traditional Chinese. |
 | [Core pilot](docs/CORE_V38.md) | Review confirmed quotes and record decisions in a separate SQLite journal. |
 | [Acceptance study](results/core_v38_replication.json) | Compare second-bid forecasts on historical eBay transactions. |

@@ -1,0 +1,46 @@
+{
+  "11101": {
+    "first": {
+      "bids": 12428,
+      "comparable": 12428,
+      "raw_inversions": 0,
+      "raw_over_10pp": 0,
+      "raw_lower_more_likely": 0,
+      "calibrated_inversions": 0,
+      "calibrated_over_10pp": 0,
+      "calibrated_lower_more_likely": 0
+    },
+    "follow": {
+      "bids": 4585,
+      "comparable": 4489,
+      "raw_inversions": 269,
+      "raw_over_10pp": 7,
+      "raw_lower_more_likely": 7,
+      "calibrated_inversions": 674,
+      "calibrated_over_10pp": 48,
+      "calibrated_lower_more_likely": 1
+    }
+  },
+  "11201": {
+    "first": {
+      "bids": 12529,
+      "comparable": 12529,
+      "raw_inversions": 0,
+      "raw_over_10pp": 0,
+      "raw_lower_more_likely": 0,
+      "calibrated_inversions": 0,
+      "calibrated_over_10pp": 0,
+      "calibrated_lower_more_likely": 0
+    },
+    "follow": {
+      "bids": 4552,
+      "comparable": 4478,
+      "raw_inversions": 275,
+      "raw_over_10pp": 9,
+      "raw_lower_more_likely": 16,
+      "calibrated_inversions": 654,
+      "calibrated_over_10pp": 56,
+      "calibrated_lower_more_likely": 5
+    }
+  }
+}

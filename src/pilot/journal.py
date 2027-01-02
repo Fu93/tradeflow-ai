@@ -8,6 +8,7 @@ from contextlib import closing, contextmanager
 from pathlib import Path
 from statistics import fmean
 from src.engine.packages import natural
+from src.engine.trace import decision_rates
 
 
 def packed(data):
@@ -33,17 +34,28 @@ def save(folder, case, source, prediction, *, validate=None):
     check_key(case)
     if prediction["demo"] is not False or prediction["automatic_execution"] is not False:
         raise ValueError("Only shadow predictions may be logged")
+    if prediction["valid_until_exclusive"] is None:
+        raise ValueError("Cannot log a forecast without active quotes")
     with transaction(folder) as db:
         if validate is not None:
             validate()
         row = db.execute("SELECT source,prediction,observed FROM reviews WHERE case_id=?", (case,)).fetchone()
         if row:
             prior = json.loads(row[1])
+            # A retry inside the same validity window changes only the observation time.
+            # Compare every deadline, assumption and decision, retaining the original record.
+            retry = dict(prior, recorded_at=prediction["recorded_at"])
+            if "timing" in prior.get("audit", {}).get("inputs", {}):
+                audit = prior["audit"]
+                inputs = audit["inputs"]
+                timing = dict(inputs["timing"], now=prediction["recorded_at"])
+                retry["audit"] = dict(audit, inputs=dict(inputs, timing=timing))
             if (
                 row[0] != source
                 or row[2] is not None
                 or prior["recorded_at"] > prediction["recorded_at"]
-                or ({**prior, "recorded_at": prediction["recorded_at"]} != prediction)
+                or prediction["recorded_at"] >= prior["valid_until_exclusive"]
+                or retry != prediction
             ):
                 raise ValueError("Case changed, stale or closed")
             return prior
@@ -62,7 +74,7 @@ def resolve(folder, case, actual, now):
             raise ValueError("Unexpected response fields")
         at = actual["at"]
         natural(at, now)
-        if not p["recorded_at"] < at <= now:
+        if not p["recorded_at"] <= at <= now:
             raise ValueError("Outcome time precedes review or is in future")
         if row[1] is not None:
             prior = json.loads(row[1])
@@ -96,8 +108,12 @@ def resolve(folder, case, actual, now):
         same = all(actual[k] == p["suggestion"][k] for k in ("seller", "action", "price", "terms"))
         exact = same and at < p["valid_until_exclusive"]
         error = None
+        rates = None
         if exact and action == "bid" and result is not None:
-            error = (p["forecast"]["deal"] - int(result == "deal")) ** 2
+            rates = decision_rates(p)
+            if not rates:
+                raise ValueError("Missing bid forecast")
+            error = (rates["deal"] - int(result == "deal")) ** 2
         local = p.get("local_estimate", {})
         local_error = None
         if error is not None and local.get("status") == "reference_only":
@@ -105,6 +121,8 @@ def resolve(folder, case, actual, now):
         item = dict(
             actual=actual, matched=exact, expired=at >= p["valid_until_exclusive"], brier=error, local_brier=local_error
         )
+        if rates and rates["components"]:
+            item.update(score_basis="profile_mixture", scored_probability=rates["deal"])
         db.execute("UPDATE reviews SET observed=? WHERE case_id=?", (packed(item), case))
         return item
 

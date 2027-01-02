@@ -175,7 +175,9 @@ class TestSecretScanFailClosed(unittest.TestCase):
         missing = os.path.join(self.tmp, "does-not-exist.env")
         r = _run(["--env", missing, "--root", ROOT])
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("tracked", r.stdout)
+        # A source archive has no Git index. Both modes must actually scan files.
+        kind = "tracked" if os.path.exists(os.path.join(ROOT, ".git")) else "tree"
+        self.assertRegex(r.stdout, rf"^Scanning [1-9][0-9]* {kind} file\(s\) under ")
         self.assertIn("No .env", r.stdout)
         self.assertIn("[PASS] No secret pattern", r.stdout)
         self.assertIn("not a credential-value verification", r.stdout)

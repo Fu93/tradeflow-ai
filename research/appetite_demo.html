@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TradeFlow｜一樣能省 49 美元，這次還要談嗎？</title>
+<style>
+*{box-sizing:border-box}
+.mobile{display:none}
+body{margin:0;background:#eff5f2;color:#123836;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,100%);margin:auto;padding:25px 20px}
+h1,h2,h3,p,fieldset,figure,ol{margin:0}
+header,section{border-radius:18px;padding:26px 30px}
+header{background:#0e3836;color:white;display:flex;gap:28px;justify-content:space-between;align-items:center}
+.brand{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:#a6e6d0;letter-spacing:.06em;font-size:14px}
+.brand b{font-size:18px;display:flex;align-items:center;gap:7px;letter-spacing:.01em}
+h1{font-size:clamp(26px,3.7vw,37px);line-height:1.35;margin:12px 0 8px;text-wrap:balance}
+header p{color:#d7eee7;max-width:700px}
+.prices{flex:none;border-left:1px solid #54877b;padding-left:26px;color:#c6eade;line-height:1.35;font-size:14px}
+.prices strong{display:block;font-size:29px;color:white;margin:2px 0}
+.prices strong:last-child{color:#a3f0d1}
+section{background:#fff;border:1px solid #d9e6e1;margin-top:16px}
+h2{font-size:22px;line-height:1.45}h3{font-size:18px}
+.caption{font-size:14px;font-weight:700;letter-spacing:.08em;color:#086857;margin-bottom:5px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:28px}
+.split>*{min-width:0}
+fieldset{min-width:0;border:0;padding:0;margin-top:14px}
+legend{font-weight:650;margin-bottom:5px;padding:0}
+.group{display:flex;gap:8px}
+button{font:inherit;color:inherit;cursor:pointer}
+.group button{flex:1;background:white;min-height:44px;border-radius:9px;border:1px solid #b6cec4;padding:5px;font-weight:600}
+.group button:hover{border-color:#056856}
+.group [aria-pressed=true]{background:#036958;border-color:#036958;color:white}
+button:focus-visible,summary:focus-visible{outline:3px solid #cc691e;outline-offset:3px}
+.note,footer{color:#46645f;font-size:14px;margin-top:8px}
+.output{background:#edf7f2;padding:22px 24px;border-radius:14px}
+#decision{font-size:clamp(22px,2.8vw,29px);color:#006354}
+#reason{margin:5px 0 12px}
+.line{padding:5px 0;border-top:1px solid #c8dfd5;font-size:15px}
+.line,.ends,.summary{display:flex;justify-content:space-between;gap:6px;align-items:baseline;flex-wrap:wrap}
+.line b{font-size:18px}.emphasis{color:#944614}
+.total{font-weight:700;border-top:2px solid #8dbbb0;color:#075e50}.total b{font-size:23px}
+figure{background:white;border-radius:11px;padding:12px 18px;margin-top:12px}
+.summary{color:#075e50;font-weight:650}.summary b{font-size:23px}
+.bar{height:10px;background:#e2eae7;border-radius:5px;margin:11px 0 7px;position:relative}
+#fill{background:#0c816a;border-radius:5px;height:100%}
+#cut{position:absolute;top:-5px;height:20px;width:3px;transform:translateX(-50%);background:#944614}
+.ends{font-size:13px;color:#496963}
+#threshold{font-size:14px;margin-top:6px}
+.matrix{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.option,.tile{min-width:0;border:1px solid #cee0d8;border-radius:12px;text-align:left;background:white;padding:14px 18px;display:block}
+.option span,.option b,.tile span,.tile b{display:block}
+.option span,.tile span{font-size:14px;color:#43615b}
+.option b,.tile b{font-size:19px;margin:3px 0}
+.option em{font-size:15px;font-style:normal;color:#075e50;font-weight:650}
+.option:hover{border-color:#036958;background:#f4f9f6}
+.tile{background:#f1f6f4}.tile.focus{background:#e0f4ea;border-color:#9cc6b7}
+.math{margin:12px 0 0;padding:0 0 0 22px}
+.math li{padding:4px 0 4px 3px}.math li::marker{color:#087360;font-weight:650}
+.math b{color:#075e50}
+details{border-top:1px solid #d9e6e1;margin-top:16px;padding-top:8px}
+summary{cursor:pointer;color:#056856;font-weight:650;padding:5px 0}
+details p{margin:8px 0}
+table{border-collapse:collapse;width:100%;text-align:right;margin-top:8px}
+th,td{padding:8px;border-bottom:1px solid #d9e6e1}
+tr>*:first-child{text-align:left}
+thead{font-size:14px;color:#46645f}
+footer{padding:5px 8px}
+@media(max-width:860px){
+.split{grid-template-columns:1fr;gap:18px}
+.mobile{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;background:#103836;color:#fff;position:sticky;top:0;z-index:1;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:15px}.mobile span{font-size:13px;color:#a6e6d0}button{scroll-margin-top:72px}
+.matrix{grid-template-columns:repeat(2,1fr)}
+header{gap:18px}.prices{padding-left:18px}
+}
+@media(max-width:610px){
+main{padding:10px}header,section{padding:16px;border-radius:14px}
+header{display:block}.prices{border:none;padding:0;margin-top:13px;display:flex;gap:20px}
+.prices strong{font-size:23px}.brand{font-size:12px;gap:8px}.brand b{font-size:16px}
+section{margin-top:10px}h2{font-size:19px}
+.group button{font-size:15px;padding:5px 2px}
+legend{font-size:15px}fieldset{margin-top:10px}
+.output{padding:14px}.line{font-size:14px}.line b{font-size:16px}.total b{font-size:20px}
+figure{padding:10px 12px}
+.matrix{gap:8px}.tile,.option{padding:10px}.tile b,.option b{font-size:17px}
+.option span,.tile span,.option em{font-size:13px}
+th,td{padding:6px 2px;font-size:13px}
+}
+@media(max-width:385px){.matrix{grid-template-columns:1fr}.tile,.option{padding:11px 14px}}
+@media print{body{print-color-adjust:exact}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<div class="brand"><b><svg aria-hidden="true" width="26" height="20" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="3"><path d="M1 6h23l-5-5M27 16H4l5 5"/></svg>TradeFlow</b>採購實驗室　／　動態風險偏好</div>
+<h1>一樣能省 $49，這次還要談嗎？</h1>
+<p>你要買 100 件貨，希望 18 天內送到。B 目前每件報 $9.76，另收 $14 運費。還有一次議價機會，試著出 $9.27，或直接買下來？</p>
+</div>
+<div class="prices"><div>現在買<strong>$990</strong></div><div>議價成功<strong>$941</strong></div></div>
+</header>
+<section class="split">
+<div>
+<div class="caption">01　買方條件</div>
+<h2>換個條件，看看何時該收手</h2>
+<div class="mobile" aria-hidden="true"><b id="short-action"></b><span id="short-weight"></span></div>
+<fieldset><legend>這批貨有多重要？</legend>
+<div class="group" id="critical"><button value="0">一般補貨</button><button value="1">關鍵訂單</button></div>
+</fieldset>
+<fieldset><legend>B 承諾幾天送到？</legend>
+<div class="group" id="lead"><button value="10">10 天，餘 8 天</button><button value="17">17 天，餘 1 天</button></div>
+</fieldset>
+<fieldset><legend>B 何時回覆？C 的報價 5 分鐘後到期</legend>
+<div class="group" id="wait"><button value="0">馬上回，C 可接手</button><button value="600">10 分鐘，C 到期</button></div>
+</fieldset>
+<fieldset><legend>企業願意承擔多少額外支出？</legend>
+<div class="group" id="tolerance"><button value="5000">$50</button><button value="10000">$100</button><button value="20000">$200</button></div>
+<p class="note">這個金額用來調整出價意願。若超額就必須禁止出價，還要另設硬上限。</p>
+</fieldset>
+<fieldset><legend>如果 B 拒絕折扣，原價還能用嗎？</legend>
+<div class="group" id="hold"><button value="confirmed">保留原價</button><button value="released">不保留</button></div>
+</fieldset>
+</div>
+<div class="output" aria-live="polite" aria-atomic="true">
+<div class="caption">引擎建議</div>
+<h2 id="decision"></h2>
+<p id="reason"></p>
+<div class="line"><span>可準時接手的供應商</span><b id="count"></b></div>
+<div class="line"><span>B 退出後的改買價差</span><b id="gap"></b></div>
+<div class="line"><span>出 $9.27 的預期成本</span><b id="expected"></b></div>
+<div class="line emphasis"><span>風險加價</span><b id="premium"></b></div>
+<div class="line total"><span>出 $9.27 的評分</span><b id="score"></b></div>
+<p class="note">評分低於 $990 就繼續談。風險加價只影響排名，不會付給供應商。</p>
+<figure>
+<figcaption class="summary">風險權重<b id="weight"></b></figcaption>
+<div class="bar" aria-hidden="true"><div id="fill"></div><i id="cut"></i></div>
+<div class="ends"><span>0%　積極</span><span>保守　100%</span></div>
+<p id="threshold"></p>
+</figure>
+</div>
+</section>
+<section>
+<div class="caption">02　對照試算</div>
+<h2>只改一個條件，建議會變嗎？</h2>
+<p class="note">前兩格比較相同訂單的兩種算法。其餘四格各改一項，點選即可套用。金額是向 B 出 $9.27 的評分。</p>
+<div class="matrix">
+<div class="tile focus" id="current"></div>
+<div class="tile" id="fixed"></div>
+<button class="option" id="change-critical"></button>
+<button class="option" id="change-lead"></button>
+<button class="option" id="change-wait"></button>
+<button class="option" id="change-tolerance"></button>
+</div>
+</section>
+<section>
+<div class="caption">03　查看計算</div>
+<h2>這個權重怎麼來的？</h2>
+<ol class="math">
+<li id="fallback"></li>
+<li id="adjust"></li>
+<li id="formula"></li>
+</ol>
+<p class="note">7 天取自引擎可延長交期的天數。關鍵訂單與寬鬆交期各採兩倍，是本次試算的假設。權重決定在評分時，額外重視多少預期損失。成交機率由另一套模型估算。</p>
+<details open>
+<summary>驗算出價 $9.27 的三種結果</summary>
+<table><thead><tr><th scope="col">B 的回覆</th><th scope="col">機率</th><th scope="col">整單成本</th><th scope="col">多付金額</th></tr></thead><tbody id="routes"></tbody></table>
+<p id="path-note"></p>
+<p id="cost-math"></p>
+<p id="loss-math"></p>
+<p id="score-math"></p>
+<p class="note">先算出各結果的實付成本，再把高於 $990 的部分列為損失。風險權重取至百分點後兩位，表中機率四捨五入後加總可能略有出入。</p>
+</details>
+<details>
+<summary>查看各家條件和議價紀錄</summary>
+<p>B 最初開價 $10.20。買方出 $8.16，B 還到 $9.80。買方再出 $8.82，B 還到 $9.76。原報價還有 65 分鐘效期。這一輪只能談價格。</p>
+<p>C 可在 14 天內到貨，含資金成本共 $1,002.31。A 要求至少買 120 件，30 天才到，計入運費、資金及延遲成本共 $1,215.13。兩者都通過 32 天的最晚交貨限制，只有 C 能趕上第 18 天的目標。</p>
+<p>緊急採購需 $1,200，假設能準時到貨。計算改買費用時包含這個方案，但不計入候補供應商家數。若改向 A 或 C 出價，假設未成交的回覆要等 70 分鐘，屆時 B 已過期。</p>
+<p>成交視為當下成立，其他結果才使用選定的等待時間。供應商拒絕折扣時依約定決定是否保價，退出則無法再買。此頁重播完整引擎對 48 組條件的試算，讓你逐一核對建議。</p>
+</details>
+</section>
+<footer>TradeFlow Core　·　合成訂單　·　金額均為美元　·　離線試算，不會發送出價或下單</footer>
+</main>
+<script>
+const cases=__CASES__;
+const el=id=>document.getElementById(id);
+const put=(id,v)=>{el(id).textContent=v};
+const money=n=>"$"+(n/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>(100*n).toFixed(2)+"%";
+const rate=a=>(a.weight_bps/100).toFixed(2)+"%";
+const state={critical:"1",lead:"17",wait:"600",tolerance:"10000",hold:"released"};
+const current=s=>cases[[s.critical,s.lead,s.wait,s.tolerance,s.hold].join("-")];
+const decision=x=>x.action==="bid"?"向 B 出 $9.27":"以 $990 立即買入";
+const response={accept:"接受",held:"拒絕並保價",no_deal:"拒絕不保價",exit:"退出"};
+function select(name,value){
+  state[name]=value;
+  show();
+}
+function tile(id,label,x,weight,choose=false){
+  el(id).innerHTML="<span>"+label+"</span><b>"+decision(x)+"</b><span>權重 "+weight+" · "+money(x.score)+"</span>"+(choose?"<em>套用條件 ↗</em>":"");
+}
+function show(){
+  for(const [k,v] of Object.entries(state)){
+    for(const b of el(k).children)b.setAttribute("aria-pressed",String(b.value===v));
+  }
+  const x=current(state), a=x.appetite, n=a.alternatives.length;
+  const margin=a.immediate-x.score, held=state.hold==="confirmed", delayed=state.wait==="600";
+  put("decision",decision(x));
+  put("short-action",decision(x));put("short-weight","權重 "+rate(a));
+  put("count",n+" 家"+(n?"（"+a.alternatives.join("、")+"）":""));
+  put("gap",money(a.gap));
+  put("expected",money(x.expected));
+  put("premium","＋ "+money(x.premium));
+  put("score",money(x.score));
+  put("weight",rate(a));
+  put("reason",(held?"B 拒絕仍可照原價買，只有退出才會多付。":delayed?"等到回覆，C 的報價已到期。若 B 拒絕或退出，改用緊急採購最便宜。":"B 馬上回覆，即使拒絕或退出，還有 C 可以接手。")+
+    "計入風險後，議價評分比現在買"+(margin>0?"低 ":"高 ")+money(Math.abs(margin))+"。");
+  el("fill").style.width=rate(a);
+  const cutoff=(a.immediate-x.expected)/x.loss;
+  el("cut").hidden=cutoff>1;
+  if(cutoff<=1)el("cut").style.left=pct(cutoff);
+  put("threshold",cutoff<=1?"橘線是收手門檻。權重到約 "+pct(cutoff)+" 時，出價的評分就會追上 $990。":"即使權重調到 100%，這一口價的評分仍低於 $990。");
+  tile("current","目前條件",x,rate(a));
+  tile("fixed","上一版固定權重",x.control,"25.00%");
+  const changes={
+    critical:[a.critical?"0":"1",a.critical?"換成一般補貨":"換成關鍵訂單"],
+    lead:[a.tight?"10":"17",a.tight?"改成 10 天到貨":"改成 17 天到貨"],
+    wait:[delayed?"0":"600",delayed?"改成立即回覆":"改成等 10 分鐘"],
+    tolerance:[state.tolerance==="20000"?"5000":"20000",state.tolerance==="20000"?"改為可承受 $50":"改為可承受 $200"]
+  };
+  for(const [k,[v,label]] of Object.entries(changes)){
+    const alt=current({...state,[k]:v}), id="change-"+k;
+    tile(id,label,alt,rate(alt.appetite),true);
+    el(id).onclick=()=>select(k,v);
+  }
+  put("fallback","若 B 退出，"+(delayed?"C 的報價已到期，最便宜的選擇是緊急採購":"可以立即向 C 購買")+"。改買價差 ＝ "+money(a.fallback)+" − "+money(a.immediate)+" ＝ "+money(a.gap)+"。"+(a.critical?"關鍵訂單把價差加倍計入公式，採用 "+money(a.exposure)+"。":"一般補貨使用原本的價差。"));
+  put("adjust","從企業願意承受的 "+money(a.loss_tolerance)+" 開始，乘以（1 ＋ 準時且價差可承受的候補家數）。B 的交期還有 "+a.slack_days+" 天餘裕，"+(a.tight?"不足 7 天，維持原值":"至少 7 天，乘以 2")+"。換算後的緩衝金額 ＝ "+money(a.loss_tolerance)+" × (1 ＋ "+n+") × "+(a.tight?1:2)+" ＝ "+money(a.buffer)+"。");
+  put("formula","風險權重 ＝ 調整後價差 ÷（調整後價差 ＋ 緩衝金額）＝ "+money(a.exposure)+" ÷（"+money(a.exposure)+" ＋ "+money(a.buffer)+"）≈ "+rate(a)+"。");
+  const routes=[x.branches.find(b=>b.event==="accept"),x.branches.find(b=>b.event==="held"||b.event==="no_deal"),x.branches.find(b=>b.event==="exit")];
+  el("routes").innerHTML=routes.map(b=>'<tr><th scope="row">'+response[b.event]+"</th><td>"+pct(b.probability)+"</td><td>"+money(b.cost)+"</td><td>"+money(b.loss)+"</td></tr>").join("");
+  put("path-note",held?"保價降低多付的機會。即使 B 退出的損失沒變，風險加價仍會下降。":"拒絕且不保價與直接退出都會失去 B，必須改買。");
+  const sum=key=>routes.map(b=>(b.probability*100).toFixed(5)+"% × "+money(b[key])).join(" ＋ ");
+  put("cost-math","預期成本 ≈ "+sum("cost")+" ≈ "+money(x.expected));
+  put("loss-math","預期多付額 ≈ "+sum("loss")+" ≈ "+money(x.loss));
+  put("score-math","評分 ＝ 預期成本 ＋ 權重 × 預期多付額 ≈ "+money(x.expected)+" ＋ "+rate(a)+" × "+money(x.loss)+" ≈ "+money(x.score));
+}
+for(const k of Object.keys(state)){
+  for(const b of el(k).children)b.onclick=()=>select(k,b.value);
+}
+show();
+</script>
+</body>
+</html>

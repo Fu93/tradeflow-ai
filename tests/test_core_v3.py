@@ -89,7 +89,7 @@ def test_walk_and_last_round_failure_use_next_backup():
 def test_no_hidden_supplier_fields_and_common_random_draws():
     state, seller = scenario(17, 1)
     assert (state, seller) == scenario(17, 1)
-    assert set(vars(state)) == {"opening", "ceiling", "cover", "history"}
+    assert set(vars(state)) == {"opening", "ceiling", "cover", "history", "declines"}
     for policy in (*BASELINES.values(), decide):
         result = play(state, seller, policy)
         assert len(result["trace"]) <= state.remaining

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TradeFlow ｜ 同一個市場，三種打法</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#162e45;background:#f3f5f3;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1040px;padding:24px 4%;margin:auto}
+header{background:#102e41;border-top:5px solid #29c6a6;color:white}header small{font-weight:bold;color:#8de5cd;letter-spacing:.1em}
+h1,h2,h3,p{margin:.28em 0}h1{font-size:clamp(1.45rem,4vw,2.1rem)}h2{font-size:1.12rem}h3{font-size:1.32rem}
+nav,.tools,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between}.tools{justify-content:center;margin-top:8px}
+button,select{max-width:100%;background:white;color:#143d55;border-radius:7px;font:inherit;font-weight:650;
+border:1px solid #b7c7d1;cursor:pointer;padding:7px 13px}button:hover{background:#e7f3f2}button:disabled{opacity:.45}
+select{color:#fff;background:#106458;border:0}option{background:#fff;color:#153349}
+article,details,section{background:white;border:1px solid #d3dfdd;border-radius:12px;padding:18px;margin:16px 0}
+.legend{font-size:.87rem;margin:8px 0 16px;gap:8px 16px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+.rc2{background:#bac9d2}.hold{background:#cf6429}.clearance{background:#00846c}.rounded{background:#7358b3}.patient{background:#297bc4}
+.line{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;align-items:center;font-size:.87rem;margin:4px 0}
+.strip{display:flex;position:relative;height:20px}.strip i{flex:1}
+.strip .cursor{position:absolute;top:-2px;bottom:-2px;width:max(3px,.78125%);outline:2px solid #142735;border:1px solid white}
+.ticks{display:grid;grid-template-columns:24fr 40fr 40fr 24fr;text-align:center;font-size:.8rem;gap:2px}
+.ticks span{background:#eef4f6;padding:5px 0}.ticks span:nth-child(2),.ticks span:nth-child(3){background:#ffebce}
+input{accent-color:#007963;width:100%;margin:6px 0}
+#vendors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+article{margin:0;border-top:4px solid #15a08b}
+article small,b{color:#006654}article small{font-weight:bold}
+#market{background:#e2f1ed;border-left:4px solid #168875;padding:12px 16px;margin-bottom:14px}
+#costs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+#costs div{background:#f2f5f5;border-radius:8px;padding:10px}#costs b{display:block;font-size:1.07rem}
+summary{font-weight:650;cursor:pointer}footer,.sub{color:#4f6576;font-size:.91rem}details ol{padding-left:26px}
+@media(max-width:730px){#vendors{grid-template-columns:1fr}#costs{grid-template-columns:1fr 1fr}.line{grid-template-columns:61px minmax(0,1fr);font-size:.78rem}.ticks{font-size:.71rem}article,details,section{padding:12px}.tools{gap:6px}.tools button{padding:6px 10px}}
+</style>
+<header><div><small>TRADEFLOW　 /　採購談判實驗</small><h1>同一個市場，三種打法</h1>
+<p>三家供應商每次都換座位。系統靠過去的回覆認出對手，再判斷該跟著市場走，還是分開出價。</p></div></header>
+<main>
+<nav><label for="mode"><b>選擇市場變化</b></label>
+<select id="mode">
+<option value="single">只有一家改變打法</option>
+<option value="sell">強硬 → 清庫存</option>
+<option value="tighten">清庫存 → 強硬</option>
+<option value="split">對半還價 → 強硬</option>
+<option value="mixed">固定的強硬與耐心型</option>
+<option value="iid">每筆隨機改變打法</option>
+<option value="rapid">每四筆反轉</option>
+<option value="standard">一般市場維持不變</option>
+</select></nav>
+<section>
+<h2>跟著 128 筆訂單看策略變化</h2>
+<p class="sub">色帶代表每筆出價前採用的模型。前 24 筆和最後 24 筆是一般市場，主要反轉發生在第 65 筆。</p>
+<div class="legend" id="legend"></div>
+<div class="line"><span>訂單</span><div class="ticks"><span>1–24</span><span>25–64</span><span>65–104</span><span>105–128</span></div></div>
+<div id="lanes"></div>
+<div class="line"><span>時間軸</span><input aria-label="訂單編號" id="index" type="range" min="1" max="128" value="60"></div>
+<div class="tools"><button id="prev" aria-label="上一筆">−</button><strong id="number"></strong><button id="next" aria-label="下一筆">＋</button>
+<button id="reverse">第 65 筆</button><button id="change">下次調整</button></div>
+</section>
+<div aria-live="polite"><div id="market"></div><div id="vendors"></div></div>
+<section><h2>這筆訂單最後花了多少？</h2><div id="costs"></div><p id="outcome"></p>
+<p class="sub">新回覆會在結單後才寫入紀錄。所有版本都算整單成本，含改買備案、運費、延誤與資金成本。</p></section>
+<details><summary>把當時的證據攤開來看</summary>
+<p>下列五個權重依序代表一般、強硬、清庫存、對半、耐心。這些是判斷依據，成交率由選定的模型另外估計。</p>
+<div id="weights"></div>
+<p>累積至少四次有效回覆後，專用模型權重達 65% 才會採用。若最近 12 筆中有至少兩家支持同一個明確的市場方向，就直接跟隨。近六筆有相反證據的供應商保留個別判斷。</p>
+<ol id="evidence"></ol></details>
+<footer>這是新一輪第一條模擬序列（6701）的離線重播。每單 100 件，金額為美元。X、Y、Z 是固定供應商代號。卡片的「模擬設定」只供事後核對，決策時看不到。結果限於這一條序列。</footer></main>
+<script>
+const data=/*data*/;
+const labels={rc2:"一般 / RC2",hold:"強硬",clearance:"清庫存",rounded:"對半",patient:"耐心"};
+const ids=["x","y","z"],$=id=>document.getElementById(id);
+const bars=[["舊版市場",r=>r.old],["新版市場",r=>r.market],...ids.map(k=>["供應商 "+k.toUpperCase(),r=>r.vendors[k].pick])];
+const node=(type,content,css)=>{let a=document.createElement(type);if(content)a.textContent=content;if(css)a.className=css;return a};
+const pct=x=>(100*x).toFixed(1)+"%",usd=x=>"$"+(x/100).toFixed(2);
+const eventLabel={deal:"接受",walk:"退出",split:"接近對半",stall:"維持原價"};
+const cuts=["不超過 0.5%","0.5–1%","1–2%","2–3%","3–4%","4–6%","6–10%","超過 10%"];
+function describe(r){
+ if(!r.obs)return "沒有可用的首輪回覆";
+ const [term,gap,e]=r.obs;
+ return "供應商 "+r.contact.toUpperCase()+"，"+(term==="price"?"原交期":"延後交期")+"，要求折扣約 "+gap+"%，"+(eventLabel[e]||"讓價幅度 "+cuts[Number(e.slice(3))]);
+}
+Object.entries(labels).forEach(([k,label])=>{let a=node("span",label);a.prepend(node("i",null,k));$("legend").append(a)});
+function setup(){
+ const rows=data[$("mode").value];
+ $("lanes").replaceChildren(...bars.map(([label,key])=>{
+   const l=node("div",null,"line"),strip=node("div",null,"strip");
+   rows.forEach(r=>strip.append(node("i",null,key(r))));
+   strip.append(node("span",null,"cursor"));l.append(node("span",label),strip);return l;
+ }));draw();
+}
+function draw(){
+ const rows=data[$("mode").value],i=Number($("index").value)-1,r=rows[i];
+ $("number").textContent="第 "+(i+1)+" 筆";
+ document.querySelectorAll(".cursor").forEach(c=>c.style.left=(100*i/128)+"%");
+ $("market").textContent="目前市場判斷　"+labels[r.market]+"　｜　近 24 筆有 "+r.n+" 次有效回覆";
+ $("vendors").replaceChildren(...ids.map(k=>{
+  const v=r.vendors[k],a=node("article");
+  a.append(node("small","供應商 "+k.toUpperCase()+"　·　座位 "+"ABC"[r.ids.indexOf(k)]),node("h3",labels[v.pick]),
+  node("p","過去回覆 "+v.n+" 次，個別比重 "+pct(v.personal)),
+  node("p",v.conflict?"近期有相反證據，保留個別判斷。":v.shared?"多家回覆一致，採用市場判斷。":v.n?"綜合市場與個別紀錄。":"只有市場紀錄。"),
+  node("p","模擬設定　"+labels[r.actual[k]],"sub"));return a;
+ }));
+ $("costs").replaceChildren(...["新版","RC2","整體期望值","舊版市場"].map((name,j)=>{const a=node("div",name);a.append(node("b",usd(r.cost[j])));return a}));
+ $("outcome").textContent="本筆首輪　"+describe(r)+"。";
+ $("weights").replaceChildren(...[["市場",r.weights],...ids.map(k=>[k.toUpperCase(),r.vendors[k].weights])].map(([name,v])=>node("p",name+"　"+v.map(pct).join("、"))));
+ const start=Math.max(0,i-24);$("evidence").start=start+1;
+ $("evidence").replaceChildren(...rows.slice(start,i).map(x=>node("li",describe(x))));
+ $("prev").disabled=i===0;$("next").disabled=i===127;
+ const change=rows.findIndex((x,j)=>j>i&&bars.slice(1).some(([,key])=>key(x)!==key(r)));
+ $("change").textContent=change<0?"回到開頭":"下次調整";
+ $("change").onclick=()=>go(change<0?1:change+1);
+}
+function go(i){$("index").value=i;draw()}
+$("mode").onchange=setup;$("index").oninput=draw;
+$("prev").onclick=()=>go(Number($("index").value)-1);$("next").onclick=()=>go(Number($("index").value)+1);
+$("reverse").onclick=()=>go(65);setup();
+</script></html>

@@ -1,0 +1,2244 @@
+{
+  "markets": {
+    "standard": {
+      "orders": 2000,
+      "arms": {
+        "buy": {
+          "mean": 1033.87936,
+          "exit_orders": 0,
+          "backup": 55,
+          "late": 967,
+          "bids": 0.0,
+          "interventions": 0
+        },
+        "fixed": {
+          "mean": 992.49478,
+          "exit_orders": 228,
+          "backup": 372,
+          "late": 837,
+          "bids": 1.619,
+          "interventions": 0
+        },
+        "pooled_now": {
+          "mean": 945.16277,
+          "exit_orders": 273,
+          "backup": 119,
+          "late": 947,
+          "bids": 1.482,
+          "interventions": 0
+        },
+        "history_now": {
+          "mean": 942.45622,
+          "exit_orders": 254,
+          "backup": 107,
+          "late": 946,
+          "bids": 1.523,
+          "interventions": 0
+        },
+        "pooled": {
+          "mean": 938.13211,
+          "exit_orders": 338,
+          "backup": 127,
+          "late": 945,
+          "bids": 1.601,
+          "interventions": 0
+        },
+        "full": {
+          "mean": 933.20265,
+          "exit_orders": 350,
+          "backup": 124,
+          "late": 940,
+          "bids": 1.685,
+          "interventions": 0
+        },
+        "no_exit": {
+          "mean": 929.35263,
+          "exit_orders": 462,
+          "backup": 165,
+          "late": 919,
+          "bids": 1.8025,
+          "interventions": 0
+        },
+        "guard": {
+          "mean": 936.5274,
+          "exit_orders": 349,
+          "backup": 121,
+          "late": 947,
+          "bids": 1.588,
+          "interventions": 194
+        }
+      },
+      "effects": {
+        "history": {
+          "baseline": "pooled",
+          "candidate": "full",
+          "mean_ci": [
+            4.92946,
+            3.06314,
+            6.79578
+          ],
+          "adjusted_ci": [
+            4.47946,
+            2.18055,
+            6.77837
+          ],
+          "wins": 442,
+          "ties": 1375,
+          "losses": 183,
+          "worst5_added": 84.1113,
+          "tail_n": 100,
+          "max_added": 264.91,
+          "seed_positive": 14
+        },
+        "planning": {
+          "baseline": "history_now",
+          "candidate": "full",
+          "mean_ci": [
+            9.25357,
+            6.25682,
+            12.25033
+          ],
+          "adjusted_ci": [
+            5.20357,
+            1.50936,
+            8.89779
+          ],
+          "wins": 686,
+          "ties": 1080,
+          "losses": 234,
+          "worst5_added": 110.9685,
+          "tail_n": 100,
+          "max_added": 327.56,
+          "seed_positive": 15
+        },
+        "history_one_step": {
+          "baseline": "pooled_now",
+          "candidate": "history_now",
+          "mean_ci": [
+            2.70655,
+            1.39377,
+            4.01932
+          ],
+          "adjusted_ci": [
+            3.53154,
+            1.94062,
+            5.12247
+          ],
+          "wins": 227,
+          "ties": 1687,
+          "losses": 86,
+          "worst5_added": 44.3677,
+          "tail_n": 100,
+          "max_added": 264.91,
+          "seed_positive": 12
+        },
+        "planning_pooled": {
+          "baseline": "pooled_now",
+          "candidate": "pooled",
+          "mean_ci": [
+            7.03066,
+            5.1216,
+            8.93972
+          ],
+          "adjusted_ci": [
+            4.25566,
+            2.17659,
+            6.33473
+          ],
+          "wins": 505,
+          "ties": 1307,
+          "losses": 188,
+          "worst5_added": 90.5661,
+          "tail_n": 100,
+          "max_added": 327.56,
+          "seed_positive": 15
+        },
+        "joint": {
+          "baseline": "pooled_now",
+          "candidate": "full",
+          "mean_ci": [
+            11.96012,
+            8.88457,
+            15.03567
+          ],
+          "adjusted_ci": [
+            8.73512,
+            5.0503,
+            12.41994
+          ],
+          "wins": 840,
+          "ties": 884,
+          "losses": 276,
+          "worst5_added": 120.1234,
+          "tail_n": 100,
+          "max_added": 327.56,
+          "seed_positive": 15
+        },
+        "exit_penalty": {
+          "baseline": "no_exit",
+          "candidate": "full",
+          "mean_ci": [
+            -3.85001,
+            -5.35077,
+            -2.34926
+          ],
+          "adjusted_ci": [
+            1.21249,
+            -1.12922,
+            3.55419
+          ],
+          "wins": 252,
+          "ties": 1201,
+          "losses": 547,
+          "worst5_added": 72.1456,
+          "tail_n": 100,
+          "max_added": 229.09,
+          "seed_positive": 1
+        },
+        "guard": {
+          "baseline": "full",
+          "candidate": "guard",
+          "mean_ci": [
+            -3.32476,
+            -4.05057,
+            -2.59894
+          ],
+          "adjusted_ci": [
+            -3.21225,
+            -4.00454,
+            -2.41997
+          ],
+          "wins": 6,
+          "ties": 1806,
+          "losses": 188,
+          "worst5_added": 60.4688,
+          "tail_n": 100,
+          "max_added": 162.06,
+          "seed_positive": 0
+        },
+        "vs_buy": {
+          "baseline": "buy",
+          "candidate": "full",
+          "mean_ci": [
+            100.67671,
+            95.06521,
+            106.28821
+          ],
+          "adjusted_ci": [
+            86.53921,
+            79.96542,
+            93.113
+          ],
+          "wins": 1780,
+          "ties": 37,
+          "losses": 183,
+          "worst5_added": 133.0532,
+          "tail_n": 100,
+          "max_added": 268.6,
+          "seed_positive": 16
+        },
+        "vs_fixed": {
+          "baseline": "fixed",
+          "candidate": "full",
+          "mean_ci": [
+            59.29213,
+            53.67905,
+            64.90522
+          ],
+          "adjusted_ci": [
+            54.07964,
+            47.92006,
+            60.23921
+          ],
+          "wins": 1424,
+          "ties": 208,
+          "losses": 368,
+          "worst5_added": 124.3446,
+          "tail_n": 100,
+          "max_added": 285.35,
+          "seed_positive": 16
+        }
+      }
+    },
+    "clearance": {
+      "orders": 2000,
+      "arms": {
+        "buy": {
+          "mean": 1033.87936,
+          "exit_orders": 0,
+          "backup": 55,
+          "late": 967,
+          "bids": 0.0,
+          "interventions": 0
+        },
+        "fixed": {
+          "mean": 984.13402,
+          "exit_orders": 164,
+          "backup": 319,
+          "late": 856,
+          "bids": 1.366,
+          "interventions": 0
+        },
+        "pooled_now": {
+          "mean": 927.05033,
+          "exit_orders": 226,
+          "backup": 96,
+          "late": 943,
+          "bids": 1.318,
+          "interventions": 0
+        },
+        "history_now": {
+          "mean": 931.7625,
+          "exit_orders": 230,
+          "backup": 128,
+          "late": 933,
+          "bids": 1.385,
+          "interventions": 0
+        },
+        "pooled": {
+          "mean": 918.54119,
+          "exit_orders": 307,
+          "backup": 112,
+          "late": 935,
+          "bids": 1.4365,
+          "interventions": 0
+        },
+        "full": {
+          "mean": 921.57378,
+          "exit_orders": 356,
+          "backup": 157,
+          "late": 909,
+          "bids": 1.549,
+          "interventions": 0
+        },
+        "no_exit": {
+          "mean": 915.76691,
+          "exit_orders": 474,
+          "backup": 200,
+          "late": 895,
+          "bids": 1.675,
+          "interventions": 0
+        },
+        "guard": {
+          "mean": 920.21072,
+          "exit_orders": 350,
+          "backup": 124,
+          "late": 928,
+          "bids": 1.476,
+          "interventions": 146
+        }
+      },
+      "effects": {
+        "history": {
+          "baseline": "pooled",
+          "candidate": "full",
+          "mean_ci": [
+            -3.03259,
+            -5.46678,
+            -0.5984
+          ],
+          "adjusted_ci": [
+            -4.98259,
+            -7.81344,
+            -2.15174
+          ],
+          "wins": 308,
+          "ties": 1516,
+          "losses": 176,
+          "worst5_added": 165.9253,
+          "tail_n": 100,
+          "max_added": 314.99,
+          "seed_positive": 3
+        },
+        "planning": {
+          "baseline": "history_now",
+          "candidate": "full",
+          "mean_ci": [
+            10.18872,
+            7.68929,
+            12.68814
+          ],
+          "adjusted_ci": [
+            5.16371,
+            2.39186,
+            7.93557
+          ],
+          "wins": 795,
+          "ties": 1022,
+          "losses": 183,
+          "worst5_added": 146.4718,
+          "tail_n": 100,
+          "max_added": 327.97,
+          "seed_positive": 16
+        },
+        "history_one_step": {
+          "baseline": "pooled_now",
+          "candidate": "history_now",
+          "mean_ci": [
+            -4.71216,
+            -6.4667,
+            -2.95763
+          ],
+          "adjusted_ci": [
+            -4.89966,
+            -6.67782,
+            -3.12151
+          ],
+          "wins": 43,
+          "ties": 1866,
+          "losses": 91,
+          "worst5_added": 109.7138,
+          "tail_n": 100,
+          "max_added": 314.17,
+          "seed_positive": 0
+        },
+        "planning_pooled": {
+          "baseline": "pooled_now",
+          "candidate": "pooled",
+          "mean_ci": [
+            8.50914,
+            7.13397,
+            9.88431
+          ],
+          "adjusted_ci": [
+            5.24664,
+            3.89259,
+            6.60069
+          ],
+          "wins": 587,
+          "ties": 1270,
+          "losses": 143,
+          "worst5_added": 89.4623,
+          "tail_n": 100,
+          "max_added": 327.97,
+          "seed_positive": 16
+        },
+        "joint": {
+          "baseline": "pooled_now",
+          "candidate": "full",
+          "mean_ci": [
+            5.47655,
+            2.54737,
+            8.40573
+          ],
+          "adjusted_ci": [
+            0.26405,
+            -3.06203,
+            3.59013
+          ],
+          "wins": 816,
+          "ties": 928,
+          "losses": 256,
+          "worst5_added": 184.8236,
+          "tail_n": 100,
+          "max_added": 327.97,
+          "seed_positive": 14
+        },
+        "exit_penalty": {
+          "baseline": "no_exit",
+          "candidate": "full",
+          "mean_ci": [
+            -5.80687,
+            -7.92483,
+            -3.68891
+          ],
+          "adjusted_ci": [
+            -0.70687,
+            -3.64202,
+            2.22828
+          ],
+          "wins": 164,
+          "ties": 1192,
+          "losses": 644,
+          "worst5_added": 89.0283,
+          "tail_n": 100,
+          "max_added": 344.97,
+          "seed_positive": 3
+        },
+        "guard": {
+          "baseline": "full",
+          "candidate": "guard",
+          "mean_ci": [
+            1.36306,
+            0.16454,
+            2.56158
+          ],
+          "adjusted_ci": [
+            1.77556,
+            0.52897,
+            3.02215
+          ],
+          "wins": 50,
+          "ties": 1863,
+          "losses": 87,
+          "worst5_added": 57.6178,
+          "tail_n": 100,
+          "max_added": 162.06,
+          "seed_positive": 10
+        },
+        "vs_buy": {
+          "baseline": "buy",
+          "candidate": "full",
+          "mean_ci": [
+            112.30558,
+            106.99958,
+            117.61157
+          ],
+          "adjusted_ci": [
+            98.09307,
+            91.86507,
+            104.32108
+          ],
+          "wins": 1749,
+          "ties": 40,
+          "losses": 211,
+          "worst5_added": 152.0707,
+          "tail_n": 100,
+          "max_added": 268.6,
+          "seed_positive": 16
+        },
+        "vs_fixed": {
+          "baseline": "fixed",
+          "candidate": "full",
+          "mean_ci": [
+            62.56024,
+            57.03467,
+            68.08582
+          ],
+          "adjusted_ci": [
+            54.68524,
+            48.18375,
+            61.18674
+          ],
+          "wins": 1544,
+          "ties": 255,
+          "losses": 201,
+          "worst5_added": 147.9009,
+          "tail_n": 100,
+          "max_added": 327.97,
+          "seed_positive": 16
+        }
+      }
+    },
+    "short": {
+      "orders": 2000,
+      "arms": {
+        "buy": {
+          "mean": 1033.87936,
+          "exit_orders": 0,
+          "backup": 55,
+          "late": 967,
+          "bids": 0.0,
+          "interventions": 0
+        },
+        "fixed": {
+          "mean": 1010.12009,
+          "exit_orders": 200,
+          "backup": 551,
+          "late": 752,
+          "bids": 1.4645,
+          "interventions": 0
+        },
+        "pooled_now": {
+          "mean": 969.34205,
+          "exit_orders": 188,
+          "backup": 170,
+          "late": 917,
+          "bids": 1.1525,
+          "interventions": 0
+        },
+        "history_now": {
+          "mean": 967.96885,
+          "exit_orders": 180,
+          "backup": 169,
+          "late": 915,
+          "bids": 1.195,
+          "interventions": 0
+        },
+        "pooled": {
+          "mean": 966.27322,
+          "exit_orders": 233,
+          "backup": 186,
+          "late": 918,
+          "bids": 1.239,
+          "interventions": 0
+        },
+        "full": {
+          "mean": 963.5862,
+          "exit_orders": 238,
+          "backup": 190,
+          "late": 914,
+          "bids": 1.3015,
+          "interventions": 0
+        },
+        "no_exit": {
+          "mean": 961.43827,
+          "exit_orders": 327,
+          "backup": 232,
+          "late": 898,
+          "bids": 1.37,
+          "interventions": 0
+        },
+        "guard": {
+          "mean": 964.09572,
+          "exit_orders": 238,
+          "backup": 183,
+          "late": 916,
+          "bids": 1.263,
+          "interventions": 77
+        }
+      },
+      "effects": {
+        "history": {
+          "baseline": "pooled",
+          "candidate": "full",
+          "mean_ci": [
+            2.68701,
+            1.43576,
+            3.93827
+          ],
+          "adjusted_ci": [
+            2.49951,
+            0.96838,
+            4.03065
+          ],
+          "wins": 263,
+          "ties": 1646,
+          "losses": 91,
+          "worst5_added": 61.4134,
+          "tail_n": 100,
+          "max_added": 291.06,
+          "seed_positive": 14
+        },
+        "planning": {
+          "baseline": "history_now",
+          "candidate": "full",
+          "mean_ci": [
+            4.38265,
+            1.49787,
+            7.26743
+          ],
+          "adjusted_ci": [
+            2.09515,
+            -1.41531,
+            5.60561
+          ],
+          "wins": 379,
+          "ties": 1471,
+          "losses": 150,
+          "worst5_added": 111.0092,
+          "tail_n": 100,
+          "max_added": 300.09,
+          "seed_positive": 13
+        },
+        "history_one_step": {
+          "baseline": "pooled_now",
+          "candidate": "history_now",
+          "mean_ci": [
+            1.37319,
+            0.18296,
+            2.56343
+          ],
+          "adjusted_ci": [
+            1.67319,
+            0.33929,
+            3.0071
+          ],
+          "wins": 145,
+          "ties": 1799,
+          "losses": 56,
+          "worst5_added": 31.5772,
+          "tail_n": 100,
+          "max_added": 195.02,
+          "seed_positive": 11
+        },
+        "planning_pooled": {
+          "baseline": "pooled_now",
+          "candidate": "pooled",
+          "mean_ci": [
+            3.06883,
+            0.65207,
+            5.48559
+          ],
+          "adjusted_ci": [
+            1.26883,
+            -1.6599,
+            4.19756
+          ],
+          "wins": 286,
+          "ties": 1574,
+          "losses": 140,
+          "worst5_added": 99.107,
+          "tail_n": 100,
+          "max_added": 300.09,
+          "seed_positive": 12
+        },
+        "joint": {
+          "baseline": "pooled_now",
+          "candidate": "full",
+          "mean_ci": [
+            5.75584,
+            2.85723,
+            8.65446
+          ],
+          "adjusted_ci": [
+            3.76835,
+            0.29859,
+            7.2381
+          ],
+          "wins": 492,
+          "ties": 1317,
+          "losses": 191,
+          "worst5_added": 118.6938,
+          "tail_n": 100,
+          "max_added": 300.09,
+          "seed_positive": 13
+        },
+        "exit_penalty": {
+          "baseline": "no_exit",
+          "candidate": "full",
+          "mean_ci": [
+            -2.14793,
+            -4.93052,
+            0.63465
+          ],
+          "adjusted_ci": [
+            1.56456,
+            -1.54308,
+            4.67221
+          ],
+          "wins": 220,
+          "ties": 1311,
+          "losses": 469,
+          "worst5_added": 75.194,
+          "tail_n": 100,
+          "max_added": 376.58,
+          "seed_positive": 5
+        },
+        "guard": {
+          "baseline": "full",
+          "candidate": "guard",
+          "mean_ci": [
+            -0.50952,
+            -0.90566,
+            -0.11338
+          ],
+          "adjusted_ci": [
+            -0.50952,
+            -0.90566,
+            -0.11338
+          ],
+          "wins": 7,
+          "ties": 1923,
+          "losses": 70,
+          "worst5_added": 20.0415,
+          "tail_n": 100,
+          "max_added": 107.8,
+          "seed_positive": 3
+        },
+        "vs_buy": {
+          "baseline": "buy",
+          "candidate": "full",
+          "mean_ci": [
+            70.29315,
+            65.91936,
+            74.66695
+          ],
+          "adjusted_ci": [
+            60.88065,
+            55.75809,
+            66.00322
+          ],
+          "wins": 1522,
+          "ties": 230,
+          "losses": 248,
+          "worst5_added": 167.4622,
+          "tail_n": 100,
+          "max_added": 266.21,
+          "seed_positive": 16
+        },
+        "vs_fixed": {
+          "baseline": "fixed",
+          "candidate": "full",
+          "mean_ci": [
+            46.5339,
+            41.05343,
+            52.01436
+          ],
+          "adjusted_ci": [
+            44.6964,
+            38.51278,
+            50.88001
+          ],
+          "wins": 1123,
+          "ties": 431,
+          "losses": 446,
+          "worst5_added": 140.5911,
+          "tail_n": 100,
+          "max_added": 314.3,
+          "seed_positive": 16
+        }
+      }
+    },
+    "indifferent": {
+      "orders": 2000,
+      "arms": {
+        "buy": {
+          "mean": 1033.87936,
+          "exit_orders": 0,
+          "backup": 55,
+          "late": 967,
+          "bids": 0.0,
+          "interventions": 0
+        },
+        "fixed": {
+          "mean": 992.49478,
+          "exit_orders": 228,
+          "backup": 372,
+          "late": 837,
+          "bids": 1.619,
+          "interventions": 0
+        },
+        "pooled_now": {
+          "mean": 947.34444,
+          "exit_orders": 286,
+          "backup": 122,
+          "late": 967,
+          "bids": 1.503,
+          "interventions": 0
+        },
+        "history_now": {
+          "mean": 944.58215,
+          "exit_orders": 268,
+          "backup": 110,
+          "late": 964,
+          "bids": 1.544,
+          "interventions": 0
+        },
+        "pooled": {
+          "mean": 940.97922,
+          "exit_orders": 354,
+          "backup": 133,
+          "late": 961,
+          "bids": 1.623,
+          "interventions": 0
+        },
+        "full": {
+          "mean": 936.16177,
+          "exit_orders": 365,
+          "backup": 128,
+          "late": 952,
+          "bids": 1.706,
+          "interventions": 0
+        },
+        "no_exit": {
+          "mean": 934.28066,
+          "exit_orders": 481,
+          "backup": 176,
+          "late": 934,
+          "bids": 1.829,
+          "interventions": 0
+        },
+        "guard": {
+          "mean": 939.43943,
+          "exit_orders": 363,
+          "backup": 124,
+          "late": 958,
+          "bids": 1.603,
+          "interventions": 206
+        }
+      },
+      "effects": {
+        "history": {
+          "baseline": "pooled",
+          "candidate": "full",
+          "mean_ci": [
+            4.81745,
+            2.78268,
+            6.85222
+          ],
+          "adjusted_ci": [
+            4.47995,
+            2.02553,
+            6.93437
+          ],
+          "wins": 431,
+          "ties": 1382,
+          "losses": 187,
+          "worst5_added": 82.0923,
+          "tail_n": 100,
+          "max_added": 264.91,
+          "seed_positive": 15
+        },
+        "planning": {
+          "baseline": "history_now",
+          "candidate": "full",
+          "mean_ci": [
+            8.42038,
+            5.40974,
+            11.43102
+          ],
+          "adjusted_ci": [
+            4.25788,
+            0.4739,
+            8.04186
+          ],
+          "wins": 662,
+          "ties": 1096,
+          "losses": 242,
+          "worst5_added": 112.6388,
+          "tail_n": 100,
+          "max_added": 327.56,
+          "seed_positive": 15
+        },
+        "history_one_step": {
+          "baseline": "pooled_now",
+          "candidate": "history_now",
+          "mean_ci": [
+            2.76229,
+            1.50542,
+            4.01916
+          ],
+          "adjusted_ci": [
+            3.54979,
+            2.02348,
+            5.0761
+          ],
+          "wins": 230,
+          "ties": 1685,
+          "losses": 85,
+          "worst5_added": 42.4529,
+          "tail_n": 100,
+          "max_added": 264.91,
+          "seed_positive": 15
+        },
+        "planning_pooled": {
+          "baseline": "pooled_now",
+          "candidate": "pooled",
+          "mean_ci": [
+            6.36522,
+            4.34958,
+            8.38086
+          ],
+          "adjusted_ci": [
+            3.32772,
+            0.90444,
+            5.751
+          ],
+          "wins": 492,
+          "ties": 1317,
+          "losses": 191,
+          "worst5_added": 99.172,
+          "tail_n": 100,
+          "max_added": 327.56,
+          "seed_positive": 15
+        },
+        "joint": {
+          "baseline": "pooled_now",
+          "candidate": "full",
+          "mean_ci": [
+            11.18267,
+            8.29441,
+            14.07093
+          ],
+          "adjusted_ci": [
+            7.80767,
+            4.29461,
+            11.32073
+          ],
+          "wins": 820,
+          "ties": 896,
+          "losses": 284,
+          "worst5_added": 119.9598,
+          "tail_n": 100,
+          "max_added": 327.56,
+          "seed_positive": 15
+        },
+        "exit_penalty": {
+          "baseline": "no_exit",
+          "candidate": "full",
+          "mean_ci": [
+            -1.88111,
+            -3.78931,
+            0.0271
+          ],
+          "adjusted_ci": [
+            3.40639,
+            0.57553,
+            6.23726
+          ],
+          "wins": 277,
+          "ties": 1195,
+          "losses": 528,
+          "worst5_added": 71.0149,
+          "tail_n": 100,
+          "max_added": 186.22,
+          "seed_positive": 2
+        },
+        "guard": {
+          "baseline": "full",
+          "candidate": "guard",
+          "mean_ci": [
+            -3.27766,
+            -4.11733,
+            -2.43798
+          ],
+          "adjusted_ci": [
+            -3.12766,
+            -4.03268,
+            -2.22263
+          ],
+          "wins": 9,
+          "ties": 1794,
+          "losses": 197,
+          "worst5_added": 60.2421,
+          "tail_n": 100,
+          "max_added": 162.06,
+          "seed_positive": 0
+        },
+        "vs_buy": {
+          "baseline": "buy",
+          "candidate": "full",
+          "mean_ci": [
+            97.71758,
+            92.06328,
+            103.37189
+          ],
+          "adjusted_ci": [
+            82.94258,
+            76.2129,
+            89.67227
+          ],
+          "wins": 1768,
+          "ties": 40,
+          "losses": 192,
+          "worst5_added": 137.6528,
+          "tail_n": 100,
+          "max_added": 268.6,
+          "seed_positive": 16
+        },
+        "vs_fixed": {
+          "baseline": "fixed",
+          "candidate": "full",
+          "mean_ci": [
+            56.33301,
+            50.54356,
+            62.12246
+          ],
+          "adjusted_ci": [
+            50.48301,
+            43.96466,
+            57.00136
+          ],
+          "wins": 1389,
+          "ties": 213,
+          "losses": 398,
+          "worst5_added": 129.3412,
+          "tail_n": 100,
+          "max_added": 285.35,
+          "seed_positive": 16
+        }
+      }
+    }
+  },
+  "qwen_pilot": {
+    "orders": 32,
+    "arms": {
+      "buy": {
+        "mean": 1026.39219,
+        "exit_orders": 0,
+        "backup": 0,
+        "late": 13,
+        "bids": 0.0,
+        "interventions": 0
+      },
+      "fixed": {
+        "mean": 978.17875,
+        "exit_orders": 2,
+        "backup": 4,
+        "late": 13,
+        "bids": 1.7188,
+        "interventions": 0
+      },
+      "pooled_now": {
+        "mean": 926.11219,
+        "exit_orders": 3,
+        "backup": 2,
+        "late": 13,
+        "bids": 1.5625,
+        "interventions": 0
+      },
+      "history_now": {
+        "mean": 928.8275,
+        "exit_orders": 3,
+        "backup": 2,
+        "late": 13,
+        "bids": 1.5625,
+        "interventions": 0
+      },
+      "pooled": {
+        "mean": 926.33406,
+        "exit_orders": 6,
+        "backup": 2,
+        "late": 13,
+        "bids": 1.5312,
+        "interventions": 0
+      },
+      "full": {
+        "mean": 921.67813,
+        "exit_orders": 5,
+        "backup": 2,
+        "late": 12,
+        "bids": 1.5,
+        "interventions": 0
+      },
+      "no_exit": {
+        "mean": 908.49906,
+        "exit_orders": 6,
+        "backup": 2,
+        "late": 13,
+        "bids": 1.6562,
+        "interventions": 0
+      },
+      "guard": {
+        "mean": 921.67813,
+        "exit_orders": 5,
+        "backup": 2,
+        "late": 12,
+        "bids": 1.5,
+        "interventions": 0
+      },
+      "qwen": {
+        "mean": 1042.61812,
+        "exit_orders": 1,
+        "backup": 5,
+        "late": 9,
+        "bids": 0.7188,
+        "interventions": 0
+      }
+    },
+    "vs_qwen": {
+      "baseline": "qwen",
+      "candidate": "full",
+      "mean_ci": [
+        120.94,
+        89.63282,
+        152.24718
+      ],
+      "adjusted_ci": [
+        109.22125,
+        71.09426,
+        147.34824
+      ],
+      "wins": 25,
+      "ties": 4,
+      "losses": 3,
+      "worst5_added": 98.045,
+      "tail_n": 2,
+      "max_added": 192.0,
+      "seed_positive": 16
+    },
+    "decisions": {
+      "n": 44,
+      "median_ms": 6204.63,
+      "p95_ms": 25837.3
+    }
+  },
+  "replication": {
+    "markets": {
+      "standard": {
+        "orders": 2000,
+        "arms": {
+          "buy": {
+            "mean": 1036.21488,
+            "exit_orders": 0,
+            "backup": 73,
+            "late": 962,
+            "bids": 0.0,
+            "interventions": 0
+          },
+          "fixed": {
+            "mean": 994.36514,
+            "exit_orders": 234,
+            "backup": 386,
+            "late": 817,
+            "bids": 1.5735,
+            "interventions": 0
+          },
+          "pooled_now": {
+            "mean": 945.63458,
+            "exit_orders": 254,
+            "backup": 132,
+            "late": 909,
+            "bids": 1.432,
+            "interventions": 0
+          },
+          "history_now": {
+            "mean": 943.63036,
+            "exit_orders": 236,
+            "backup": 125,
+            "late": 917,
+            "bids": 1.476,
+            "interventions": 0
+          },
+          "pooled": {
+            "mean": 940.25632,
+            "exit_orders": 327,
+            "backup": 149,
+            "late": 907,
+            "bids": 1.5535,
+            "interventions": 0
+          },
+          "full": {
+            "mean": 935.08729,
+            "exit_orders": 339,
+            "backup": 151,
+            "late": 905,
+            "bids": 1.632,
+            "interventions": 0
+          },
+          "no_exit": {
+            "mean": 931.85421,
+            "exit_orders": 455,
+            "backup": 193,
+            "late": 882,
+            "bids": 1.776,
+            "interventions": 0
+          },
+          "guard": {
+            "mean": 938.20762,
+            "exit_orders": 335,
+            "backup": 142,
+            "late": 908,
+            "bids": 1.5305,
+            "interventions": 203
+          }
+        },
+        "effects": {
+          "history": {
+            "baseline": "pooled",
+            "candidate": "full",
+            "mean_ci": [
+              5.16902,
+              3.30754,
+              7.03051
+            ],
+            "adjusted_ci": [
+              4.75652,
+              2.71331,
+              6.79974
+            ],
+            "wins": 449,
+            "ties": 1381,
+            "losses": 170,
+            "worst5_added": 86.3408,
+            "tail_n": 100,
+            "max_added": 313.56,
+            "seed_positive": 16
+          },
+          "planning": {
+            "baseline": "history_now",
+            "candidate": "full",
+            "mean_ci": [
+              8.54307,
+              6.56983,
+              10.51631
+            ],
+            "adjusted_ci": [
+              4.08057,
+              1.59648,
+              6.56466
+            ],
+            "wins": 689,
+            "ties": 1072,
+            "losses": 239,
+            "worst5_added": 126.6826,
+            "tail_n": 100,
+            "max_added": 331.81,
+            "seed_positive": 16
+          },
+          "history_one_step": {
+            "baseline": "pooled_now",
+            "candidate": "history_now",
+            "mean_ci": [
+              2.00421,
+              0.72938,
+              3.27905
+            ],
+            "adjusted_ci": [
+              2.71672,
+              1.01391,
+              4.41952
+            ],
+            "wins": 195,
+            "ties": 1707,
+            "losses": 98,
+            "worst5_added": 47.4225,
+            "tail_n": 100,
+            "max_added": 290.42,
+            "seed_positive": 13
+          },
+          "planning_pooled": {
+            "baseline": "pooled_now",
+            "candidate": "pooled",
+            "mean_ci": [
+              5.37826,
+              3.50128,
+              7.25524
+            ],
+            "adjusted_ci": [
+              2.04076,
+              -0.35118,
+              4.4327
+            ],
+            "wins": 476,
+            "ties": 1322,
+            "losses": 202,
+            "worst5_added": 108.6205,
+            "tail_n": 100,
+            "max_added": 331.81,
+            "seed_positive": 16
+          },
+          "joint": {
+            "baseline": "pooled_now",
+            "candidate": "full",
+            "mean_ci": [
+              10.54729,
+              8.17852,
+              12.91605
+            ],
+            "adjusted_ci": [
+              6.79729,
+              3.63693,
+              9.95764
+            ],
+            "wins": 820,
+            "ties": 893,
+            "losses": 287,
+            "worst5_added": 129.4941,
+            "tail_n": 100,
+            "max_added": 331.81,
+            "seed_positive": 16
+          },
+          "exit_penalty": {
+            "baseline": "no_exit",
+            "candidate": "full",
+            "mean_ci": [
+              -3.23307,
+              -5.98289,
+              -0.48326
+            ],
+            "adjusted_ci": [
+              1.60442,
+              -1.99111,
+              5.19996
+            ],
+            "wins": 257,
+            "ties": 1190,
+            "losses": 553,
+            "worst5_added": 75.016,
+            "tail_n": 100,
+            "max_added": 234.51,
+            "seed_positive": 5
+          },
+          "guard": {
+            "baseline": "full",
+            "candidate": "guard",
+            "mean_ci": [
+              -3.12033,
+              -3.74415,
+              -2.49651
+            ],
+            "adjusted_ci": [
+              -2.85783,
+              -3.57142,
+              -2.14424
+            ],
+            "wins": 12,
+            "ties": 1797,
+            "losses": 191,
+            "worst5_added": 62.5659,
+            "tail_n": 100,
+            "max_added": 161.0,
+            "seed_positive": 0
+          },
+          "vs_buy": {
+            "baseline": "buy",
+            "candidate": "full",
+            "mean_ci": [
+              101.12758,
+              98.32426,
+              103.93091
+            ],
+            "adjusted_ci": [
+              87.21509,
+              83.78543,
+              90.64474
+            ],
+            "wins": 1766,
+            "ties": 60,
+            "losses": 174,
+            "worst5_added": 137.7346,
+            "tail_n": 100,
+            "max_added": 259.89,
+            "seed_positive": 16
+          },
+          "vs_fixed": {
+            "baseline": "fixed",
+            "candidate": "full",
+            "mean_ci": [
+              59.27785,
+              55.39567,
+              63.16003
+            ],
+            "adjusted_ci": [
+              54.55285,
+              49.87079,
+              59.23491
+            ],
+            "wins": 1423,
+            "ties": 218,
+            "losses": 359,
+            "worst5_added": 121.6238,
+            "tail_n": 100,
+            "max_added": 290.4,
+            "seed_positive": 16
+          }
+        }
+      },
+      "clearance": {
+        "orders": 2000,
+        "arms": {
+          "buy": {
+            "mean": 1036.21488,
+            "exit_orders": 0,
+            "backup": 73,
+            "late": 962,
+            "bids": 0.0,
+            "interventions": 0
+          },
+          "fixed": {
+            "mean": 985.31256,
+            "exit_orders": 167,
+            "backup": 326,
+            "late": 845,
+            "bids": 1.341,
+            "interventions": 0
+          },
+          "pooled_now": {
+            "mean": 927.75952,
+            "exit_orders": 216,
+            "backup": 107,
+            "late": 917,
+            "bids": 1.284,
+            "interventions": 0
+          },
+          "history_now": {
+            "mean": 932.18048,
+            "exit_orders": 228,
+            "backup": 141,
+            "late": 901,
+            "bids": 1.337,
+            "interventions": 0
+          },
+          "pooled": {
+            "mean": 918.76773,
+            "exit_orders": 284,
+            "backup": 120,
+            "late": 913,
+            "bids": 1.3855,
+            "interventions": 0
+          },
+          "full": {
+            "mean": 920.64524,
+            "exit_orders": 331,
+            "backup": 163,
+            "late": 889,
+            "bids": 1.4875,
+            "interventions": 0
+          },
+          "no_exit": {
+            "mean": 915.17325,
+            "exit_orders": 450,
+            "backup": 211,
+            "late": 883,
+            "bids": 1.634,
+            "interventions": 0
+          },
+          "guard": {
+            "mean": 920.72779,
+            "exit_orders": 327,
+            "backup": 144,
+            "late": 897,
+            "bids": 1.436,
+            "interventions": 103
+          }
+        },
+        "effects": {
+          "history": {
+            "baseline": "pooled",
+            "candidate": "full",
+            "mean_ci": [
+              -1.87751,
+              -3.132,
+              -0.62302
+            ],
+            "adjusted_ci": [
+              -3.60251,
+              -5.07994,
+              -2.12508
+            ],
+            "wins": 324,
+            "ties": 1520,
+            "losses": 156,
+            "worst5_added": 156.8467,
+            "tail_n": 100,
+            "max_added": 322.02,
+            "seed_positive": 4
+          },
+          "planning": {
+            "baseline": "history_now",
+            "candidate": "full",
+            "mean_ci": [
+              11.53524,
+              9.29409,
+              13.77639
+            ],
+            "adjusted_ci": [
+              7.11024,
+              3.94669,
+              10.27379
+            ],
+            "wins": 800,
+            "ties": 1047,
+            "losses": 153,
+            "worst5_added": 138.1557,
+            "tail_n": 100,
+            "max_added": 331.81,
+            "seed_positive": 15
+          },
+          "history_one_step": {
+            "baseline": "pooled_now",
+            "candidate": "history_now",
+            "mean_ci": [
+              -4.42096,
+              -5.93197,
+              -2.90995
+            ],
+            "adjusted_ci": [
+              -4.94596,
+              -6.62185,
+              -3.27007
+            ],
+            "wins": 41,
+            "ties": 1881,
+            "losses": 78,
+            "worst5_added": 100.8293,
+            "tail_n": 100,
+            "max_added": 317.29,
+            "seed_positive": 0
+          },
+          "planning_pooled": {
+            "baseline": "pooled_now",
+            "candidate": "pooled",
+            "mean_ci": [
+              8.99179,
+              7.2839,
+              10.69968
+            ],
+            "adjusted_ci": [
+              5.76679,
+              3.46682,
+              8.06676
+            ],
+            "wins": 578,
+            "ties": 1303,
+            "losses": 119,
+            "worst5_added": 79.0034,
+            "tail_n": 100,
+            "max_added": 331.81,
+            "seed_positive": 15
+          },
+          "joint": {
+            "baseline": "pooled_now",
+            "candidate": "full",
+            "mean_ci": [
+              7.11428,
+              5.01755,
+              9.21101
+            ],
+            "adjusted_ci": [
+              2.16428,
+              -0.75724,
+              5.0858
+            ],
+            "wins": 822,
+            "ties": 961,
+            "losses": 217,
+            "worst5_added": 181.172,
+            "tail_n": 100,
+            "max_added": 331.81,
+            "seed_positive": 15
+          },
+          "exit_penalty": {
+            "baseline": "no_exit",
+            "candidate": "full",
+            "mean_ci": [
+              -5.47199,
+              -8.59242,
+              -2.35157
+            ],
+            "adjusted_ci": [
+              -0.1095,
+              -4.11579,
+              3.8968
+            ],
+            "wins": 190,
+            "ties": 1137,
+            "losses": 673,
+            "worst5_added": 93.1194,
+            "tail_n": 100,
+            "max_added": 360.57,
+            "seed_positive": 2
+          },
+          "guard": {
+            "baseline": "full",
+            "candidate": "guard",
+            "mean_ci": [
+              -0.08254,
+              -1.69193,
+              1.52684
+            ],
+            "adjusted_ci": [
+              0.17996,
+              -1.44997,
+              1.80988
+            ],
+            "wins": 28,
+            "ties": 1904,
+            "losses": 68,
+            "worst5_added": 51.7211,
+            "tail_n": 100,
+            "max_added": 160.19,
+            "seed_positive": 8
+          },
+          "vs_buy": {
+            "baseline": "buy",
+            "candidate": "full",
+            "mean_ci": [
+              115.56964,
+              112.51595,
+              118.62332
+            ],
+            "adjusted_ci": [
+              102.10713,
+              98.95436,
+              105.25991
+            ],
+            "wins": 1767,
+            "ties": 62,
+            "losses": 171,
+            "worst5_added": 144.2879,
+            "tail_n": 100,
+            "max_added": 273.43,
+            "seed_positive": 16
+          },
+          "vs_fixed": {
+            "baseline": "fixed",
+            "candidate": "full",
+            "mean_ci": [
+              64.66732,
+              61.71945,
+              67.61519
+            ],
+            "adjusted_ci": [
+              57.84232,
+              54.06385,
+              61.62079
+            ],
+            "wins": 1587,
+            "ties": 258,
+            "losses": 155,
+            "worst5_added": 130.7784,
+            "tail_n": 100,
+            "max_added": 319.14,
+            "seed_positive": 16
+          }
+        }
+      },
+      "short": {
+        "orders": 2000,
+        "arms": {
+          "buy": {
+            "mean": 1036.21488,
+            "exit_orders": 0,
+            "backup": 73,
+            "late": 962,
+            "bids": 0.0,
+            "interventions": 0
+          },
+          "fixed": {
+            "mean": 1011.32708,
+            "exit_orders": 213,
+            "backup": 560,
+            "late": 727,
+            "bids": 1.4085,
+            "interventions": 0
+          },
+          "pooled_now": {
+            "mean": 972.31104,
+            "exit_orders": 203,
+            "backup": 194,
+            "late": 878,
+            "bids": 1.1145,
+            "interventions": 0
+          },
+          "history_now": {
+            "mean": 971.24857,
+            "exit_orders": 194,
+            "backup": 194,
+            "late": 881,
+            "bids": 1.1515,
+            "interventions": 0
+          },
+          "pooled": {
+            "mean": 968.25266,
+            "exit_orders": 255,
+            "backup": 213,
+            "late": 871,
+            "bids": 1.199,
+            "interventions": 0
+          },
+          "full": {
+            "mean": 966.44227,
+            "exit_orders": 256,
+            "backup": 223,
+            "late": 863,
+            "bids": 1.2445,
+            "interventions": 0
+          },
+          "no_exit": {
+            "mean": 962.97139,
+            "exit_orders": 334,
+            "backup": 279,
+            "late": 839,
+            "bids": 1.343,
+            "interventions": 0
+          },
+          "guard": {
+            "mean": 966.68644,
+            "exit_orders": 254,
+            "backup": 215,
+            "late": 867,
+            "bids": 1.218,
+            "interventions": 53
+          }
+        },
+        "effects": {
+          "history": {
+            "baseline": "pooled",
+            "candidate": "full",
+            "mean_ci": [
+              1.8104,
+              0.12064,
+              3.50016
+            ],
+            "adjusted_ci": [
+              1.6979,
+              -0.41866,
+              3.81446
+            ],
+            "wins": 220,
+            "ties": 1681,
+            "losses": 99,
+            "worst5_added": 72.5233,
+            "tail_n": 100,
+            "max_added": 287.29,
+            "seed_positive": 12
+          },
+          "planning": {
+            "baseline": "history_now",
+            "candidate": "full",
+            "mean_ci": [
+              4.80631,
+              3.22093,
+              6.39168
+            ],
+            "adjusted_ci": [
+              2.21881,
+              0.31658,
+              4.12103
+            ],
+            "wins": 399,
+            "ties": 1458,
+            "losses": 143,
+            "worst5_added": 110.1673,
+            "tail_n": 100,
+            "max_added": 287.29,
+            "seed_positive": 15
+          },
+          "history_one_step": {
+            "baseline": "pooled_now",
+            "candidate": "history_now",
+            "mean_ci": [
+              1.06247,
+              0.25272,
+              1.87222
+            ],
+            "adjusted_ci": [
+              1.39997,
+              0.39649,
+              2.40345
+            ],
+            "wins": 111,
+            "ties": 1833,
+            "losses": 56,
+            "worst5_added": 32.9731,
+            "tail_n": 100,
+            "max_added": 221.55,
+            "seed_positive": 13
+          },
+          "planning_pooled": {
+            "baseline": "pooled_now",
+            "candidate": "pooled",
+            "mean_ci": [
+              4.05837,
+              2.63513,
+              5.48162
+            ],
+            "adjusted_ci": [
+              1.92088,
+              0.1724,
+              3.66935
+            ],
+            "wins": 298,
+            "ties": 1584,
+            "losses": 118,
+            "worst5_added": 89.1825,
+            "tail_n": 100,
+            "max_added": 277.25,
+            "seed_positive": 15
+          },
+          "joint": {
+            "baseline": "pooled_now",
+            "candidate": "full",
+            "mean_ci": [
+              5.86878,
+              3.63632,
+              8.10123
+            ],
+            "adjusted_ci": [
+              3.61877,
+              0.93071,
+              6.30684
+            ],
+            "wins": 478,
+            "ties": 1341,
+            "losses": 181,
+            "worst5_added": 121.4672,
+            "tail_n": 100,
+            "max_added": 287.29,
+            "seed_positive": 14
+          },
+          "exit_penalty": {
+            "baseline": "no_exit",
+            "candidate": "full",
+            "mean_ci": [
+              -3.47088,
+              -5.37278,
+              -1.56898
+            ],
+            "adjusted_ci": [
+              -0.32088,
+              -2.54684,
+              1.90508
+            ],
+            "wins": 211,
+            "ties": 1285,
+            "losses": 504,
+            "worst5_added": 81.5168,
+            "tail_n": 100,
+            "max_added": 318.31,
+            "seed_positive": 2
+          },
+          "guard": {
+            "baseline": "full",
+            "candidate": "guard",
+            "mean_ci": [
+              -0.24418,
+              -0.67822,
+              0.18987
+            ],
+            "adjusted_ci": [
+              -0.16918,
+              -0.62267,
+              0.28432
+            ],
+            "wins": 8,
+            "ties": 1947,
+            "losses": 45,
+            "worst5_added": 15.0244,
+            "tail_n": 100,
+            "max_added": 107.0,
+            "seed_positive": 4
+          },
+          "vs_buy": {
+            "baseline": "buy",
+            "candidate": "full",
+            "mean_ci": [
+              69.77261,
+              66.75177,
+              72.79345
+            ],
+            "adjusted_ci": [
+              59.61011,
+              55.88237,
+              63.33785
+            ],
+            "wins": 1493,
+            "ties": 239,
+            "losses": 268,
+            "worst5_added": 159.8986,
+            "tail_n": 100,
+            "max_added": 259.89,
+            "seed_positive": 16
+          },
+          "vs_fixed": {
+            "baseline": "fixed",
+            "candidate": "full",
+            "mean_ci": [
+              44.88482,
+              40.6825,
+              49.08713
+            ],
+            "adjusted_ci": [
+              42.97232,
+              38.28123,
+              47.6634
+            ],
+            "wins": 1098,
+            "ties": 485,
+            "losses": 417,
+            "worst5_added": 136.0197,
+            "tail_n": 100,
+            "max_added": 331.28,
+            "seed_positive": 16
+          }
+        }
+      },
+      "indifferent": {
+        "orders": 2000,
+        "arms": {
+          "buy": {
+            "mean": 1036.21488,
+            "exit_orders": 0,
+            "backup": 73,
+            "late": 962,
+            "bids": 0.0,
+            "interventions": 0
+          },
+          "fixed": {
+            "mean": 994.36514,
+            "exit_orders": 234,
+            "backup": 386,
+            "late": 817,
+            "bids": 1.5735,
+            "interventions": 0
+          },
+          "pooled_now": {
+            "mean": 948.90757,
+            "exit_orders": 268,
+            "backup": 139,
+            "late": 920,
+            "bids": 1.4505,
+            "interventions": 0
+          },
+          "history_now": {
+            "mean": 947.01551,
+            "exit_orders": 252,
+            "backup": 136,
+            "late": 927,
+            "bids": 1.4985,
+            "interventions": 0
+          },
+          "pooled": {
+            "mean": 943.74412,
+            "exit_orders": 344,
+            "backup": 158,
+            "late": 919,
+            "bids": 1.5735,
+            "interventions": 0
+          },
+          "full": {
+            "mean": 939.48432,
+            "exit_orders": 355,
+            "backup": 164,
+            "late": 919,
+            "bids": 1.658,
+            "interventions": 0
+          },
+          "no_exit": {
+            "mean": 937.13036,
+            "exit_orders": 480,
+            "backup": 205,
+            "late": 900,
+            "bids": 1.808,
+            "interventions": 0
+          },
+          "guard": {
+            "mean": 942.57481,
+            "exit_orders": 351,
+            "backup": 154,
+            "late": 920,
+            "bids": 1.5525,
+            "interventions": 211
+          }
+        },
+        "effects": {
+          "history": {
+            "baseline": "pooled",
+            "candidate": "full",
+            "mean_ci": [
+              4.2598,
+              2.4154,
+              6.10419
+            ],
+            "adjusted_ci": [
+              3.84729,
+              1.77388,
+              5.92071
+            ],
+            "wins": 430,
+            "ties": 1387,
+            "losses": 183,
+            "worst5_added": 92.5015,
+            "tail_n": 100,
+            "max_added": 313.56,
+            "seed_positive": 14
+          },
+          "planning": {
+            "baseline": "history_now",
+            "candidate": "full",
+            "mean_ci": [
+              7.53118,
+              5.46329,
+              9.59908
+            ],
+            "adjusted_ci": [
+              2.99369,
+              0.27427,
+              5.7131
+            ],
+            "wins": 668,
+            "ties": 1090,
+            "losses": 242,
+            "worst5_added": 131.9219,
+            "tail_n": 100,
+            "max_added": 331.81,
+            "seed_positive": 15
+          },
+          "history_one_step": {
+            "baseline": "pooled_now",
+            "candidate": "history_now",
+            "mean_ci": [
+              1.89206,
+              0.55763,
+              3.22649
+            ],
+            "adjusted_ci": [
+              2.52956,
+              0.80222,
+              4.2569
+            ],
+            "wins": 201,
+            "ties": 1695,
+            "losses": 104,
+            "worst5_added": 51.6887,
+            "tail_n": 100,
+            "max_added": 290.42,
+            "seed_positive": 14
+          },
+          "planning_pooled": {
+            "baseline": "pooled_now",
+            "candidate": "pooled",
+            "mean_ci": [
+              5.16345,
+              3.38675,
+              6.94015
+            ],
+            "adjusted_ci": [
+              1.67595,
+              -0.66588,
+              4.01778
+            ],
+            "wins": 462,
+            "ties": 1344,
+            "losses": 194,
+            "worst5_added": 107.8654,
+            "tail_n": 100,
+            "max_added": 331.81,
+            "seed_positive": 16
+          },
+          "joint": {
+            "baseline": "pooled_now",
+            "candidate": "full",
+            "mean_ci": [
+              9.42324,
+              7.01563,
+              11.83086
+            ],
+            "adjusted_ci": [
+              5.52325,
+              2.23405,
+              8.81244
+            ],
+            "wins": 801,
+            "ties": 906,
+            "losses": 293,
+            "worst5_added": 137.2589,
+            "tail_n": 100,
+            "max_added": 331.81,
+            "seed_positive": 16
+          },
+          "exit_penalty": {
+            "baseline": "no_exit",
+            "candidate": "full",
+            "mean_ci": [
+              -2.35396,
+              -5.08019,
+              0.37227
+            ],
+            "adjusted_ci": [
+              2.74604,
+              -0.75575,
+              6.24783
+            ],
+            "wins": 258,
+            "ties": 1215,
+            "losses": 527,
+            "worst5_added": 74.5042,
+            "tail_n": 100,
+            "max_added": 234.51,
+            "seed_positive": 6
+          },
+          "guard": {
+            "baseline": "full",
+            "candidate": "guard",
+            "mean_ci": [
+              -3.09049,
+              -3.65652,
+              -2.52445
+            ],
+            "adjusted_ci": [
+              -2.82798,
+              -3.48329,
+              -2.17268
+            ],
+            "wins": 14,
+            "ties": 1789,
+            "losses": 197,
+            "worst5_added": 63.0771,
+            "tail_n": 100,
+            "max_added": 161.0,
+            "seed_positive": 0
+          },
+          "vs_buy": {
+            "baseline": "buy",
+            "candidate": "full",
+            "mean_ci": [
+              96.73055,
+              93.60339,
+              99.85771
+            ],
+            "adjusted_ci": [
+              82.06805,
+              78.257,
+              85.8791
+            ],
+            "wins": 1746,
+            "ties": 61,
+            "losses": 193,
+            "worst5_added": 147.5036,
+            "tail_n": 100,
+            "max_added": 269.03,
+            "seed_positive": 16
+          },
+          "vs_fixed": {
+            "baseline": "fixed",
+            "candidate": "full",
+            "mean_ci": [
+              54.88081,
+              51.05988,
+              58.70175
+            ],
+            "adjusted_ci": [
+              49.40581,
+              44.96773,
+              53.8439
+            ],
+            "wins": 1382,
+            "ties": 227,
+            "losses": 391,
+            "worst5_added": 138.3889,
+            "tail_n": 100,
+            "max_added": 361.03,
+            "seed_positive": 16
+          }
+        }
+      }
+    },
+    "checks": {
+      "standard.planning": {
+        "simultaneous": [
+          8.54307,
+          5.73216,
+          11.35398
+        ],
+        "confirmed": true
+      },
+      "standard.history": {
+        "simultaneous": [
+          5.16902,
+          2.51731,
+          7.82074
+        ],
+        "confirmed": true
+      },
+      "clearance.planning": {
+        "simultaneous": [
+          11.53524,
+          8.34269,
+          14.72779
+        ],
+        "confirmed": true
+      },
+      "clearance.history": {
+        "simultaneous": [
+          -1.87751,
+          -3.66455,
+          -0.09047
+        ],
+        "confirmed": true
+      },
+      "short.planning": {
+        "simultaneous": [
+          4.80631,
+          2.54791,
+          7.0647
+        ],
+        "confirmed": true
+      },
+      "indifferent.planning": {
+        "simultaneous": [
+          7.53118,
+          4.58543,
+          10.47694
+        ],
+        "confirmed": true
+      }
+    },
+    "all_confirmed": true
+  },
+  "primary_positive": true,
+  "robust": false
+}

@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from math import exp, isfinite
 
 from src.config.heuristics import BASIS_POINTS_PER_UNIT, ONE_HALF
+from src.engine.position import conservative as conservative
 from src.engine.exchange import ISSUES, Book, Bundle, Decision, Negotiator, Position, Proposal, Responses
 from src.engine.intel import Informed, Observation, Question
 from src.engine.market import Quote
@@ -174,19 +175,6 @@ def assess(option: Option, rules: Rules, channel: Channel, answers: tuple[str, .
         return Plan(option, req, high, suspect, gain, value, take) if value > 0 else stop
 
     return solve(0, weights, remaining)
-
-
-def conservative(book: Book) -> Book:
-    scoped = copy(book)
-    scoped.contracts = {
-        name: {
-            b: c
-            for b, c in catalog.items()
-            if not b or (b == ("delivery",) and c.terms.lead_days <= c.packages.order.target_days)
-        }
-        for name, catalog in book.contracts.items()
-    }
-    return scoped
 
 
 class Survey(Informed):

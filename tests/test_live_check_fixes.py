@@ -5,21 +5,21 @@ import pytest
 from fastapi.testclient import TestClient
 
 
-def test_three_suppliers_get_a_plain_message(monkeypatch, tmp_path):
+def test_one_supplier_gets_a_plain_message(monkeypatch, tmp_path):
     monkeypatch.setenv("TRADEFLOW_DESK_DB", str(tmp_path / "desk.db"))
     monkeypatch.setenv("TRADEFLOW_API_KEY", "a-test-key-long-enough")
     from src.app.main import app
 
     body = {
         "product": "umbrella", "quantity": 1000, "target_price": 24, "ceiling_price": 30,
-        "suppliers": [{"name": n, "address": f"{n}@example.test"} for n in ("a", "b", "c")],
+        "suppliers": [{"name": n, "address": f"{n}@example.test"} for n in ("a",)],
     }
     response = TestClient(app).post(
         "/api/v1/desk/deals", json=body, headers={"X-API-Key": "a-test-key-long-enough"}
     )
     assert response.status_code == 422
     text = str(response.json())
-    assert "A deal needs 4 or 5 suppliers, one per line; this has 3." in text
+    assert "A deal needs 2 to 5 suppliers, one per line; this has 1." in text
     assert "List should have at least" not in text
 
 

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TradeFlow｜再壓一次價，划算嗎？</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f4f2;color:#132f35;margin:0;font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1000px;margin:auto;padding:32px 22px}header,section{border-radius:18px;padding:30px 36px}header{background:#123439;color:#fff}header small{color:#96e7ce;letter-spacing:.18em;font-weight:700}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(27px,4vw,43px);letter-spacing:-.03em;line-height:1.3;margin:12px 0}h2{font-size:21px}header p{color:#e0efeb;max-width:735px}section{background:white;border:1px solid #dce4e0;margin:16px 0}
+.n{color:#087764;font-weight:700;font-size:14px;letter-spacing:.08em}button,select{font:inherit;border:1px solid #b8cfca;background:white;color:#123439;padding:6px 15px;border-radius:8px;cursor:pointer;max-width:100%}button[aria-pressed=true]{background:#096957;color:white;border-color:#096957}button:hover,select:hover{border-color:#007666}button:focus-visible,select:focus-visible{outline:3px solid #dc8134}
+#fees{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 16px}.result{border-radius:12px;padding:18px 20px;background:#e8f6ef;color:#074e43}.result h3{font-size:22px}.result p{margin:0}
+.line{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:17px 0}.line div{border:1px solid #dce4df;padding:12px 17px;border-radius:12px;color:#51666b;font-size:14px}.line b{display:block;font-size:26px;color:#142e35}.loss,.line .loss{color:#aa491e}.gain,.line .gain{color:#02705c}small,footer,.aside{font-size:14px;color:#52686b}
+summary{cursor:pointer;color:#096957;font-weight:650;padding:6px 0}label{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-weight:600;margin:16px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0;text-align:right}th,td{padding:11px 12px;border-bottom:1px solid #e4ecea}tr>*:first-child{text-align:left}thead{background:#eef5f2}tbody th{font-size:15px}td b{display:block}td small{display:block;font-size:13px}footer{padding:6px 10px}
+meter{display:block;width:100%;height:22px;accent-color:#087764}#outcomes{background:#f3f7f6;border-radius:12px;padding:16px;margin:10px 0}
+@media(max-width:620px){main{padding:12px}header,section{padding:18px}.line{grid-template-columns:1fr;gap:7px}.line div{display:flex;align-items:center;justify-content:space-between;padding:6px 12px}.line b{font-size:20px}th,td{padding:9px 3px;font-size:14px}tbody th{font-size:13px;width:23%}td small{font-size:11px}button{padding:6px 11px}select{width:100%}h2{font-size:19px}}
+@media print{header,section{break-inside:avoid}main{padding:0}body{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><small>TRADEFLOW　/　採購決策實驗</small>
+<h1>再壓一次價，划算嗎？</h1>
+<p>你要買 100 件貨。供應商 B 傾向折衷還價，買方有機會把價格再壓低。但如果 B 退出，改向別家採購要付多少代價？</p>
+</header>
+<section>
+<div class="n">01　試一筆訂單</div>
+<h2>你會把一次供應商退出估為多少美元？</h2>
+<p>選擇整張訂單的風險代價。這筆估值只用來做決定，沒有加進實付貨款。</p>
+<div id="fees" role="group" aria-label="退出代價"></div>
+<div id="case" aria-live="polite"></div>
+<details><summary>這些數字怎麼來的？</summary>
+<p>六種設定都用同一張模擬訂單和相同的歷史，分別由引擎重算與重播。改變退出代價時，兩個方案自己的出價也可能改變。</p>
+<p>歷史比對採用過去 48 條訂單序列。按談判階段、改價動作和讀到的打法分組，再按這張訂單直接買的成本折算。虧損機率乘上平均虧損金額，就是所有案例分攤的損失。</p>
+</details>
+</section>
+<section>
+<div class="n">02　驗證舊版</div>
+<h2>2,141 次讀對打法，為什麼平均還多花 0.10 美元？</h2>
+<p>舊版預估能省 11.30 美元。回頭核對相同情境下的兩種決策，平均高估了 11.40 美元。</p>
+<p>命中只計有判斷打法的供應商。其中 320 次換供應商時，另一家沿用一般估計。</p>
+<label>看看下一手做了什麼<select id="follow">
+<option value="raise">向談過的供應商加價</option>
+<option value="repeat">再出同一個價</option>
+<option value="new">第一次向該供應商出價</option>
+<option value="all">所有後續出價</option>
+</select></label>
+<div id="outcomes" aria-live="polite"></div>
+<p>先採用讀牌方案，再由 RC2 試算下一手。遇到的供應商和剩餘報價會隨第一手改變。這組模擬只比較預測和實際回覆。</p>
+<details><summary>當場成交和後續成本，各差了多少？</summary>
+<table><thead><tr><th>估計項目</th><th>平均高估</th><th>平均絕對差距</th></tr></thead>
+<tbody><tr><th>當場成交</th><td>$0.79</td><td>$37.11</td></tr><tr><th>後續成本</th><td>$10.61</td><td>$41.33</td></tr>
+<tr><th>整筆節省</th><td>$11.40</td><td>$47.95</td></tr></tbody></table>
+<p>有些訂單高估，有些低估。中欄允許兩者相抵。右欄逐筆看差距大小，兩項不能直接相加。</p></details>
+</section>
+<section>
+<div class="n">03　比較完整策略</div>
+<h2>換一批訂單，還能省錢嗎？</h2>
+<p>表中是新版相對各策略每單平均省下的美元。正數代表更便宜。下方是 95% 區間，跨過零時還不能確定有優勢。</p>
+<label>市場情境<select id="market">
+<option value="primary">五種主要市場平均</option><option value="all">全部 11 種市場平均</option>
+<optgroup label="主要市場">
+<option value="sell">強硬轉清庫存</option><option value="tighten">清庫存轉強硬</option><option value="split">對半折衷轉強硬</option><option value="mixed">多種打法共存</option><option value="single">只有一家改變</option>
+</optgroup><optgroup label="壓力測試">
+<option value="iid">每筆獨立抽取打法</option><option value="rapid">行情快速反轉</option><option value="standard">一般市場</option><option value="fixed">個別打法固定</option><option value="shuffled">每筆重新洗牌</option><option value="loss">中途失去規律</option>
+</optgroup></select></label>
+<table><thead><tr><th>比較對象</th><th>第一批</th><th>第二批</th></tr></thead><tbody id="results"></tbody></table>
+<p id="finding" aria-live="polite"></p>
+<p class="aside">這張表固定使用每次退出 75 美元的決策設定，與上方試算獨立。每批 16 條不同的訂單序列，每條 128 單。跨市場重複使用同一批訂單。五種主要市場均未在兩批同時通過對兩個基準的比較，因此保留 RC2 為預設。</p>
+</section>
+<footer>TradeFlow Core　·　合成採購資料　·　離線試算，不會發送報價或下單。</footer>
+</main>
+<script>
+const data=__PAYLOAD__;
+const el=id=>document.getElementById(id);
+const dollars=n=>(n<0?"−":"")+"$"+(Math.abs(n)/100).toFixed(2);
+const bid=a=>a.seller+" 出價，每件 "+dollars(a.price);
+const delta=x=>(x<0?"−":"+")+Math.abs(x).toFixed(2);
+const paint=x=>x<0?"loss":"gain";
+function update(fee){
+  for(const b of el("fees").children)b.setAttribute("aria-pressed",String(b.value===fee));
+  const d=data.cases[fee],c=d.check;
+  let why="兩種方案的建議一致，不需要改價。";
+  if(c)why={supported:"預估節省和扣除退出代價後的優勢都高於誤差門檻，採用讀牌方案。",cost:"扣除退出代價後，改價不划算，採用保守方案。",uncertain:"仍可能省錢，但優勢太小，保留保守方案。"}[c.reason];
+  let html='<div class="result"><h3>建議向 '+bid(d.selected)+'</h3><p>'+why+'</p></div>';
+  html+='<div class="line"><div>RC2 保守出價<b>'+dollars(d.safe.price)+'</b></div><div>讀牌方案<b>'+dollars(d.read.price)+'</b></div><div>原本估計省下<b>'+(d.raw===null?'相同方案':dollars(d.raw))+'</b></div></div>';
+  if(c){
+    html+='<p>過去 '+c.n.toLocaleString("en-US")+' 次相似決策，按今天的金額換算，平均收益 '+dollars(c.gain)+'，平均損失 '+dollars(c.loss)+'。兩者都計入零收益或零損失的案例。</p>';
+    html+='<div class="line"><div>校準後估計省下<b>'+dollars(c.saving)+'</b></div><div>額外退出代價<b>'+dollars(c.charge)+'</b></div><div>扣除後的優勢<b class="'+paint(c.net)+'">'+dollars(c.net)+'</b></div></div>';
+    html+='<p>有 '+(100*c.loss_probability).toFixed(1)+'% 的情況比 RC2 更貴，這時平均多付 '+dollars(c.loss_when_worse)+'。最差 5% 的平均額外支出為 '+dollars(c.worst_five)+'。</p>';
+    html+='<p class="aside">每次平均多出 '+c.extra_exits.toFixed(4)+' 次退出，乘以所選代價。採購節省須超過 '+dollars(c.cash_se)+'，扣除風險後須超過 '+dollars(c.net_se)+'。兩個門檻各取一個標準誤。金額以原始精度計算後再四捨五入。</p>';
+  }
+  el("case").innerHTML=html;
+}
+for(const key of Object.keys(data.cases)){
+  const b=document.createElement("button");b.value=key;b.textContent="$"+key;b.addEventListener("click",()=>update(key));el("fees").append(b);
+}
+function follow(){
+ const x=data.follow[el("follow").value];
+ const pct=x=>(100*x).toFixed(1)+"%";
+ const bar=(name,rate)=>'<div>'+name+'　<b>'+pct(rate)+'</b><meter aria-label="'+name+'" value="'+rate+'" min="0" max="1"></meter></div>';
+ el("outcomes").innerHTML='<p>共 '+x.n.toLocaleString("en-US")+' 次出價，實際成交 '+Math.round(x.n*x.deal)+' 次。</p>'+bar("預估成交率",x.forecast)+bar("實際成交率",x.deal);
+}
+el("follow").addEventListener("change",follow);follow();
+function show(){
+ const panels=data.markets[el("market").value];
+ el("results").innerHTML=Object.entries({rc2:"RC2",ev:"一般期望值",payoff:"舊版 Payoff"}).map(([k,name])=>'<tr><th scope="row">'+name+'</th>'+panels.map(p=>'<td><b class="'+paint(p[k].mean)+'">'+delta(p[k].mean)+'</b><small>'+p[k].ci.map(delta).join(" 至 ")+'</small></td>').join("")+'</tr>').join("");
+ const passes=["rc2","ev"].filter(k=>panels.every(p=>p[k].ci[0]>0));
+ el("finding").textContent=passes.length===2?"這個情境在兩批都優於 RC2 和一般期望值。它屬於額外壓力測試。":passes.length===1?"兩批都能確認優勢的對手只有 "+(passes[0]==="rc2"?"RC2":"一般期望值策略")+"。":"在這個情境裡，對兩個基準的優勢都沒有連續兩批獲得確認。";
+}
+el("market").addEventListener("change",show);update("75");show();
+</script>
+</body>
+</html>

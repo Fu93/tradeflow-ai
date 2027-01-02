@@ -1,185 +1,20 @@
-"""Turn a confirmed desk snapshot into a short-lived review, without changing the desk."""
+"""Create a one-off recommendation from a confirmed buyer snapshot."""
 
-from __future__ import annotations
-from dataclasses import replace
-from src.engine.exchange import Book, Negotiator, Position
-from src.engine.inquiry import conservative
-from src.engine.response_table import LIMITS
-from src.engine.closing import ClosingMenus
-from src.pilot.confirmed import build
-
-VERSION = "3.8-rc2"
-FIELDS = {
-    "order",
-    "clock",
-    "deal_id",
-    "slot_seconds",
-    "currency",
-    "emergency",
-    "exit_cost",
-    "offers",
-    "allowed",
-    "terms_confirmed",
-    "locked_delivery",
-}
+from src.engine.policy import DEFAULT_STRATEGY, VERSION as VERSION, TurnPlanner, response_model as response_model
+from src.pilot.intake import prepare
+from src.pilot.report import (
+    confidence_for as confidence_for,
+    decision_record as decision_record,
+    timed_record,
+)
 
 
 def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
-    if (
-        set(plan) != FIELDS
-        or plan["allowed"] not in ([], ["delivery"])
-        or plan["terms_confirmed"] is not True
-        or snap["stop"] is not False
-        or plan["currency"] not in ("USD", "CNY", "EUR", "GBP", "TWD")
-        or not isinstance(plan["deal_id"], str)
-        or not plan["deal_id"]
-    ):
-        raise ValueError("Check order confirmations, allowed terms, currency and desk status")
-    if not isinstance(plan["offers"], dict):
-        raise ValueError("Invalid offers")
-    for spec in plan["offers"].values():
-        if set(spec) != {"id", "event_id", "received_at", "expires_at", "opening", "terms", "confirmed", "history"}:
-            raise ValueError("Unexpected quote fields")
-        if not all(isinstance(spec[k], str) and spec[k].strip() for k in ("id", "event_id", "received_at")):
-            raise ValueError("Missing quote identity")
-        if not isinstance(spec["history"], list) or len(spec["history"]) > 3:
-            raise ValueError("Invalid history")
-        if any(not isinstance(pair, list) or len(pair) != 2 for pair in spec["history"]):
-            raise ValueError("Expected previous price-only bids and counters")
-        if type(spec["expires_at"]) is not int or spec["expires_at"] <= now:
-            raise ValueError("Expired quote")
-    if any(
-        not isinstance(c, dict)
-        or c.get("quote_confirmed")
-        and c["id"] not in {v["id"] for v in plan["offers"].values()}
-        for c in snap["suppliers"]
-    ):
-        raise ValueError("Missing confirmed supplier")
-    board, packages = build(snap, plan, now, demo=demo)
-    if len(board.quotes) != len(plan["offers"]):
-        raise ValueError("Quote exceeds cash, price, quantity or date constraints")
-    # Only a confirmed seven-day extension can be carried over. Restore the
-    # original terms so the catalog charges the extension exactly once.
-    locked = plan["locked_delivery"]
-    if (
-        not isinstance(locked, list)
-        or sorted(set(locked)) != locked
-        or not set(locked).issubset({q.seller for q in board.quotes if q.local.turn})
-        or locked
-        and not plan["allowed"]
-    ):
-        raise ValueError("Invalid delivery history")
-    original = dict(packages.terms)
-    for name in locked:
-        actual = original[name]
-        original[name] = replace(actual, lead_days=actual.lead_days - LIMITS.later_days)
-    packages = replace(packages, terms=original)
-    initial = replace(
-        board,
-        clock=0,
-        quotes=tuple(replace(q, local=replace(q.local, opening=q.local.ask, history=())) for q in board.quotes),
+    pos, order, excluded = prepare(snap, plan, now, demo=demo)
+    planner = TurnPlanner(
+        plan["exit_cost"],
+        plan.get("strategy", DEFAULT_STRATEGY),
+        loss_weight_bps=plan.get("loss_weight_bps"),
+        appetite=plan.get("appetite"),
     )
-    limits = replace(LIMITS, allowed=tuple(plan["allowed"]))
-    selected = conservative(Book(initial, packages, limits))
-    locks: dict[str, tuple[str, ...]] = {
-        q.seller: ("delivery",) if q.seller in locked else () for q in board.quotes if q.local.turn
-    }
-    if any(bundle not in selected.contracts[name] for name, bundle in locks.items()):
-        raise ValueError("Unauthorized or overdue extension")
-    pos = Position(selected, board, locks)
-    menu = ClosingMenus()
-    ranked = Negotiator(menu, plan["exit_cost"]).rank(pos)
-    order = packages.order
-
-    def explain(decision):
-        proposal = decision.proposal
-        move = proposal.move
-        contract = pos.check(proposal)
-        if contract is None:
-            return dict(
-                action="cover",
-                seller=None,
-                price=move.price,
-                terms=[],
-                total=order.quantity * move.price,
-                units=order.quantity,
-                cash=order.quantity * move.price,
-                funding=0,
-                delay=0,
-                lead=order.target_days,
-                pay=order.target_days,
-            )
-        costs = contract.cost(move.price)
-        return dict(
-            action="bid" if move.bid else "accept",
-            seller=move.seller,
-            price=move.price,
-            terms=list(proposal.bundle),
-            total=costs.cash + costs.funding + costs.delay,
-            units=costs.units,
-            cash=costs.cash,
-            funding=costs.funding,
-            delay=costs.delay,
-            lead=contract.terms.lead_days,
-            pay=contract.terms.pay_day,
-        )
-
-    best = ranked[0]
-    direct = next(r for r in ranked if not r.proposal.move.bid)
-    suggestion = explain(best)
-    forecast = None
-    move = best.proposal.move
-    flags = []
-    if move.bid:
-        quote = board.check(move)
-        if quote is None:
-            raise ValueError("Missing quote")
-        count, deal, walk, _ = menu.forecast(quote.local, move.price, best.proposal.bundle)
-        forecast = dict(deal=deal, walk=walk, samples=count, source="synthetic")
-    if suggestion["lead"] > order.target_days:
-        flags.append("beyond_target")
-    if suggestion["pay"] < suggestion["lead"]:
-        flags.append("payment_before_receipt")
-    if move.seller is None:
-        flags.append("verify_cover")
-    if (
-        plan["currency"] != "USD"
-        or order.quantity != 100
-        or any(not 910 <= q.local.opening <= 1090 for q in board.quotes)
-    ):
-        flags.append("outside_benchmark_scale")
-    # Invalidate when *any* seller's remaining usable slots change, even if
-    # the affected seller is only the fallback.
-    validity = []
-    for q in board.quotes:
-        expiry = plan["offers"][q.seller]["expires_at"]
-        validity.append(min(expiry, expiry - (q.through - board.clock) * plan["slot_seconds"] + 1))
-    return dict(
-        version=VERSION,
-        demo=demo,
-        review_required=True,
-        automatic_execution=False,
-        recorded_at=now,
-        valid_until_exclusive=min(validity),
-        clock=board.clock,
-        currency=plan["currency"],
-        target_days=order.target_days,
-        budget=order.budget,
-        allowed=list(plan["allowed"]),
-        flags=flags,
-        suggestion=suggestion,
-        immediate=explain(direct),
-        forecast=forecast,
-        expected_cost=round(best.expected * order.quantity),
-        expected_exits=round(best.exits, 5),
-        quotes={
-            q.seller: dict(
-                price=q.local.ask,
-                locked=list(locks.get(q.seller, ())),
-                through=q.through,
-                turn=q.local.turn,
-                previous=q.local.history[-1][0] if q.local.turn else 1,
-            )
-            for q in board.quotes
-        },
-    )
+    return timed_record(planner.evaluate(pos, order), plan["currency"], demo, excluded)

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TradeFlow｜這一口價，供應商會接受嗎？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f3;color:#133538;font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1050px,100%);margin:auto;padding:26px 20px}
+header,section{padding:26px 32px;border-radius:20px}
+header{background:#103538;color:white}
+.brand,.top,.bar-label,.result{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{color:#a4e7d1;font-size:14px;letter-spacing:.08em}
+.brand strong{display:flex;align-items:center;gap:9px;font-size:18px;letter-spacing:.01em}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,40px);line-height:1.3;margin:16px 0 8px;text-wrap:balance}
+header p{color:#def1ea}h2{font-size:21px;line-height:1.4}h3{font-size:18px}
+section{background:white;margin:16px 0;border:1px solid #dbe6e1}
+.step{color:#08715e;font-size:14px;font-weight:700;letter-spacing:.08em;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+.group{margin-top:16px;font-weight:600}
+.buttons{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+button{border:1px solid #b6cec6;border-radius:9px;background:white;color:inherit;font:inherit;cursor:pointer;min-height:44px;padding:6px 13px;font-weight:650}
+#replies button,#histories button{flex:1}
+button small{display:block;font-weight:400;font-size:13px}
+button:hover{border-color:#046452}button[aria-pressed=true]{background:#076958;border-color:#076958;color:white}
+button:focus-visible,summary:focus-visible{outline:3px solid #d16a24;outline-offset:3px}
+.note,footer{font-size:14px;color:#496364;margin-top:10px}
+.output{padding:22px 24px;background:#edf7f2;border-radius:14px}
+.result{justify-content:flex-start;gap:14px;margin:8px 0 6px}
+#rate{font-size:clamp(40px,5vw,56px);letter-spacing:-.04em;line-height:1.15;color:#055e4c}
+#change{font-weight:650;font-size:15px}
+.bar{margin-top:14px}.bar-label{font-size:15px;margin-bottom:4px}
+.track{height:12px;border-radius:3px;background:#d5e4df;overflow:hidden}
+.fill{display:block;height:100%;background:#58728a;border-radius:3px}
+.revised{background:#058165}.actual{background:#b46322}
+#explain{margin-top:16px;padding-top:14px;border-top:1px solid #c3dcd3}
+section p{margin-top:8px}.math{border-left:4px solid #0b8068;background:#eef7f2;padding:14px 18px;margin:14px 0;border-radius:0 9px 9px 0}
+.math b{font-size:19px}.math p{font-size:15px}
+details{border-top:1px solid #dbe6e1;margin-top:14px;padding-top:10px}
+summary{cursor:pointer;font-weight:650;color:#08644f;padding:5px 0}
+ol{padding-left:25px}li{padding:4px}li.selected{color:#08644f;font-weight:700;background:#edf7f2}
+table{border-collapse:collapse;width:100%;text-align:right;margin-top:12px}
+td,th{border-bottom:1px solid #dbe6e1;padding:7px}tr>*:first-child{text-align:left}
+thead{background:#eff6f3}footer{padding:0 10px}code{overflow-wrap:anywhere}
+@media(max-width:810px){.grid{grid-template-columns:1fr;gap:18px}}
+@media(max-width:550px){
+main{padding:10px}header,section{padding:16px;border-radius:14px}section{margin:10px 0}
+h2{font-size:19px}h1 span{display:block}#bids button{padding:6px 2px;width:calc((100% - 21px)/4)}#bids:has(:nth-child(5)) button{width:calc((100% - 14px)/3)}button{padding:6px 9px;font-size:15px}#replies button{padding:6px 3px}
+.brand{font-size:12px}.brand strong{font-size:16px}.output,.math{padding:14px}.math b{font-size:16px}
+th,td{padding:6px 2px;font-size:13px}#histories button{flex:auto}
+}
+@media print{body{print-color-adjust:exact}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><strong><svg aria-hidden="true" width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="3"><path d="M1 6h23l-5-5M27 16H4l5 5"/></svg>TradeFlow</strong><span>採購實驗室　／　離線模擬</span></div>
+<h1>這一口價，<span>供應商會接受嗎？</span></h1>
+<p>供應商 B 開價每件 <b id="opening"></b>，你出 <b id="first"></b>。現在換你回應還價。試著改變出價，看看相似談判的紀錄如何影響這一輪的成交機率。</p>
+</header>
+<section>
+<div class="grid">
+<div>
+<div class="step">01　模擬第二輪</div>
+<h2>你願意再加多少？</h2>
+<div class="group" id="reply-label">供應商還價</div>
+<div class="buttons" id="replies" role="group" aria-labelledby="reply-label"></div>
+<div class="group" id="bid-label">你的出價（美元／件）</div>
+<div class="buttons" id="bids" role="group" aria-labelledby="bid-label"></div>
+<p class="note" id="gap"></p>
+<div class="group" id="history-label">過往訂單紀錄</div>
+<div class="buttons" id="histories" role="group" aria-labelledby="history-label">
+<button value="0">無紀錄</button><button value="4">前四單都折衷還價</button>
+</div>
+<p class="note">折衷指 B 在每筆已結束訂單中，第一次還價都取雙方價格的中點。這些紀錄用來調整各類案例的權重。</p>
+</div>
+<div class="output" aria-live="polite" aria-atomic="true">
+<h3 id="question"></h3>
+<div class="result"><strong id="rate"></strong><span id="change"></span></div>
+<div id="bars"></div>
+<p id="explain"></p>
+<p class="note">只估計對方當場接受的機率。若對方繼續還價，這筆訂單仍有可能成交。</p>
+</div>
+</div>
+</section>
+<section>
+<div class="step">02　核對證據</div>
+<h2>相似的出價有多少次被接受？</h2>
+<p id="evidence"></p>
+<div class="math" id="formula"></div>
+<p class="note" id="rest"></p>
+<details>
+<summary>怎麼判斷兩次談判夠相似？</summary>
+<p id="features"></p>
+<p>只談價格和放寬交期分開統計。這裡只談價格。第二輪的每次比對都固定輪次、目前價差百分比，以及是否維持上次出價。再依序加上以下條件，採用第一組達到門檻的案例。之後的條件不再比對。</p>
+<ol id="levels"></ol>
+<p class="note" id="rule"></p>
+<p class="note">首輪出價只看價差百分比。第三輪也會考慮第二次還價。若本單已出現明確拒絕，或原估計已近乎確定成交，就沿用原估計。</p>
+</details>
+<details>
+<summary>為什麼筆數有小數？查看各類模擬紀錄</summary>
+<p>表中五類代表模擬的供應商行為。只有已結束訂單的首輪公開回覆會改變權重。本單的還價用來找相似案例，不再列入過往紀錄。</p>
+<p id="weight-info"></p>
+<table><thead><tr><th scope="col">類型</th><th scope="col">權重</th><th scope="col">倍率</th><th scope="col">筆數</th><th scope="col">接受</th></tr></thead><tbody id="counts"></tbody></table>
+<p class="note">各類權重除以最高權重，得到倍率。將每一列的筆數、接受次數分別乘以該列倍率，再逐欄加總。顯示值經過四捨五入，計算使用原始精度。</p>
+</details>
+</section>
+<section>
+<div class="step">03　回看舊模擬</div>
+<h2>固定同一批加價，預測和回覆差多少？</h2>
+<div class="grid">
+<div id="archive"></div>
+<div><p id="comparison"></p>
+<p>這是舊開發資料的模擬重播。每次都固定原來的出價，在看到回覆前做兩次預測。上方試算不會改變這批結果。</p>
+<p class="note">差距以未四捨五入的機率計算。平均值更接近，仍無法證明每次預測都更準，也無法推論採購會更省錢。</p></div>
+</div>
+<p class="note">資料來源　<code>results/acceptance_probe.json</code>（全部加價案例）</p>
+</section>
+<footer>TradeFlow Core　·　合成資料與預先計算的範例　·　全程離線，不會送出報價或下單。</footer>
+</main>
+<script>
+const data={"opening":970,"first":776,"cases":{"0":{"responses":{"788":{"776":{"reason":"matched","key":[1,2,1,9],"level":3,"weights":[0.6,0.1,0.1,0.1,0.1],"counts":[[18,13],[0,0],[257,0],[0,0],[0,0]],"support":60.833333333333336,"deals":13.0,"prior":20,"raw":0.8241758241758241,"deal":0.3647445338166987,"scale":3.613015463917525,"raw_walk":0.0,"walk":0.0,"attempts":[32.5,32.5,32.5,60.833333333333336],"features":[1,2,1,9,20,0,8]}},"873":{"776":{"reason":"matched","key":[1,11,1,10,20,0,2],"level":0,"weights":[0.6,0.1,0.1,0.1,0.1],"counts":[[85,26],[0,0],[233,0],[4975,676],[0,0]],"support":953.0000000000001,"deals":138.66666666666669,"prior":20,"raw":0.21379310344827587,"deal":0.14690907372624068,"scale":1.085071792190308,"raw_walk":0.06206896551724138,"walk":0.06734928365319152,"attempts":[953.0000000000001],"features":[1,11,1,10,20,0,2]},"785":{"reason":"matched","key":[1,10,0,10,20,0,4],"level":0,"weights":[0.6,0.1,0.1,0.1,0.1],"counts":[[85,45],[0,0],[233,21],[4975,1057],[0,0]],"support":953.0000000000001,"deals":224.66666666666669,"prior":20,"raw":0.431438127090301,"deal":0.23976919754210965,"scale":1.3371118231465247,"raw_walk":0.04013377926421405,"walk":0.05366335076173343,"attempts":[953.0000000000001],"features":[1,10,0,10,20,0,4]},"829":{"reason":"matched","key":[1,5,0,10,20,2,8],"level":0,"weights":[0.6,0.1,0.1,0.1,0.1],"counts":[[85,76],[0,0],[233,74],[4975,2458],[0,0]],"support":953.0000000000001,"deals":498.0,"prior":20,"raw":0.8862876254180602,"deal":0.5300367446129097,"scale":4.132912157668822,"raw_walk":0.0033444816053511705,"walk":0.013822448687855593,"attempts":[953.0000000000001],"features":[1,5,0,10,20,2,8]},"855":{"reason":"matched","key":[1,2,0,10,20,4,8],"level":0,"weights":[0.6,0.1,0.1,0.1,0.1],"counts":[[85,76],[0,0],[233,116],[4975,3067],[0,0]],"support":953.0000000000001,"deals":606.5000000000001,"prior":20,"raw":0.8862876254180602,"deal":0.6415475359798163,"scale":3.152273139471615,"raw_walk":0.0,"walk":0.0,"attempts":[953.0000000000001],"features":[1,2,0,10,20,4,8]}},"940":{"776":{"reason":"matched","key":[1,17,1,1,20,0,0],"level":0,"weights":[0.6,0.1,0.1,0.1,0.1],"counts":[[821,55],[696,374],[252,0],[153,0],[1207,175]],"support":1205.6666666666667,"deals":146.5,"prior":20,"raw":0.08184679958027283,"deal":0.1208623355928247,"scale":0.9575065076343293,"raw_walk":0.161594963273872,"walk":0.15472822893566288,"attempts":[1205.6666666666667],"features":[1,17,1,1,20,0,0]},"799":{"reason":"matched","key":[1,15,0,1,20,0,1],"level":0,"weights":[0.6,0.1,0.1,0.1,0.1],"counts":[[842,94],[758,408],[257,0],[154,0],[1276,434]],"support":1249.5,"deals":234.33333333333337,"prior":20,"raw":0.14648552864737152,"deal":0.18689487507387226,"scale":0.9526553470587781,"raw_walk":0.11813349084465447,"walk":0.11254050171987928,"attempts":[1249.5],"features":[1,15,0,1,20,0,1]},"846":{"reason":"matched","key":[1,10,0,1,20,2,4],"level":0,"weights":[0.6,0.1,0.1,0.1,0.1],"counts":[[787,274],[733,397],[237,0],[141,0],[1209,855]],"support":1173.6666666666667,"deals":482.6666666666667,"prior":20,"raw":0.40632603406326034,"deal":0.41116435689578207,"scale":0.991850202114072,"raw_walk":0.052311435523114354,"walk":0.05188510789647822,"attempts":[1173.6666666666667],"features":[1,10,0,1,20,2,4]},"893":{"reason":"matched","key":[1,5,0,1,20,3,6],"level":0,"weights":[0.6,0.1,0.1,0.1,0.1],"counts":[[842,568],[758,408],[257,28],[154,0],[1276,977]],"support":1249.5,"deals":803.5,"prior":20,"raw":0.689899586532782,"deal":0.6437951884447859,"scale":1.1486757065961477,"raw_walk":0.014766686355581808,"walk":0.016962133883581625,"attempts":[1249.5],"features":[1,5,0,1,20,3,6]},"921":{"reason":"matched","key":[1,2,0,1,20,4,7],"level":0,"weights":[0.6,0.1,0.1,0.1,0.1],"counts":[[1604,1120],[2692,1485],[486,202],[290,0],[3578,2738]],"support":2778.3333333333335,"deals":1857.5,"prior":20,"raw":0.7253396337861784,"deal":0.6689720521771495,"scale":1.2052264852991095,"raw_walk":0.005316007088009451,"walk":0.006406992538506784,"attempts":[2778.3333333333335],"features":[1,2,0,1,20,4,7]}}},"weights":[0.6,0.1,0.1,0.1,0.1]},"4":{"responses":{"788":{"776":{"reason":"sparse","raw":0.8241758241758241,"deal":0.8241758241758241,"raw_walk":0.0,"walk":0.0,"scale":1,"attempts":[0.11197943640083181,0.11197943640083181,0.11197943640083181,0.23199272388210998,0.1267772228384032],"features":[1,2,1,9,20,0,8]}},"873":{"776":{"reason":"matched","key":[1,11,1,10,20,0,2],"level":0,"weights":[0.0013210285670013058,0.00018775084158760699,0.0008079112741830616,0.9974955584756404,0.00018775084158760699],"counts":[[85,26],[0,0],[233,0],[4975,676],[0,0]],"support":4975.301285306512,"deals":676.0344329781223,"prior":20,"raw":0.21379310344827587,"deal":0.1361900426403097,"scale":1.0987056475189043,"raw_walk":0.06206896551724138,"walk":0.06819552294944924,"attempts":[4975.301285306512],"features":[1,11,1,10,20,0,2]},"785":{"reason":"matched","key":[1,10,0,10,20,0,4],"level":0,"weights":[0.0013210285670013058,0.00018775084158760699,0.0008079112741830616,0.9974955584756404,0.00018775084158760699],"counts":[[85,45],[0,0],[233,21],[4975,1057],[0,0]],"support":4975.301285306512,"deals":1057.0766042731957,"prior":20,"raw":0.431438127090301,"deal":0.21334155958715312,"scale":1.3835933746084776,"raw_walk":0.04013377926421405,"walk":0.055528831087965656,"attempts":[4975.301285306512],"features":[1,10,0,10,20,0,4]},"829":{"reason":"matched","key":[1,5,0,10,20,2,8],"level":0,"weights":[0.0013210285670013058,0.00018775084158760699,0.0008079112741830616,0.9974955584756404,0.00018775084158760699],"counts":[[85,76],[0,0],[233,74],[4975,2458],[0,0]],"support":4975.301285306512,"deals":2458.160585783085,"prior":20,"raw":0.8862876254180602,"deal":0.4956430447096697,"scale":4.435374400935551,"raw_walk":0.0033444816053511705,"walk":0.014834028096774417,"attempts":[4975.301285306512],"features":[1,5,0,10,20,2,8]},"855":{"reason":"matched","key":[1,2,0,10,20,4,8],"level":0,"weights":[0.0013210285670013058,0.00018775084158760699,0.0008079112741830616,0.9974955584756404,0.00018775084158760699],"counts":[[85,76],[0,0],[233,116],[4975,3067],[0,0]],"support":4975.301285306512,"deals":3067.1946032513606,"prior":20,"raw":0.8862876254180602,"deal":0.6175644229576096,"scale":3.363183456931609,"raw_walk":0.0,"walk":0.0,"attempts":[4975.301285306512],"features":[1,2,0,10,20,4,8]}},"940":{"776":{"reason":"matched","key":[1,17,1,1,20,0,0],"level":0,"weights":[0.0013210285670013058,0.00018775084158760699,0.0008079112741830616,0.9974955584756404,0.00018775084158760699],"counts":[[821,55],[696,374],[252,0],[153,0],[1207,175]],"support":154.64957922084182,"deals":0.17617299818880303,"prior":20,"raw":0.08184679958027283,"deal":0.010381410581594417,"scale":1.0778360179608464,"raw_walk":0.161594963273872,"walk":0.1741728717376394,"attempts":[154.64957922084182],"features":[1,17,1,1,20,0,0]},"799":{"reason":"matched","key":[1,15,0,1,20,0,1],"level":0,"weights":[0.0013210285670013058,0.00018775084158760699,0.0008079112741830616,0.9974955584756404,0.00018775084158760699],"counts":[[842,94],[758,408],[257,0],[154,0],[1276,434]],"support":155.70609728355086,"deals":0.2829715796892753,"prior":20,"raw":0.14648552864737152,"deal":0.01828440903477667,"scale":1.15020380311704,"raw_walk":0.11813349084465447,"walk":0.1358775904450136,"attempts":[155.70609728355086],"features":[1,15,0,1,20,0,1]},"846":{"reason":"matched","key":[1,10,0,1,20,2,4],"level":0,"weights":[0.0013210285670013058,0.00018775084158760699,0.0008079112741830616,0.9974955584756404,0.00018775084158760699],"counts":[[787,274],[733,397],[237,0],[141,0],[1209,855]],"support":142.59974305150104,"deals":0.5985248515175434,"prior":20,"raw":0.40632603406326034,"deal":0.05365965141789445,"scale":1.5940405051936288,"raw_walk":0.052311435523114354,"walk":0.08338654710866915,"attempts":[142.59974305150104],"features":[1,10,0,1,20,2,4]},"893":{"reason":"matched","key":[1,5,0,1,20,3,6],"level":0,"weights":[0.0013210285670013058,0.00018775084158760699,0.0008079112741830616,0.9974955584756404,0.00018775084158760699],"counts":[[842,568],[758,408],[257,28],[154,0],[1276,977]],"support":155.70609728355086,"deals":1.0355942425561484,"prior":20,"raw":0.689899586532782,"deal":0.08442271612961533,"scale":2.952518745890593,"raw_walk":0.014766686355581808,"walk":0.043598918279542126,"attempts":[155.70609728355086],"features":[1,5,0,1,20,3,6]},"921":{"reason":"matched","key":[1,2,0,1,20,4,7],"level":0,"weights":[0.0013210285670013058,0.00018775084158760699,0.0008079112741830616,0.9974955584756404,0.00018775084158760699],"counts":[[1604,1120],[2692,1485],[486,202],[290,0],[3578,2738]],"support":293.69803398735377,"deals":2.44173706414592,"prior":20,"raw":0.7253396337861784,"deal":0.05402816691083483,"scale":3.444151211655821,"raw_walk":0.005316007088009451,"walk":0.018309132253338682,"attempts":[293.69803398735377],"features":[1,2,0,1,20,4,7]}}},"weights":[0.0013210285670013058,0.00018775084158760699,0.0008079112741830616,0.9974955584756404,0.00018775084158760699]}},"profiles":["rc2","hold","clearance","rounded","patient"],"minimum":60,"prior":20,"bins":10,"progress":5,"midpoint":5,"replay":{"n":813,"deals":363,"actual":0.44649446494464945,"forecast":{"raw":0.7004759784905111,"calibrated":0.45458617160929926}}};
+const el=id=>document.getElementById(id);
+const cash=n=>"$"+(n/100).toFixed(2);
+const pct=n=>(100*n).toFixed(1)+"%";
+const num=n=>n.toLocaleString("en-US",{maximumFractionDigits:2});
+const pp=n=>(Math.abs(n)*100).toFixed(1)+" 個百分點";
+const text=(id,value)=>{el(id).textContent=value};
+const labels={788:"接近出價",873:"各退一半",940:"小幅降價"};
+const defaults={788:776,873:829,940:799};
+const names={rc2:"一般",hold:"強硬",clearance:"清庫存",rounded:"近中點",patient:"耐心"};
+let orders=0,reply=873,bid=defaults[reply];
+function pressed(id,value){
+  for(const button of el(id).children)button.setAttribute("aria-pressed",String(button.value===String(value)));
+}
+function button(group,value,label,description,select){
+  const b=document.createElement("button");
+  b.value=value;b.textContent=label;
+  if(description){const s=document.createElement("small");s.textContent=description;b.append(s)}
+  b.onclick=()=>select(value);el(group).append(b);
+}
+function chooseReply(value){
+  reply=value;bid=defaults[reply];
+  el("bids").replaceChildren();
+  for(const price of Object.keys(data.cases[orders].responses[reply]).map(Number)){
+    button("bids",price,cash(price),price===data.first?"維持原價":"+"+cash(price-data.first),p=>{bid=p;show()});
+  }
+  show();
+}
+function bar(label,value,style=""){
+  return '<div class="bar"><div class="bar-label">'+label+'<b>'+pct(value)+'</b></div><div class="track" aria-hidden="true"><span class="fill '+style+'" style="width:'+value*100+'%"></span></div></div>';
+}
+function show(){
+  const scenario=data.cases[orders], x=scenario.responses[reply][bid];
+  const matched=x.reason==="matched", change=x.deal-x.raw;
+  pressed("histories",orders);pressed("replies",reply);pressed("bids",bid);
+  text("gap","你和 B 每件還差 "+cash(reply-bid)+"。"+(reply===788?"按系統的出價間距，沒有介於兩者之間的加價選項。":"切換還價會重新選一個示範出價。"));
+  text("question","出 "+cash(bid)+"，當場成交的機率");
+  text("rate",pct(x.deal));
+  text("change",matched?(change>0?"上調 ":"下調 ")+pp(change):"保留原估計");
+  el("bars").innerHTML=bar("原估計（RC2）",x.raw)+bar("校準後",x.deal,"revised");
+  const [,gap,repeat,cut,initial,step,band]=x.features;
+  text("features","首輪價差 "+initial+"%，目前約 "+gap+"%。這次"+(repeat?"維持原價":"加價")+"。供應商讓出首輪價差的 "+pct((data.opening-reply)/(data.opening-data.first))+"，"+(cut===data.bins?"歸入中點組":"歸入第 "+(cut+1)+" 組")+"。買方補上剩餘價差的 "+pct((bid-data.first)/(reply-data.first))+"，屬第 "+(step+1)+" 組。原估計屬第 "+(band+1)+" 組。");
+  const rules=["賣方讓步幅度、首輪價差、買方加價幅度、原估計區間","賣方讓步幅度、首輪價差、買方加價幅度","賣方讓步幅度、首輪價差","賣方讓步幅度","原估計區間"];
+  el("levels").innerHTML=rules.map((rule,i)=>{
+    const n=x.attempts[i];
+    const status=n===undefined?"未比對":n===null?"查無分組":num(n)+" 筆";
+    return '<li class="'+(x.level===i?"selected":"")+'">'+rule+"　"+status+(x.level===i?"（採用）":"")+"</li>";
+  }).join("");
+  text("rule","價差以當時的賣方報價為分母，取最接近的整數百分比。讓步占原價差的比例和原估計各分 "+data.bins+" 等份，加價占剩餘價差的比例分 "+data.progress+" 等份。賣方不動、僅高於出價 1 美分、距中點不超過 "+data.midpoint/2+" 美分會依序優先單獨分組。");
+  if(matched){
+    const observed=x.deals/x.support;
+    text("explain","相似案例中，加權後有 "+pct(observed)+" 接受，"+(change>0?"高於":"低於")+"原估計。把兩者合併後，每 100 次類似出價，預計約有 "+Math.round(x.deal*100)+" 次當場成交。");
+    text("evidence","第 "+(x.level+1)+" 組條件符合門檻（加權後至少 "+data.minimum+" 筆）。加權後共 "+num(x.support)+" 筆，其中 "+num(x.deals)+" 次接受。為避免少量案例左右結果，保留相當於 "+x.prior+" 筆的原估計。");
+    el("formula").innerHTML="<b>（"+num(x.deals)+" ＋ "+x.prior+" × "+(x.raw*100).toFixed(3)+"%）÷（"+num(x.support)+" ＋ "+x.prior+"）≈ "+pct(x.deal)+"</b><p>校準機率 ＝（加權接受次數 ＋ "+x.prior+" × 原估計）÷（加權總筆數 ＋ "+x.prior+"）</p>";
+  }else{
+    text("explain","相似案例的加權筆數不足。即使有過往訂單，這次仍沿用原估計。");
+    text("evidence","試過所有分組，最高只有 "+num(Math.max(...x.attempts))+" 筆，未達 "+data.minimum+" 筆的門檻。");
+    text("formula","保留 RC2 的 "+pct(x.raw)+"，本次不合併相似案例。試著改選「無紀錄」，看看權重改變後能否達到門檻。");
+  }
+  text("rest","未當場成交的機率從 "+pct(1-x.raw)+" 變成 "+pct(1-x.deal)+"。這部分仍按原來的比例分給退出與各種還價，退出機率從 "+pct(x.raw_walk)+" 變成 "+pct(x.walk)+"。");
+  text("weight-info",(orders?"過往四筆訂單的首輪出價都比開價低 20%，B 都以中點還價。":"無過往訂單時，沿用模型的起始權重。")+(matched?"表中列出採用組別的原始次數。":"沒有採用任何組別，因此不列次數。"));
+  const peak=Math.max(...scenario.weights);
+  el("counts").innerHTML=data.profiles.map((key,i)=>{
+    const w=scenario.weights[i], c=x.counts?.[i];
+    return '<tr><th scope="row">'+names[key]+"</th><td>"+(w*100).toFixed(2)+"%</td><td>"+(w/peak).toFixed(4)+"</td><td>"+(c?num(c[0]):"—")+"</td><td>"+(c?num(c[1]):"—")+"</td></tr>";
+  }).join("");
+}
+text("opening",cash(data.opening));text("first",cash(data.first));
+for(const value of Object.keys(data.cases[0].responses).map(Number))button("replies",value,cash(value),labels[value],chooseReply);
+for(const b of el("histories").children)b.onclick=()=>{orders=Number(b.value);show()};
+chooseReply(reply);
+const replay=data.replay;
+el("archive").innerHTML=bar("平均原估計",replay.forecast.raw)+bar("平均校準估計",replay.forecast.calibrated,"revised")+bar("模擬實際接受率",replay.actual,"actual");
+text("comparison",replay.n+" 次加價中，供應商接受了 "+replay.deals+" 次。原估計平均高出 "+pp(replay.forecast.raw-replay.actual)+"，校準後平均高出 "+pp(replay.forecast.calibrated-replay.actual)+"。");
+</script>
+</body>
+</html>

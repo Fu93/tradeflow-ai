@@ -1,0 +1,1311 @@
+{
+  "5601-standard": {
+    "ev": {
+      "n": 1024,
+      "mean": 0.21302734374999993,
+      "ci": [
+        -0.8743740633697215,
+        1.3004287508697212
+      ],
+      "adjusted": 0.28626953125,
+      "worst5": 38.79843137254902,
+      "wins": 47,
+      "ties": 945,
+      "losses": 32,
+      "opening_changed": 30,
+      "positive_seeds": 8
+    },
+    "reader": {
+      "n": 1024,
+      "mean": -2.300322265625,
+      "ci": [
+        -3.5663067276140836,
+        -1.0343378036359168
+      ],
+      "adjusted": -1.860869140625,
+      "worst5": 57.70901960784313,
+      "wins": 31,
+      "ties": 908,
+      "losses": 85,
+      "opening_changed": 77,
+      "positive_seeds": 3
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": -2.1985546875,
+      "ci": [
+        -3.990930486551596,
+        -0.40617888844840433
+      ],
+      "adjusted": -2.1985546875,
+      "worst5": 89.90901960784313,
+      "wins": 105,
+      "ties": 755,
+      "losses": 164,
+      "opening_changed": 145,
+      "positive_seeds": 5
+    },
+    "switch": {
+      "n": 1024,
+      "mean": -0.03498046875,
+      "ci": [
+        -0.12721183732707936,
+        0.057250899827079364
+      ],
+      "adjusted": -0.03498046875,
+      "worst5": 1.1533333333333333,
+      "wins": 1,
+      "ties": 1020,
+      "losses": 3,
+      "opening_changed": 0,
+      "positive_seeds": 1
+    },
+    "ev_stats": {
+      "mean": 932.334306640625,
+      "exits": 185,
+      "cover": 71,
+      "late": 452,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1565
+    },
+    "reader_stats": {
+      "mean": 929.82095703125,
+      "exits": 187,
+      "cover": 73,
+      "late": 456,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1582
+    },
+    "rc2_stats": {
+      "mean": 929.922724609375,
+      "exits": 180,
+      "cover": 74,
+      "late": 452,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1635
+    },
+    "switch_stats": {
+      "mean": 932.086298828125,
+      "exits": 183,
+      "cover": 71,
+      "late": 454,
+      "trusted": 112,
+      "pooled": 1463,
+      "bids": 1575
+    },
+    "adaptive_stats": {
+      "mean": 932.121279296875,
+      "exits": 183,
+      "cover": 71,
+      "late": 454,
+      "trusted": 114,
+      "pooled": 1461,
+      "bids": 1575
+    }
+  },
+  "5601-clearance": {
+    "ev": {
+      "n": 1024,
+      "mean": -0.033378906249999965,
+      "ci": [
+        -1.3608955639733007,
+        1.2941377514733006
+      ],
+      "adjusted": -0.32634765625,
+      "worst5": 25.16529411764706,
+      "wins": 27,
+      "ties": 982,
+      "losses": 15,
+      "opening_changed": 30,
+      "positive_seeds": 9
+    },
+    "reader": {
+      "n": 1024,
+      "mean": -0.13006835937499991,
+      "ci": [
+        -1.5440173837018012,
+        1.2838806649518015
+      ],
+      "adjusted": 0.7488378906250001,
+      "worst5": 54.20294117647059,
+      "wins": 34,
+      "ties": 919,
+      "losses": 71,
+      "opening_changed": 77,
+      "positive_seeds": 7
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": 7.481962890625,
+      "ci": [
+        5.004446790311388,
+        9.959478990938612
+      ],
+      "adjusted": 8.873564453125,
+      "worst5": 60.306862745098044,
+      "wins": 120,
+      "ties": 817,
+      "losses": 87,
+      "opening_changed": 145,
+      "positive_seeds": 15
+    },
+    "switch": {
+      "n": 1024,
+      "mean": -0.063349609375,
+      "ci": [
+        -0.12415452471259333,
+        -0.002544694037406668
+      ],
+      "adjusted": -0.063349609375,
+      "worst5": 1.3370588235294116,
+      "wins": 1,
+      "ties": 1018,
+      "losses": 5,
+      "opening_changed": 0,
+      "positive_seeds": 0
+    },
+    "ev_stats": {
+      "mean": 909.786044921875,
+      "exits": 154,
+      "cover": 58,
+      "late": 457,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1400
+    },
+    "reader_stats": {
+      "mean": 909.68935546875,
+      "exits": 167,
+      "cover": 64,
+      "late": 463,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1450
+    },
+    "rc2_stats": {
+      "mean": 917.30138671875,
+      "exits": 173,
+      "cover": 80,
+      "late": 463,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1507
+    },
+    "switch_stats": {
+      "mean": 909.75607421875,
+      "exits": 157,
+      "cover": 59,
+      "late": 460,
+      "trusted": 38,
+      "pooled": 1374,
+      "bids": 1412
+    },
+    "adaptive_stats": {
+      "mean": 909.819423828125,
+      "exits": 157,
+      "cover": 59,
+      "late": 460,
+      "trusted": 44,
+      "pooled": 1366,
+      "bids": 1410
+    }
+  },
+  "5601-hold": {
+    "ev": {
+      "n": 1024,
+      "mean": 0.28020507812499995,
+      "ci": [
+        -1.3616322979710938,
+        1.9220424542210939
+      ],
+      "adjusted": 0.426689453125,
+      "worst5": 59.34019607843137,
+      "wins": 54,
+      "ties": 910,
+      "losses": 60,
+      "opening_changed": 30,
+      "positive_seeds": 8
+    },
+    "reader": {
+      "n": 1024,
+      "mean": 0.365205078125,
+      "ci": [
+        -0.656496914883014,
+        1.386907071133014
+      ],
+      "adjusted": 0.731416015625,
+      "worst5": 30.960392156862746,
+      "wins": 19,
+      "ties": 973,
+      "losses": 32,
+      "opening_changed": 77,
+      "positive_seeds": 8
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": 1.17822265625,
+      "ci": [
+        -1.1922890111165465,
+        3.5487343236165465
+      ],
+      "adjusted": 1.03173828125,
+      "worst5": 88.93843137254902,
+      "wins": 134,
+      "ties": 711,
+      "losses": 179,
+      "opening_changed": 145,
+      "positive_seeds": 9
+    },
+    "switch": {
+      "n": 1024,
+      "mean": 0.03115234375,
+      "ci": [
+        -0.035247305192773436,
+        0.09755199269277343
+      ],
+      "adjusted": 0.03115234375,
+      "worst5": -0.0,
+      "wins": 1,
+      "ties": 1023,
+      "losses": 0,
+      "opening_changed": 0,
+      "positive_seeds": 1
+    },
+    "ev_stats": {
+      "mean": 977.5040234375,
+      "exits": 222,
+      "cover": 87,
+      "late": 455,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1851
+    },
+    "reader_stats": {
+      "mean": 977.5890234375,
+      "exits": 224,
+      "cover": 89,
+      "late": 452,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1867
+    },
+    "rc2_stats": {
+      "mean": 978.402041015625,
+      "exits": 217,
+      "cover": 104,
+      "late": 445,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 2014
+    },
+    "switch_stats": {
+      "mean": 977.254970703125,
+      "exits": 219,
+      "cover": 87,
+      "late": 450,
+      "trusted": 230,
+      "pooled": 1628,
+      "bids": 1858
+    },
+    "adaptive_stats": {
+      "mean": 977.223818359375,
+      "exits": 219,
+      "cover": 87,
+      "late": 450,
+      "trusted": 231,
+      "pooled": 1627,
+      "bids": 1858
+    }
+  },
+  "5601-midpoint": {
+    "ev": {
+      "n": 1024,
+      "mean": 0.43890625,
+      "ci": [
+        -0.7646248036409828,
+        1.642437303640983
+      ],
+      "adjusted": -0.22027343749999995,
+      "worst5": 33.32921568627451,
+      "wins": 63,
+      "ties": 908,
+      "losses": 53,
+      "opening_changed": 30,
+      "positive_seeds": 9
+    },
+    "reader": {
+      "n": 1024,
+      "mean": -0.773447265625,
+      "ci": [
+        -1.7640970513442338,
+        0.2172025200942337
+      ],
+      "adjusted": -0.18750976562499996,
+      "worst5": 48.67941176470588,
+      "wins": 51,
+      "ties": 906,
+      "losses": 67,
+      "opening_changed": 77,
+      "positive_seeds": 6
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": 4.138798828125,
+      "ci": [
+        2.0949319301512124,
+        6.182665726098788
+      ],
+      "adjusted": 5.457158203125,
+      "worst5": 63.53666666666666,
+      "wins": 134,
+      "ties": 728,
+      "losses": 162,
+      "opening_changed": 145,
+      "positive_seeds": 14
+    },
+    "switch": {
+      "n": 1024,
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "adjusted": 0.0,
+      "worst5": -0.0,
+      "wins": 0,
+      "ties": 1024,
+      "losses": 0,
+      "opening_changed": 0,
+      "positive_seeds": 0
+    },
+    "ev_stats": {
+      "mean": 924.863466796875,
+      "exits": 182,
+      "cover": 71,
+      "late": 455,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1530
+    },
+    "reader_stats": {
+      "mean": 923.65111328125,
+      "exits": 197,
+      "cover": 74,
+      "late": 458,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1544
+    },
+    "rc2_stats": {
+      "mean": 928.563359375,
+      "exits": 205,
+      "cover": 91,
+      "late": 455,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1623
+    },
+    "switch_stats": {
+      "mean": 924.424560546875,
+      "exits": 190,
+      "cover": 72,
+      "late": 456,
+      "trusted": 144,
+      "pooled": 1390,
+      "bids": 1534
+    },
+    "adaptive_stats": {
+      "mean": 924.424560546875,
+      "exits": 190,
+      "cover": 72,
+      "late": 456,
+      "trusted": 144,
+      "pooled": 1390,
+      "bids": 1534
+    }
+  },
+  "5601-rounded": {
+    "ev": {
+      "n": 1024,
+      "mean": 0.800341796875,
+      "ci": [
+        -0.5906234861706596,
+        2.1913070799206595
+      ],
+      "adjusted": 0.434130859375,
+      "worst5": 32.3635294117647,
+      "wins": 60,
+      "ties": 919,
+      "losses": 45,
+      "opening_changed": 30,
+      "positive_seeds": 10
+    },
+    "reader": {
+      "n": 1024,
+      "mean": -0.67486328125,
+      "ci": [
+        -2.007654419251657,
+        0.6579278567516573
+      ],
+      "adjusted": 0.057558593750000026,
+      "worst5": 53.29803921568627,
+      "wins": 48,
+      "ties": 900,
+      "losses": 76,
+      "opening_changed": 77,
+      "positive_seeds": 8
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": 4.707685546875,
+      "ci": [
+        2.8855639509891535,
+        6.529807142760847
+      ],
+      "adjusted": 6.099287109375,
+      "worst5": 67.50725490196078,
+      "wins": 152,
+      "ties": 708,
+      "losses": 164,
+      "opening_changed": 145,
+      "positive_seeds": 15
+    },
+    "switch": {
+      "n": 1024,
+      "mean": 0.24089843749999998,
+      "ci": [
+        -0.1925605735808895,
+        0.6743574485808894
+      ],
+      "adjusted": 0.2408984375,
+      "worst5": 3.6990196078431374,
+      "wins": 15,
+      "ties": 997,
+      "losses": 12,
+      "opening_changed": 0,
+      "positive_seeds": 7
+    },
+    "ev_stats": {
+      "mean": 924.901416015625,
+      "exits": 184,
+      "cover": 72,
+      "late": 455,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1530
+    },
+    "reader_stats": {
+      "mean": 923.4262109375,
+      "exits": 197,
+      "cover": 75,
+      "late": 461,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1552
+    },
+    "rc2_stats": {
+      "mean": 928.808759765625,
+      "exits": 204,
+      "cover": 91,
+      "late": 457,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1625
+    },
+    "switch_stats": {
+      "mean": 924.34197265625,
+      "exits": 188,
+      "cover": 73,
+      "late": 456,
+      "trusted": 103,
+      "pooled": 1434,
+      "bids": 1537
+    },
+    "adaptive_stats": {
+      "mean": 924.10107421875,
+      "exits": 188,
+      "cover": 72,
+      "late": 455,
+      "trusted": 111,
+      "pooled": 1422,
+      "bids": 1533
+    }
+  },
+  "5601-short": {
+    "ev": {
+      "n": 1024,
+      "mean": -0.4583203125,
+      "ci": [
+        -1.2848956760607877,
+        0.36825505106078765
+      ],
+      "adjusted": -0.7512890624999999,
+      "worst5": 22.881960784313726,
+      "wins": 14,
+      "ties": 993,
+      "losses": 17,
+      "opening_changed": 13,
+      "positive_seeds": 7
+    },
+    "reader": {
+      "n": 1024,
+      "mean": -0.423564453125,
+      "ci": [
+        -1.9511288826315287,
+        1.1039999763815287
+      ],
+      "adjusted": -0.35032226562499996,
+      "worst5": 38.49980392156863,
+      "wins": 16,
+      "ties": 973,
+      "losses": 35,
+      "opening_changed": 39,
+      "positive_seeds": 6
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": -0.92416015625,
+      "ci": [
+        -3.6189800006818493,
+        1.770659688181849
+      ],
+      "adjusted": -1.80306640625,
+      "worst5": 93.84313725490196,
+      "wins": 107,
+      "ties": 800,
+      "losses": 117,
+      "opening_changed": 143,
+      "positive_seeds": 7
+    },
+    "switch": {
+      "n": 1024,
+      "mean": -0.03009765625,
+      "ci": [
+        -0.09424929199972656,
+        0.03405397949972656
+      ],
+      "adjusted": -0.03009765625,
+      "worst5": 0.6043137254901961,
+      "wins": 0,
+      "ties": 1023,
+      "losses": 1,
+      "opening_changed": 0,
+      "positive_seeds": 0
+    },
+    "ev_stats": {
+      "mean": 960.966904296875,
+      "exits": 130,
+      "cover": 101,
+      "late": 438,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1212
+    },
+    "reader_stats": {
+      "mean": 961.00166015625,
+      "exits": 135,
+      "cover": 106,
+      "late": 437,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1219
+    },
+    "rc2_stats": {
+      "mean": 960.501064453125,
+      "exits": 123,
+      "cover": 100,
+      "late": 435,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1277
+    },
+    "switch_stats": {
+      "mean": 961.395126953125,
+      "exits": 134,
+      "cover": 103,
+      "late": 437,
+      "trusted": 37,
+      "pooled": 1180,
+      "bids": 1217
+    },
+    "adaptive_stats": {
+      "mean": 961.425224609375,
+      "exits": 134,
+      "cover": 103,
+      "late": 437,
+      "trusted": 37,
+      "pooled": 1180,
+      "bids": 1217
+    }
+  },
+  "5701-standard": {
+    "ev": {
+      "n": 1024,
+      "mean": 1.319443359375,
+      "ci": [
+        -0.2818461894809301,
+        2.9207329082309297
+      ],
+      "adjusted": 1.465927734375,
+      "worst5": 39.30470588235294,
+      "wins": 66,
+      "ties": 921,
+      "losses": 37,
+      "opening_changed": 35,
+      "positive_seeds": 12
+    },
+    "reader": {
+      "n": 1024,
+      "mean": -0.8088964843750001,
+      "ci": [
+        -2.119829649253775,
+        0.5020366805037747
+      ],
+      "adjusted": -0.29620117187499995,
+      "worst5": 50.812745098039215,
+      "wins": 35,
+      "ties": 923,
+      "losses": 66,
+      "opening_changed": 91,
+      "positive_seeds": 4
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": -0.5379687500000001,
+      "ci": [
+        -2.9440731157535818,
+        1.8681356157535816
+      ],
+      "adjusted": -0.6112109375000002,
+      "worst5": 76.41666666666667,
+      "wins": 120,
+      "ties": 740,
+      "losses": 164,
+      "opening_changed": 172,
+      "positive_seeds": 6
+    },
+    "switch": {
+      "n": 1024,
+      "mean": -0.313466796875,
+      "ci": [
+        -0.9557719802435896,
+        0.32883838649358954
+      ],
+      "adjusted": -0.386708984375,
+      "worst5": 7.610980392156863,
+      "wins": 2,
+      "ties": 1017,
+      "losses": 5,
+      "opening_changed": 0,
+      "positive_seeds": 2
+    },
+    "ev_stats": {
+      "mean": 934.77015625,
+      "exits": 181,
+      "cover": 66,
+      "late": 469,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1606
+    },
+    "reader_stats": {
+      "mean": 932.64181640625,
+      "exits": 183,
+      "cover": 68,
+      "late": 469,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1644
+    },
+    "rc2_stats": {
+      "mean": 932.912744140625,
+      "exits": 178,
+      "cover": 65,
+      "late": 464,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1704
+    },
+    "switch_stats": {
+      "mean": 933.13724609375,
+      "exits": 177,
+      "cover": 63,
+      "late": 471,
+      "trusted": 148,
+      "pooled": 1479,
+      "bids": 1627
+    },
+    "adaptive_stats": {
+      "mean": 933.450712890625,
+      "exits": 178,
+      "cover": 64,
+      "late": 471,
+      "trusted": 151,
+      "pooled": 1477,
+      "bids": 1628
+    }
+  },
+  "5701-clearance": {
+    "ev": {
+      "n": 1024,
+      "mean": 0.45381835937500004,
+      "ci": [
+        -0.8093298654878955,
+        1.7169665842378956
+      ],
+      "adjusted": 0.08760742187500002,
+      "worst5": 24.928039215686272,
+      "wins": 39,
+      "ties": 966,
+      "losses": 19,
+      "opening_changed": 35,
+      "positive_seeds": 10
+    },
+    "reader": {
+      "n": 1024,
+      "mean": -0.275537109375,
+      "ci": [
+        -2.003029905617333,
+        1.4519556868673327
+      ],
+      "adjusted": 0.603369140625,
+      "worst5": 52.66823529411764,
+      "wins": 32,
+      "ties": 917,
+      "losses": 75,
+      "opening_changed": 91,
+      "positive_seeds": 5
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": 6.49501953125,
+      "ci": [
+        3.3845017123972316,
+        9.605537350102768
+      ],
+      "adjusted": 7.37392578125,
+      "worst5": 73.97666666666666,
+      "wins": 128,
+      "ties": 794,
+      "losses": 102,
+      "opening_changed": 172,
+      "positive_seeds": 13
+    },
+    "switch": {
+      "n": 1024,
+      "mean": -0.1559375,
+      "ci": [
+        -1.0248971648582483,
+        0.7130221648582484
+      ],
+      "adjusted": -0.1559375,
+      "worst5": 8.79862745098039,
+      "wins": 3,
+      "ties": 1013,
+      "losses": 8,
+      "opening_changed": 0,
+      "positive_seeds": 2
+    },
+    "ev_stats": {
+      "mean": 910.284052734375,
+      "exits": 152,
+      "cover": 54,
+      "late": 466,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1440
+    },
+    "reader_stats": {
+      "mean": 909.554697265625,
+      "exits": 165,
+      "cover": 60,
+      "late": 464,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1488
+    },
+    "rc2_stats": {
+      "mean": 916.32525390625,
+      "exits": 169,
+      "cover": 73,
+      "late": 462,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1542
+    },
+    "switch_stats": {
+      "mean": 909.674296875,
+      "exits": 156,
+      "cover": 57,
+      "late": 462,
+      "trusted": 45,
+      "pooled": 1409,
+      "bids": 1454
+    },
+    "adaptive_stats": {
+      "mean": 909.830234375,
+      "exits": 156,
+      "cover": 57,
+      "late": 461,
+      "trusted": 52,
+      "pooled": 1399,
+      "bids": 1451
+    }
+  },
+  "5701-hold": {
+    "ev": {
+      "n": 1024,
+      "mean": -0.20616210937500004,
+      "ci": [
+        -1.8535999640368992,
+        1.441275745286899
+      ],
+      "adjusted": -0.05967773437500004,
+      "worst5": 63.556078431372555,
+      "wins": 61,
+      "ties": 898,
+      "losses": 65,
+      "opening_changed": 35,
+      "positive_seeds": 9
+    },
+    "reader": {
+      "n": 1024,
+      "mean": 0.7416796875,
+      "ci": [
+        -0.33796742934104307,
+        1.821326804341043
+      ],
+      "adjusted": 1.254375,
+      "worst5": 24.945098039215686,
+      "wins": 23,
+      "ties": 974,
+      "losses": 27,
+      "opening_changed": 91,
+      "positive_seeds": 8
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": 2.794853515625,
+      "ci": [
+        0.5637237240009982,
+        5.025983307249001
+      ],
+      "adjusted": 3.820244140625,
+      "worst5": 82.47431372549019,
+      "wins": 146,
+      "ties": 694,
+      "losses": 184,
+      "opening_changed": 172,
+      "positive_seeds": 13
+    },
+    "switch": {
+      "n": 1024,
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "adjusted": 0.0,
+      "worst5": -0.0,
+      "wins": 0,
+      "ties": 1024,
+      "losses": 0,
+      "opening_changed": 0,
+      "positive_seeds": 0
+    },
+    "ev_stats": {
+      "mean": 979.624521484375,
+      "exits": 223,
+      "cover": 91,
+      "late": 460,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1877
+    },
+    "reader_stats": {
+      "mean": 980.57236328125,
+      "exits": 225,
+      "cover": 93,
+      "late": 464,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1907
+    },
+    "rc2_stats": {
+      "mean": 982.625537109375,
+      "exits": 234,
+      "cover": 107,
+      "late": 455,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 2013
+    },
+    "switch_stats": {
+      "mean": 979.83068359375,
+      "exits": 220,
+      "cover": 89,
+      "late": 463,
+      "trusted": 251,
+      "pooled": 1656,
+      "bids": 1907
+    },
+    "adaptive_stats": {
+      "mean": 979.83068359375,
+      "exits": 220,
+      "cover": 89,
+      "late": 463,
+      "trusted": 251,
+      "pooled": 1656,
+      "bids": 1907
+    }
+  },
+  "5701-midpoint": {
+    "ev": {
+      "n": 1024,
+      "mean": 0.67349609375,
+      "ci": [
+        -1.0140324913281922,
+        2.3610246788281923
+      ],
+      "adjusted": 0.5270117187500001,
+      "worst5": 42.78509803921568,
+      "wins": 71,
+      "ties": 888,
+      "losses": 65,
+      "opening_changed": 35,
+      "positive_seeds": 11
+    },
+    "reader": {
+      "n": 1024,
+      "mean": -0.102158203125,
+      "ci": [
+        -1.515284015951129,
+        1.3109676097011291
+      ],
+      "adjusted": 0.33729492187500004,
+      "worst5": 38.77392156862745,
+      "wins": 48,
+      "ties": 923,
+      "losses": 53,
+      "opening_changed": 91,
+      "positive_seeds": 8
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": 5.943232421875,
+      "ci": [
+        2.852328891402252,
+        9.034135952347748
+      ],
+      "adjusted": 7.920771484375,
+      "worst5": 62.30725490196079,
+      "wins": 161,
+      "ties": 698,
+      "losses": 165,
+      "opening_changed": 172,
+      "positive_seeds": 14
+    },
+    "switch": {
+      "n": 1024,
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ],
+      "adjusted": 0.0,
+      "worst5": -0.0,
+      "wins": 0,
+      "ties": 1024,
+      "losses": 0,
+      "opening_changed": 0,
+      "positive_seeds": 0
+    },
+    "ev_stats": {
+      "mean": 925.935771484375,
+      "exits": 181,
+      "cover": 68,
+      "late": 459,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1547
+    },
+    "reader_stats": {
+      "mean": 925.1601171875,
+      "exits": 186,
+      "cover": 72,
+      "late": 457,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1571
+    },
+    "rc2_stats": {
+      "mean": 931.2055078125,
+      "exits": 209,
+      "cover": 90,
+      "late": 453,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1665
+    },
+    "switch_stats": {
+      "mean": 925.262275390625,
+      "exits": 182,
+      "cover": 70,
+      "late": 458,
+      "trusted": 164,
+      "pooled": 1389,
+      "bids": 1553
+    },
+    "adaptive_stats": {
+      "mean": 925.262275390625,
+      "exits": 182,
+      "cover": 70,
+      "late": 458,
+      "trusted": 164,
+      "pooled": 1389,
+      "bids": 1553
+    }
+  },
+  "5701-rounded": {
+    "ev": {
+      "n": 1024,
+      "mean": 0.47291992187500004,
+      "ci": [
+        -1.3411269152268521,
+        2.286966758976852
+      ],
+      "adjusted": 0.17995117187500004,
+      "worst5": 43.432156862745096,
+      "wins": 77,
+      "ties": 894,
+      "losses": 53,
+      "opening_changed": 35,
+      "positive_seeds": 10
+    },
+    "reader": {
+      "n": 1024,
+      "mean": 0.28514648437499995,
+      "ci": [
+        -1.9734614132221584,
+        2.543754381972158
+      ],
+      "adjusted": 0.944326171875,
+      "worst5": 49.277058823529416,
+      "wins": 45,
+      "ties": 908,
+      "losses": 71,
+      "opening_changed": 91,
+      "positive_seeds": 9
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": 5.61966796875,
+      "ci": [
+        2.4935302491415063,
+        8.745805688358494
+      ],
+      "adjusted": 7.37748046875,
+      "worst5": 64.27392156862744,
+      "wins": 177,
+      "ties": 682,
+      "losses": 165,
+      "opening_changed": 172,
+      "positive_seeds": 13
+    },
+    "switch": {
+      "n": 1024,
+      "mean": 0.19620117187500002,
+      "ci": [
+        -0.4249267912437498,
+        0.8173291349937499
+      ],
+      "adjusted": 0.269443359375,
+      "worst5": 6.307843137254902,
+      "wins": 11,
+      "ties": 1000,
+      "losses": 13,
+      "opening_changed": 0,
+      "positive_seeds": 7
+    },
+    "ev_stats": {
+      "mean": 925.990810546875,
+      "exits": 182,
+      "cover": 68,
+      "late": 459,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1546
+    },
+    "reader_stats": {
+      "mean": 925.803037109375,
+      "exits": 192,
+      "cover": 76,
+      "late": 460,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1587
+    },
+    "rc2_stats": {
+      "mean": 931.13755859375,
+      "exits": 209,
+      "cover": 90,
+      "late": 453,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1666
+    },
+    "switch_stats": {
+      "mean": 925.714091796875,
+      "exits": 186,
+      "cover": 71,
+      "late": 458,
+      "trusted": 126,
+      "pooled": 1433,
+      "bids": 1559
+    },
+    "adaptive_stats": {
+      "mean": 925.517890625,
+      "exits": 185,
+      "cover": 70,
+      "late": 457,
+      "trusted": 131,
+      "pooled": 1423,
+      "bids": 1554
+    }
+  },
+  "5701-short": {
+    "ev": {
+      "n": 1024,
+      "mean": 0.719580078125,
+      "ci": [
+        0.10536848373825214,
+        1.3337916725117478
+      ],
+      "adjusted": 0.792822265625,
+      "worst5": 14.937254901960783,
+      "wins": 25,
+      "ties": 980,
+      "losses": 19,
+      "opening_changed": 21,
+      "positive_seeds": 12
+    },
+    "reader": {
+      "n": 1024,
+      "mean": -0.73375,
+      "ci": [
+        -1.3613682142929413,
+        -0.10613178570705883
+      ],
+      "adjusted": -0.587265625,
+      "worst5": 25.45607843137255,
+      "wins": 14,
+      "ties": 977,
+      "losses": 33,
+      "opening_changed": 40,
+      "positive_seeds": 4
+    },
+    "rc2": {
+      "n": 1024,
+      "mean": -0.8373339843750001,
+      "ci": [
+        -3.5765391038755974,
+        1.9018711351255975
+      ],
+      "adjusted": -1.350029296875,
+      "worst5": 88.08843137254902,
+      "wins": 86,
+      "ties": 832,
+      "losses": 106,
+      "opening_changed": 146,
+      "positive_seeds": 6
+    },
+    "switch": {
+      "n": 1024,
+      "mean": -0.0396484375,
+      "ci": [
+        -0.100047390857814,
+        0.020750515857814004
+      ],
+      "adjusted": -0.0396484375,
+      "worst5": 0.7960784313725491,
+      "wins": 0,
+      "ties": 1022,
+      "losses": 2,
+      "opening_changed": 0,
+      "positive_seeds": 0
+    },
+    "ev_stats": {
+      "mean": 964.47615234375,
+      "exits": 134,
+      "cover": 106,
+      "late": 435,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1224
+    },
+    "reader_stats": {
+      "mean": 963.022822265625,
+      "exits": 134,
+      "cover": 104,
+      "late": 438,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1252
+    },
+    "rc2_stats": {
+      "mean": 962.91923828125,
+      "exits": 127,
+      "cover": 99,
+      "late": 439,
+      "trusted": 0,
+      "pooled": 0,
+      "bids": 1298
+    },
+    "switch_stats": {
+      "mean": 963.716923828125,
+      "exits": 133,
+      "cover": 104,
+      "late": 437,
+      "trusted": 54,
+      "pooled": 1184,
+      "bids": 1238
+    },
+    "adaptive_stats": {
+      "mean": 963.756572265625,
+      "exits": 133,
+      "cover": 104,
+      "late": 437,
+      "trusted": 56,
+      "pooled": 1182,
+      "bids": 1238
+    }
+  },
+  "ev_ms": {
+    "n": 23304,
+    "p50": 2.019898,
+    "p95": 9.209874
+  },
+  "reader_ms": {
+    "n": 23682,
+    "p50": 2.095689,
+    "p95": 9.572227
+  },
+  "rc2_ms": {
+    "n": 23999,
+    "p50": 1.456362,
+    "p95": 6.657075
+  },
+  "switch_ms": {
+    "n": 23429,
+    "p50": 2.76032,
+    "p95": 13.026205
+  },
+  "adaptive_ms": {
+    "n": 23433,
+    "p50": 2.684324,
+    "p95": 12.751029
+  }
+}

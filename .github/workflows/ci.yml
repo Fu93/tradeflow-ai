@@ -15,6 +15,9 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      - name: Check architecture boundaries before installing dependencies
+        run: python -S scripts/check_architecture.py
+
       - name: Rebuild the offline negotiation lab without third-party packages
         run: |
           python -S -m research.lab --check
@@ -55,7 +58,10 @@ jobs:
       - name: Check Core pilot and simulation modules
         run: |
           python -m ruff check src/pilot research/lab.py tests/test_negotiation_lab.py src/sim/exchange.py
-          python -m mypy src/pilot research/lab.py src/sim/exchange.py
+          python -m ruff check scripts/check_architecture.py tests/test_architecture.py tests/test_turn_contract.py
+          python -m ruff check research/{decision_audit,tree_audit,calibration_ablation,calibration_data,calibration_demo,calibration_diagnosis,calibration_example,calibration_study,train_calibration}.py tests/test_decision_audit.py tests/test_calibration.py
+          python -m ruff check src/engine/{policy,position,trace,payoff,inquiry,joint,exchange,response_table,calibration}.py
+          python -m mypy scripts/check_architecture.py src/pilot research/lab.py src/sim/exchange.py src/engine/{policy,position,trace,payoff,inquiry,joint,exchange,response_table,calibration}.py research/{decision_audit,tree_audit,calibration_ablation,calibration_data,calibration_demo,calibration_diagnosis,calibration_example,calibration_study,train_calibration}.py
 
       - name: Ruff frozen legacy surface (F, E9)
         run: python -m ruff check src/legacy --select F,E9

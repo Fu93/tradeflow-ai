@@ -1,0 +1,404 @@
+{
+  "5601-standard": {
+    "bid_reasons": {
+      "no_history": 1292,
+      "uncertain": 81,
+      "validated": 114,
+      "few_cases": 11,
+      "bias": 77
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 57.64705882352941,
+        "maximum": 298.8
+      },
+      "rc2": {
+        "worst5": 96.71745098039216,
+        "maximum": 307.5
+      },
+      "switch": {
+        "worst5": 37.64509803921569,
+        "maximum": 298.8
+      },
+      "adaptive": {
+        "worst5": 38.79843137254902,
+        "maximum": 298.8
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5601-clearance": {
+    "bid_reasons": {
+      "no_history": 1204,
+      "uncertain": 42,
+      "bias": 69,
+      "few_cases": 51,
+      "validated": 44
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 70.72196078431372,
+        "maximum": 323.6
+      },
+      "rc2": {
+        "worst5": 169.2362745098039,
+        "maximum": 349.27
+      },
+      "switch": {
+        "worst5": 23.828235294117647,
+        "maximum": 298.8
+      },
+      "adaptive": {
+        "worst5": 25.16529411764706,
+        "maximum": 298.8
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5601-hold": {
+    "bid_reasons": {
+      "no_history": 1474,
+      "uncertain": 146,
+      "validated": 231,
+      "bias": 7
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 78.46254901960785,
+        "maximum": 345.56
+      },
+      "rc2": {
+        "worst5": 120.91372549019609,
+        "maximum": 307.5
+      },
+      "switch": {
+        "worst5": 59.34019607843137,
+        "maximum": 298.8
+      },
+      "adaptive": {
+        "worst5": 59.34019607843137,
+        "maximum": 298.8
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5601-midpoint": {
+    "bid_reasons": {
+      "no_history": 1236,
+      "validated": 144,
+      "bias": 22,
+      "uncertain": 132
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 50.5364705882353,
+        "maximum": 298.8
+      },
+      "rc2": {
+        "worst5": 155.3113725490196,
+        "maximum": 307.5
+      },
+      "switch": {
+        "worst5": 33.32921568627451,
+        "maximum": 298.8
+      },
+      "adaptive": {
+        "worst5": 33.32921568627451,
+        "maximum": 298.8
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5601-rounded": {
+    "bid_reasons": {
+      "no_history": 1231,
+      "validated": 111,
+      "uncertain": 95,
+      "bias": 96
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 47.632941176470595,
+        "maximum": 298.8
+      },
+      "rc2": {
+        "worst5": 154.8929411764706,
+        "maximum": 307.5
+      },
+      "switch": {
+        "worst5": 28.66450980392157,
+        "maximum": 299.0
+      },
+      "adaptive": {
+        "worst5": 32.3635294117647,
+        "maximum": 299.0
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5601-short": {
+    "bid_reasons": {
+      "no_history": 1113,
+      "few_cases": 6,
+      "uncertain": 25,
+      "validated": 37,
+      "bias": 36
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 47.32823529411764,
+        "maximum": 304.51
+      },
+      "rc2": {
+        "worst5": 75.83843137254901,
+        "maximum": 202.05
+      },
+      "switch": {
+        "worst5": 22.277647058823533,
+        "maximum": 296.57
+      },
+      "adaptive": {
+        "worst5": 22.881960784313726,
+        "maximum": 296.57
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5701-standard": {
+    "bid_reasons": {
+      "no_history": 1321,
+      "uncertain": 89,
+      "few_cases": 11,
+      "validated": 151,
+      "bias": 56
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 66.51803921568627,
+        "maximum": 300.44
+      },
+      "rc2": {
+        "worst5": 103.36372549019609,
+        "maximum": 316.25
+      },
+      "switch": {
+        "worst5": 32.20627450980392,
+        "maximum": 170.41
+      },
+      "adaptive": {
+        "worst5": 39.30470588235294,
+        "maximum": 300.44
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5701-clearance": {
+    "bid_reasons": {
+      "no_history": 1205,
+      "few_cases": 56,
+      "validated": 52,
+      "bias": 86,
+      "uncertain": 52
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 61.64823529411765,
+        "maximum": 402.07
+      },
+      "rc2": {
+        "worst5": 164.29901960784315,
+        "maximum": 402.07
+      },
+      "switch": {
+        "worst5": 16.129411764705882,
+        "maximum": 288.66
+      },
+      "adaptive": {
+        "worst5": 24.928039215686272,
+        "maximum": 288.66
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5701-hold": {
+    "bid_reasons": {
+      "no_history": 1492,
+      "validated": 251,
+      "uncertain": 161,
+      "bias": 3
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 80.99117647058824,
+        "maximum": 229.35
+      },
+      "rc2": {
+        "worst5": 142.3364705882353,
+        "maximum": 298.53
+      },
+      "switch": {
+        "worst5": 63.556078431372555,
+        "maximum": 163.41
+      },
+      "adaptive": {
+        "worst5": 63.556078431372555,
+        "maximum": 163.41
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5701-midpoint": {
+    "bid_reasons": {
+      "no_history": 1236,
+      "validated": 164,
+      "bias": 29,
+      "uncertain": 124
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 52.861176470588234,
+        "maximum": 324.38
+      },
+      "rc2": {
+        "worst5": 172.3033333333333,
+        "maximum": 350.13
+      },
+      "switch": {
+        "worst5": 42.78509803921568,
+        "maximum": 324.38
+      },
+      "adaptive": {
+        "worst5": 42.78509803921568,
+        "maximum": 324.38
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5701-rounded": {
+    "bid_reasons": {
+      "no_history": 1234,
+      "uncertain": 103,
+      "validated": 131,
+      "bias": 86
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 67.07843137254902,
+        "maximum": 324.38
+      },
+      "rc2": {
+        "worst5": 172.20117647058825,
+        "maximum": 350.47
+      },
+      "switch": {
+        "worst5": 37.222941176470584,
+        "maximum": 324.38
+      },
+      "adaptive": {
+        "worst5": 43.432156862745096,
+        "maximum": 324.38
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  },
+  "5701-short": {
+    "bid_reasons": {
+      "no_history": 1119,
+      "uncertain": 31,
+      "bias": 27,
+      "validated": 56,
+      "few_cases": 5
+    },
+    "added_cost_vs_ev": {
+      "reader": {
+        "worst5": 23.247254901960783,
+        "maximum": 100.55
+      },
+      "rc2": {
+        "worst5": 82.09098039215687,
+        "maximum": 320.6
+      },
+      "switch": {
+        "worst5": 14.653725490196079,
+        "maximum": 94.66
+      },
+      "adaptive": {
+        "worst5": 14.937254901960783,
+        "maximum": 94.66
+      }
+    },
+    "most_expensive_5pct": {
+      "ev": 1200.0,
+      "reader": 1200.0,
+      "rc2": 1200.0,
+      "switch": 1200.0,
+      "adaptive": 1200.0
+    }
+  }
+}

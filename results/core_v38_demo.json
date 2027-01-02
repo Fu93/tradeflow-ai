@@ -1,10 +1,7 @@
 {
-  "version": "3.8-rc2",
-  "demo": true,
+  "version": "3.8-rc2-timed",
   "review_required": true,
   "automatic_execution": false,
-  "recorded_at": 1798761600,
-  "valid_until_exclusive": 1798761900,
   "clock": 1,
   "currency": "USD",
   "target_days": 18,
@@ -47,6 +44,4598 @@
     "samples": 80000,
     "source": "synthetic"
   },
+  "audit": {
+    "schema": "timed-round-1",
+    "inputs": {
+      "order": {
+        "quantity": 100,
+        "max_units": 120,
+        "budget": 125000,
+        "target_days": 18,
+        "latest_days": 32,
+        "annual_bps": 1200,
+        "late_per_day": 450
+      },
+      "clock": 1,
+      "ceiling": 1200,
+      "emergency": 1200,
+      "exit_per_unit": 75,
+      "allow_delivery": true,
+      "quotes": [
+        {
+          "seller": "A",
+          "opening": 940,
+          "through": 3,
+          "history": [],
+          "base_terms": {
+            "moq": 120,
+            "freight": 2200,
+            "lead_days": 30,
+            "pay_day": 0
+          },
+          "extended": false
+        },
+        {
+          "seller": "B",
+          "opening": 1020,
+          "through": 2,
+          "history": [
+            [
+              850,
+              976
+            ]
+          ],
+          "base_terms": {
+            "moq": 100,
+            "freight": 1400,
+            "lead_days": 17,
+            "pay_day": 30
+          },
+          "extended": false
+        },
+        {
+          "seller": "C",
+          "opening": 1000,
+          "through": 1,
+          "history": [],
+          "base_terms": {
+            "moq": 100,
+            "freight": 0,
+            "lead_days": 14,
+            "pay_day": 7
+          },
+          "extended": false
+        }
+      ],
+      "timing": {
+        "now": 1798761600,
+        "windows": [
+          {
+            "seller": "A",
+            "expires_at": 1798769100,
+            "reply_seconds": 3600,
+            "hold": "unknown"
+          },
+          {
+            "seller": "B",
+            "expires_at": 1798765500,
+            "reply_seconds": 3600,
+            "hold": "unknown"
+          },
+          {
+            "seller": "C",
+            "expires_at": 1798761900,
+            "reply_seconds": 3600,
+            "hold": "unknown"
+          }
+        ]
+      }
+    },
+    "grid": [
+      75,
+      80,
+      85,
+      90,
+      95,
+      98
+    ],
+    "exit_fee": 7500,
+    "purchases": [
+      {
+        "seller": "A",
+        "price": 940,
+        "bid": false,
+        "delivery": false,
+        "units": 120,
+        "total": 121513,
+        "freight": 2200,
+        "funding": 1113,
+        "delay": 5400,
+        "extension": "past_target"
+      },
+      {
+        "seller": "B",
+        "price": 976,
+        "bid": false,
+        "delivery": false,
+        "units": 100,
+        "total": 99000,
+        "freight": 1400,
+        "funding": 0,
+        "delay": 0,
+        "extension": "locked_original"
+      },
+      {
+        "seller": "C",
+        "price": 1000,
+        "bid": false,
+        "delivery": false,
+        "units": 100,
+        "total": 100231,
+        "freight": 0,
+        "funding": 231,
+        "delay": 0,
+        "extension": "past_target"
+      },
+      {
+        "seller": null,
+        "price": 1200,
+        "bid": false,
+        "delivery": false,
+        "units": 100,
+        "total": 120000,
+        "freight": 0,
+        "funding": 0,
+        "delay": 0
+      }
+    ],
+    "unsupported": [],
+    "ranking": [
+      {
+        "seller": "C",
+        "price": 850,
+        "bid": true,
+        "delivery": false,
+        "units": 100,
+        "total": 85196,
+        "freight": 0,
+        "funding": 196,
+        "delay": 0,
+        "expected": 93001.47180000001,
+        "exits": 0.1232625,
+        "risk": 924.46875,
+        "score": 93925.94055000001,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          15
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 34764,
+        "walked": 9861,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.43455,
+            "counter": null,
+            "cost": 85196,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.1232625,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.274,
+            "counter": 983,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.12915,
+            "counter": 947,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.0270625,
+            "counter": 912,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.011975,
+            "counter": 860,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          }
+        ]
+      },
+      {
+        "seller": "B",
+        "price": 878,
+        "bid": true,
+        "delivery": false,
+        "units": 100,
+        "total": 89200,
+        "freight": 1400,
+        "funding": 0,
+        "delay": 0,
+        "expected": 93801.29145276907,
+        "exits": 0.0716838924579604,
+        "risk": 537.629193434703,
+        "score": 94338.92064620377,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          1,
+          10,
+          2
+        ],
+        "broader_by": 2,
+        "samples": 4846,
+        "accepted": 1956,
+        "walked": 284,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.4036318613289311,
+            "counter": null,
+            "cost": 89200,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.05860503508047875,
+            "counter": null,
+            "cost": 111538.43016250001,
+            "exits": 1.1906875000000001,
+            "available": [
+              "A"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "A",
+              "price": 752,
+              "bid": true,
+              "delivery": false,
+              "units": 120,
+              "total": 98731,
+              "freight": 2200,
+              "funding": 891,
+              "delay": 5400,
+              "expected": 111538.43016250001,
+              "exits": 0.1906875,
+              "risk": 1430.15625,
+              "score": 112968.58641250001,
+              "table": "base",
+              "mode": "price",
+              "key": [
+                0,
+                20
+              ],
+              "broader_by": 0,
+              "samples": 80000,
+              "accepted": 24528,
+              "walked": 15255,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.3066,
+                  "counter": null,
+                  "cost": 98731,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.1906875,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 1,
+                  "available": [],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.313225,
+                  "counter": 917,
+                  "cost": 118726.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 917,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 118726,
+                    "freight": 2200,
+                    "funding": 1086,
+                    "delay": 5400,
+                    "expected": 118726.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 118726.0
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.14635,
+                  "counter": 875,
+                  "cost": 113635.99999999999,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 875,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 113636,
+                    "freight": 2200,
+                    "funding": 1036,
+                    "delay": 5400,
+                    "expected": 113635.99999999999,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 113635.99999999999
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.0288875,
+                  "counter": 827,
+                  "cost": 107819.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 827,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 107819,
+                    "freight": 2200,
+                    "funding": 979,
+                    "delay": 5400,
+                    "expected": 107819.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 107819.0
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.01425,
+                  "counter": 778,
+                  "cost": 101881.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 778,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 101881,
+                    "freight": 2200,
+                    "funding": 921,
+                    "delay": 5400,
+                    "expected": 101881.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 101881.0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.24391250515889393,
+            "counter": 958,
+            "cost": 95761.08597285068,
+            "exits": 0.0011312217194570137,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 938,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 95200,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 95761.08597285068,
+              "exits": 0.0011312217194570137,
+              "risk": 8.484162895927602,
+              "score": 95769.5701357466,
+              "table": "closing",
+              "mode": "price",
+              "key": [
+                2,
+                2,
+                1,
+                3,
+                3
+              ],
+              "broader_by": 1,
+              "samples": 884,
+              "accepted": 864,
+              "walked": 1,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.9773755656108597,
+                  "counter": null,
+                  "cost": 95200,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.0011312217194570137,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                },
+                {
+                  "event": "no_deal",
+                  "probability": 0.021493212669683293,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.2465951300041271,
+            "counter": 943,
+            "cost": 95356.43564356436,
+            "exits": 0.006600660066006601,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 924,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 93800,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 95356.43564356436,
+              "exits": 0.006600660066006601,
+              "risk": 49.504950495049506,
+              "score": 95405.9405940594,
+              "table": "closing",
+              "mode": "price",
+              "key": [
+                2,
+                2,
+                2,
+                3,
+                3
+              ],
+              "broader_by": 1,
+              "samples": 303,
+              "accepted": 285,
+              "walked": 2,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.9405940594059405,
+                  "counter": null,
+                  "cost": 93800,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.006600660066006601,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                },
+                {
+                  "event": "no_deal",
+                  "probability": 0.05280528052805289,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.04085843995047462,
+            "counter": 918,
+            "cost": 93200.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 918,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 93200,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 93200.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 93200.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.0063970284770945105,
+            "counter": 895,
+            "cost": 90800.0,
+            "exits": 0.0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 878,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 89200,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 90800.0,
+              "exits": 0.0,
+              "risk": 0.0,
+              "score": 90800.0,
+              "table": "closing",
+              "mode": "price",
+              "key": [
+                2,
+                2,
+                4,
+                0
+              ],
+              "broader_by": 2,
+              "samples": 77,
+              "accepted": 73,
+              "walked": 0,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.948051948051948,
+                  "counter": null,
+                  "cost": 89200,
+                  "exits": 0
+                },
+                {
+                  "event": "no_deal",
+                  "probability": 0.051948051948051965,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "seller": "C",
+        "price": 900,
+        "bid": true,
+        "delivery": false,
+        "units": 100,
+        "total": 90208,
+        "freight": 0,
+        "funding": 208,
+        "delay": 0,
+        "expected": 94049.00499999999,
+        "exits": 0.0598875,
+        "risk": 449.15625,
+        "score": 94498.16124999999,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          10
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 45050,
+        "walked": 4791,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.563125,
+            "counter": null,
+            "cost": 90208,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.0598875,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.194775,
+            "counter": 989,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.095075,
+            "counter": 963,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.04895,
+            "counter": 939,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.0381875,
+            "counter": 909,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          }
+        ]
+      },
+      {
+        "seller": "C",
+        "price": 800,
+        "bid": true,
+        "delivery": false,
+        "units": 100,
+        "total": 80185,
+        "freight": 0,
+        "funding": 185,
+        "delay": 0,
+        "expected": 93231.321,
+        "exits": 0.1906875,
+        "risk": 1430.15625,
+        "score": 94661.47725000001,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          20
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 24528,
+        "walked": 15255,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.3066,
+            "counter": null,
+            "cost": 80185,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.1906875,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.313225,
+            "counter": 976,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.14635,
+            "counter": 931,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.0288875,
+            "counter": 879,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.01425,
+            "counter": 827,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          }
+        ]
+      },
+      {
+        "seller": "B",
+        "price": 927,
+        "bid": true,
+        "delivery": false,
+        "units": 100,
+        "total": 94100,
+        "freight": 1400,
+        "funding": 0,
+        "delay": 0,
+        "expected": 94833.38470433463,
+        "exits": 0.01911377365664076,
+        "risk": 143.3533024248057,
+        "score": 94976.73800675945,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          1,
+          5,
+          2
+        ],
+        "broader_by": 2,
+        "samples": 5918,
+        "accepted": 3939,
+        "walked": 95,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.6655964852990875,
+            "counter": null,
+            "cost": 94100,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.016052720513687058,
+            "counter": null,
+            "cost": 111538.43016250001,
+            "exits": 1.1906875000000001,
+            "available": [
+              "A"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "A",
+              "price": 752,
+              "bid": true,
+              "delivery": false,
+              "units": 120,
+              "total": 98731,
+              "freight": 2200,
+              "funding": 891,
+              "delay": 5400,
+              "expected": 111538.43016250001,
+              "exits": 0.1906875,
+              "risk": 1430.15625,
+              "score": 112968.58641250001,
+              "table": "base",
+              "mode": "price",
+              "key": [
+                0,
+                20
+              ],
+              "broader_by": 0,
+              "samples": 80000,
+              "accepted": 24528,
+              "walked": 15255,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.3066,
+                  "counter": null,
+                  "cost": 98731,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.1906875,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 1,
+                  "available": [],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.313225,
+                  "counter": 917,
+                  "cost": 118726.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 917,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 118726,
+                    "freight": 2200,
+                    "funding": 1086,
+                    "delay": 5400,
+                    "expected": 118726.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 118726.0
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.14635,
+                  "counter": 875,
+                  "cost": 113635.99999999999,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 875,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 113636,
+                    "freight": 2200,
+                    "funding": 1036,
+                    "delay": 5400,
+                    "expected": 113635.99999999999,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 113635.99999999999
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.0288875,
+                  "counter": 827,
+                  "cost": 107819.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 827,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 107819,
+                    "freight": 2200,
+                    "funding": 979,
+                    "delay": 5400,
+                    "expected": 107819.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 107819.0
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.01425,
+                  "counter": 778,
+                  "cost": 101881.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 778,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 101881,
+                    "freight": 2200,
+                    "funding": 921,
+                    "delay": 5400,
+                    "expected": 101881.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 101881.0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.017404528556944913,
+            "counter": 966,
+            "cost": 98000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 966,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 98000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 98000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 98000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.11473470767151064,
+            "counter": 958,
+            "cost": 95975.0,
+            "exits": 0.0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 938,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 95200,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 95975.0,
+              "exits": 0.0,
+              "risk": 0.0,
+              "score": 95975.0,
+              "table": "closing",
+              "mode": "price",
+              "key": [
+                2,
+                2,
+                2,
+                1,
+                3
+              ],
+              "broader_by": 1,
+              "samples": 96,
+              "accepted": 93,
+              "walked": 0,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.96875,
+                  "counter": null,
+                  "cost": 95200,
+                  "exits": 0
+                },
+                {
+                  "event": "no_deal",
+                  "probability": 0.03125,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.08634673876309563,
+            "counter": 946,
+            "cost": 96000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 946,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 96000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 96000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 96000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.09986481919567422,
+            "counter": 931,
+            "cost": 94163.95061728396,
+            "exits": 0.0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 927,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 94100,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 94163.95061728396,
+              "exits": 0.0,
+              "risk": 0.0,
+              "score": 94163.95061728396,
+              "table": "closing",
+              "mode": "price",
+              "key": [
+                0,
+                2,
+                5,
+                0,
+                3
+              ],
+              "broader_by": 1,
+              "samples": 405,
+              "accepted": 404,
+              "walked": 0,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.9975308641975309,
+                  "counter": null,
+                  "cost": 94100,
+                  "exits": 0
+                },
+                {
+                  "event": "no_deal",
+                  "probability": 0.0024691358024691024,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "seller": "C",
+        "price": 950,
+        "bid": true,
+        "delivery": false,
+        "units": 100,
+        "total": 95219,
+        "freight": 0,
+        "funding": 219,
+        "delay": 0,
+        "expected": 96409.68416250001,
+        "exits": 0.0185375,
+        "risk": 139.03125,
+        "score": 96548.71541250001,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          5
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 54807,
+        "walked": 1483,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.6850875,
+            "counter": null,
+            "cost": 95219,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.0185375,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.09355,
+            "counter": 995,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.0325125,
+            "counter": 981,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.04345,
+            "counter": 969,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.1268625,
+            "counter": 953,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          }
+        ]
+      },
+      {
+        "seller": "B",
+        "price": 956,
+        "bid": true,
+        "delivery": false,
+        "units": 100,
+        "total": 97000,
+        "freight": 1400,
+        "funding": 0,
+        "delay": 0,
+        "expected": 97128.44866161663,
+        "exits": 0.0074873931796194775,
+        "risk": 56.15544884714608,
+        "score": 97184.60411046377,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          1,
+          2,
+          2
+        ],
+        "broader_by": 2,
+        "samples": 6202,
+        "accepted": 4377,
+        "walked": 39,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.7057400838439213,
+            "counter": null,
+            "cost": 97000,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.006288294098677846,
+            "counter": null,
+            "cost": 111538.43016250001,
+            "exits": 1.1906875000000001,
+            "available": [
+              "A"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "A",
+              "price": 752,
+              "bid": true,
+              "delivery": false,
+              "units": 120,
+              "total": 98731,
+              "freight": 2200,
+              "funding": 891,
+              "delay": 5400,
+              "expected": 111538.43016250001,
+              "exits": 0.1906875,
+              "risk": 1430.15625,
+              "score": 112968.58641250001,
+              "table": "base",
+              "mode": "price",
+              "key": [
+                0,
+                20
+              ],
+              "broader_by": 0,
+              "samples": 80000,
+              "accepted": 24528,
+              "walked": 15255,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.3066,
+                  "counter": null,
+                  "cost": 98731,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.1906875,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 1,
+                  "available": [],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.313225,
+                  "counter": 917,
+                  "cost": 118726.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 917,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 118726,
+                    "freight": 2200,
+                    "funding": 1086,
+                    "delay": 5400,
+                    "expected": 118726.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 118726.0
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.14635,
+                  "counter": 875,
+                  "cost": 113635.99999999999,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 875,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 113636,
+                    "freight": 2200,
+                    "funding": 1036,
+                    "delay": 5400,
+                    "expected": 113635.99999999999,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 113635.99999999999
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.0288875,
+                  "counter": 827,
+                  "cost": 107819.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 827,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 107819,
+                    "freight": 2200,
+                    "funding": 979,
+                    "delay": 5400,
+                    "expected": 107819.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 107819.0
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.01425,
+                  "counter": 778,
+                  "cost": 101881.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 778,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 101881,
+                    "freight": 2200,
+                    "funding": 921,
+                    "delay": 5400,
+                    "expected": 101881.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 101881.0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.002418574653337633,
+            "counter": 967,
+            "cost": 98100.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 967,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 98100,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 98100.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 98100.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.020477265398258625,
+            "counter": 964,
+            "cost": 97800.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 964,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 97800,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 97800.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 97800.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.26507578200580456,
+            "counter": 957,
+            "cost": 97067.84660766962,
+            "exits": 0.0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 956,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 97000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 97067.84660766962,
+              "exits": 0.0,
+              "risk": 0.0,
+              "score": 97067.84660766962,
+              "table": "closing",
+              "mode": "price",
+              "key": [
+                0,
+                2,
+                5,
+                0,
+                3,
+                4
+              ],
+              "broader_by": 0,
+              "samples": 339,
+              "accepted": 338,
+              "walked": 0,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.9970501474926253,
+                  "counter": null,
+                  "cost": 97000,
+                  "exits": 0
+                },
+                {
+                  "event": "no_deal",
+                  "probability": 0.002949852507374673,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "seller": "C",
+        "price": 750,
+        "bid": true,
+        "delivery": false,
+        "units": 100,
+        "total": 75173,
+        "freight": 0,
+        "funding": 173,
+        "delay": 0,
+        "expected": 95449.181325,
+        "exits": 0.2727625,
+        "risk": 2045.7187500000002,
+        "score": 97494.900075,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          25
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 11922,
+        "walked": 21821,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.149025,
+            "counter": null,
+            "cost": 75173,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.2727625,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.341,
+            "counter": 968,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.168725,
+            "counter": 913,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.0549125,
+            "counter": 848,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.013575,
+            "counter": 793,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          }
+        ]
+      },
+      {
+        "seller": "B",
+        "price": 850,
+        "bid": true,
+        "delivery": false,
+        "units": 100,
+        "total": 86400,
+        "freight": 1400,
+        "funding": 0,
+        "delay": 0,
+        "expected": 96990.41840096303,
+        "exits": 0.15911696288544674,
+        "risk": 1193.3772216408506,
+        "score": 98183.79562260388,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          1,
+          13
+        ],
+        "broader_by": 3,
+        "samples": 1404,
+        "accepted": 119,
+        "walked": 185,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.08475783475783476,
+            "counter": null,
+            "cost": 86400,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.13176638176638178,
+            "counter": null,
+            "cost": 111538.43016250001,
+            "exits": 1.1906875000000001,
+            "available": [
+              "A"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "A",
+              "price": 752,
+              "bid": true,
+              "delivery": false,
+              "units": 120,
+              "total": 98731,
+              "freight": 2200,
+              "funding": 891,
+              "delay": 5400,
+              "expected": 111538.43016250001,
+              "exits": 0.1906875,
+              "risk": 1430.15625,
+              "score": 112968.58641250001,
+              "table": "base",
+              "mode": "price",
+              "key": [
+                0,
+                20
+              ],
+              "broader_by": 0,
+              "samples": 80000,
+              "accepted": 24528,
+              "walked": 15255,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.3066,
+                  "counter": null,
+                  "cost": 98731,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.1906875,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 1,
+                  "available": [],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.313225,
+                  "counter": 917,
+                  "cost": 118726.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 917,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 118726,
+                    "freight": 2200,
+                    "funding": 1086,
+                    "delay": 5400,
+                    "expected": 118726.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 118726.0
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.14635,
+                  "counter": 875,
+                  "cost": 113635.99999999999,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 875,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 113636,
+                    "freight": 2200,
+                    "funding": 1036,
+                    "delay": 5400,
+                    "expected": 113635.99999999999,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 113635.99999999999
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.0288875,
+                  "counter": 827,
+                  "cost": 107819.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 827,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 107819,
+                    "freight": 2200,
+                    "funding": 979,
+                    "delay": 5400,
+                    "expected": 107819.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 107819.0
+                  }
+                },
+                {
+                  "event": "counter",
+                  "probability": 0.01425,
+                  "counter": 778,
+                  "cost": 101881.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 778,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 101881,
+                    "freight": 2200,
+                    "funding": 921,
+                    "delay": 5400,
+                    "expected": 101881.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 101881.0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.5121082621082621,
+            "counter": 958,
+            "cost": 97200.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 958,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 97200,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 97200.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 97200.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.23504273504273504,
+            "counter": 934,
+            "cost": 93118.29652996844,
+            "exits": 0.00946372239747634,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 887,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 90100,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 93118.29652996844,
+              "exits": 0.00946372239747634,
+              "risk": 70.97791798107255,
+              "score": 93189.27444794953,
+              "table": "closing",
+              "mode": "price",
+              "key": [
+                5,
+                2,
+                2,
+                2
+              ],
+              "broader_by": 2,
+              "samples": 317,
+              "accepted": 285,
+              "walked": 3,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.8990536277602523,
+                  "counter": null,
+                  "cost": 90100,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.00946372239747634,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                },
+                {
+                  "event": "no_deal",
+                  "probability": 0.09148264984227128,
+                  "counter": null,
+                  "cost": 120000,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "original_offer": "expired",
+                  "then": {
+                    "seller": null,
+                    "price": 1200,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 100,
+                    "total": 120000,
+                    "freight": 0,
+                    "funding": 0,
+                    "delay": 0,
+                    "expected": 120000,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 120000
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.03205128205128205,
+            "counter": 899,
+            "cost": 91300.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 899,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 91300,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 91300.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 91300.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.004273504273504274,
+            "counter": 876,
+            "cost": 89000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 876,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 89000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 89000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 89000.0
+            }
+          }
+        ]
+      },
+      {
+        "seller": "C",
+        "price": 980,
+        "bid": true,
+        "delivery": false,
+        "units": 100,
+        "total": 98226,
+        "freight": 0,
+        "funding": 226,
+        "delay": 0,
+        "expected": 98427.5496,
+        "exits": 0.004725,
+        "risk": 35.4375,
+        "score": 98462.9871,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          2
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 59168,
+        "walked": 378,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.7396,
+            "counter": null,
+            "cost": 98226,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.004725,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.0256875,
+            "counter": 997,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.014,
+            "counter": 993,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.0128375,
+            "counter": 988,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "expired",
+            "probability": 0.20315,
+            "counter": 981,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          }
+        ]
+      },
+      {
+        "seller": "B",
+        "price": 976,
+        "bid": false,
+        "delivery": false,
+        "units": 100,
+        "total": 99000,
+        "freight": 1400,
+        "funding": 0,
+        "delay": 0,
+        "expected": 99000.0,
+        "exits": 0,
+        "risk": 0,
+        "score": 99000.0
+      },
+      {
+        "seller": "A",
+        "price": 705,
+        "bid": true,
+        "delivery": false,
+        "units": 120,
+        "total": 93035,
+        "freight": 2200,
+        "funding": 835,
+        "delay": 5400,
+        "expected": 97964.41828692495,
+        "exits": 0.27443955836642536,
+        "risk": 2058.2966877481904,
+        "score": 100022.71497467313,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          25
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 11922,
+        "walked": 21821,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.149025,
+            "counter": null,
+            "cost": 93035,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.2727625,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.341,
+            "counter": 910,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.168725,
+            "counter": 858,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.0549125,
+            "counter": 797,
+            "cost": 97472.125042244,
+            "exits": 0.016052720513687058,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 927,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 94100,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 97472.125042244,
+              "exits": 0.016052720513687058,
+              "risk": 120.39540385265293,
+              "score": 97592.52044609666,
+              "table": "base",
+              "mode": "price",
+              "key": [
+                1,
+                5,
+                2
+              ],
+              "broader_by": 2,
+              "samples": 5918,
+              "accepted": 3939,
+              "walked": 95,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.6655964852990875,
+                  "counter": null,
+                  "cost": 94100,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.016052720513687058,
+                  "counter": null,
+                  "cost": 104183.99999999999,
+                  "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 797,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 104184,
+                    "freight": 2200,
+                    "funding": 944,
+                    "delay": 5400,
+                    "expected": 104183.99999999999,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 104183.99999999999
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.017404528556944913,
+                  "counter": 966,
+                  "cost": 104183.99999999999,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 797,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 104184,
+                    "freight": 2200,
+                    "funding": 944,
+                    "delay": 5400,
+                    "expected": 104183.99999999999,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 104183.99999999999
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.11473470767151064,
+                  "counter": 958,
+                  "cost": 104183.99999999999,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 797,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 104184,
+                    "freight": 2200,
+                    "funding": 944,
+                    "delay": 5400,
+                    "expected": 104183.99999999999,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 104183.99999999999
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.08634673876309563,
+                  "counter": 946,
+                  "cost": 104183.99999999999,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 797,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 104184,
+                    "freight": 2200,
+                    "funding": 944,
+                    "delay": 5400,
+                    "expected": 104183.99999999999,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 104183.99999999999
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.09986481919567422,
+                  "counter": 931,
+                  "cost": 104183.99999999999,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 797,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 104184,
+                    "freight": 2200,
+                    "funding": 944,
+                    "delay": 5400,
+                    "expected": 104183.99999999999,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 104183.99999999999
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.013575,
+            "counter": 745,
+            "cost": 94377.66817994222,
+            "exits": 0.05860503508047875,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 878,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 89200,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 94377.66817994222,
+              "exits": 0.05860503508047875,
+              "risk": 439.53776310359063,
+              "score": 94817.20594304582,
+              "table": "base",
+              "mode": "price",
+              "key": [
+                1,
+                10,
+                2
+              ],
+              "broader_by": 2,
+              "samples": 4846,
+              "accepted": 1956,
+              "walked": 284,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.4036318613289311,
+                  "counter": null,
+                  "cost": 89200,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.05860503508047875,
+                  "counter": null,
+                  "cost": 97882.0,
+                  "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 745,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 97882,
+                    "freight": 2200,
+                    "funding": 882,
+                    "delay": 5400,
+                    "expected": 97882.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 97882.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.24391250515889393,
+                  "counter": 958,
+                  "cost": 97882.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 745,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 97882,
+                    "freight": 2200,
+                    "funding": 882,
+                    "delay": 5400,
+                    "expected": 97882.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 97882.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.2465951300041271,
+                  "counter": 943,
+                  "cost": 97882.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 745,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 97882,
+                    "freight": 2200,
+                    "funding": 882,
+                    "delay": 5400,
+                    "expected": 97882.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 97882.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.04085843995047462,
+                  "counter": 918,
+                  "cost": 97882.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 745,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 97882,
+                    "freight": 2200,
+                    "funding": 882,
+                    "delay": 5400,
+                    "expected": 97882.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 97882.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.0063970284770945105,
+                  "counter": 895,
+                  "cost": 97882.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 745,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 97882,
+                    "freight": 2200,
+                    "funding": 882,
+                    "delay": 5400,
+                    "expected": 97882.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 97882.0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "seller": "A",
+        "price": 752,
+        "bid": true,
+        "delivery": false,
+        "units": 120,
+        "total": 98731,
+        "freight": 2200,
+        "funding": 891,
+        "delay": 5400,
+        "expected": 98875.75591943014,
+        "exits": 0.1913799742311592,
+        "risk": 1435.349806733694,
+        "score": 100311.10572616383,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          20
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 24528,
+        "walked": 15255,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.3066,
+            "counter": null,
+            "cost": 98731,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.1906875,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.313225,
+            "counter": 917,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.14635,
+            "counter": 875,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.0288875,
+            "counter": 827,
+            "cost": 98687.68181818182,
+            "exits": 0.016052720513687058,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 927,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 94100,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 98687.68181818182,
+              "exits": 0.016052720513687058,
+              "risk": 120.39540385265293,
+              "score": 98808.07722203448,
+              "table": "base",
+              "mode": "price",
+              "key": [
+                1,
+                5,
+                2
+              ],
+              "broader_by": 2,
+              "samples": 5918,
+              "accepted": 3939,
+              "walked": 95,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.6655964852990875,
+                  "counter": null,
+                  "cost": 94100,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.016052720513687058,
+                  "counter": null,
+                  "cost": 107819.0,
+                  "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 827,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 107819,
+                    "freight": 2200,
+                    "funding": 979,
+                    "delay": 5400,
+                    "expected": 107819.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 107819.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.017404528556944913,
+                  "counter": 966,
+                  "cost": 107819.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 827,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 107819,
+                    "freight": 2200,
+                    "funding": 979,
+                    "delay": 5400,
+                    "expected": 107819.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 107819.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.11473470767151064,
+                  "counter": 958,
+                  "cost": 107819.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 827,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 107819,
+                    "freight": 2200,
+                    "funding": 979,
+                    "delay": 5400,
+                    "expected": 107819.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 107819.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.08634673876309563,
+                  "counter": 946,
+                  "cost": 107819.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 827,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 107819,
+                    "freight": 2200,
+                    "funding": 979,
+                    "delay": 5400,
+                    "expected": 107819.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 107819.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.09986481919567422,
+                  "counter": 931,
+                  "cost": 107819.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 827,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 107819,
+                    "freight": 2200,
+                    "funding": 979,
+                    "delay": 5400,
+                    "expected": 107819.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 107819.0
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.01425,
+            "counter": 778,
+            "cost": 96701.99374788781,
+            "exits": 0.016052720513687058,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 927,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 94100,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 96701.99374788781,
+              "exits": 0.016052720513687058,
+              "risk": 120.39540385265293,
+              "score": 96822.38915174046,
+              "table": "base",
+              "mode": "price",
+              "key": [
+                1,
+                5,
+                2
+              ],
+              "broader_by": 2,
+              "samples": 5918,
+              "accepted": 3939,
+              "walked": 95,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.6655964852990875,
+                  "counter": null,
+                  "cost": 94100,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.016052720513687058,
+                  "counter": null,
+                  "cost": 101881.0,
+                  "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 778,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 101881,
+                    "freight": 2200,
+                    "funding": 921,
+                    "delay": 5400,
+                    "expected": 101881.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 101881.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.017404528556944913,
+                  "counter": 966,
+                  "cost": 101881.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 778,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 101881,
+                    "freight": 2200,
+                    "funding": 921,
+                    "delay": 5400,
+                    "expected": 101881.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 101881.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.11473470767151064,
+                  "counter": 958,
+                  "cost": 101881.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 778,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 101881,
+                    "freight": 2200,
+                    "funding": 921,
+                    "delay": 5400,
+                    "expected": 101881.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 101881.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.08634673876309563,
+                  "counter": 946,
+                  "cost": 101881.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 778,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 101881,
+                    "freight": 2200,
+                    "funding": 921,
+                    "delay": 5400,
+                    "expected": 101881.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 101881.0
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.09986481919567422,
+                  "counter": 931,
+                  "cost": 101881.0,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 778,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 101881,
+                    "freight": 2200,
+                    "funding": 921,
+                    "delay": 5400,
+                    "expected": 101881.0,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 101881.0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "seller": "A",
+        "price": 799,
+        "bid": true,
+        "delivery": false,
+        "units": 120,
+        "total": 104426,
+        "freight": 2200,
+        "funding": 946,
+        "delay": 5400,
+        "expected": 101345.39451433762,
+        "exits": 0.12345473132815139,
+        "risk": 925.9104849611355,
+        "score": 102271.30499929875,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          15
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 34764,
+        "walked": 9861,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.43455,
+            "counter": null,
+            "cost": 104426,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.1232625,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.274,
+            "counter": 924,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.12915,
+            "counter": 891,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.0270625,
+            "counter": 858,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.011975,
+            "counter": 809,
+            "cost": 97958.34775261913,
+            "exits": 0.016052720513687058,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 927,
+              "bid": true,
+              "delivery": false,
+              "units": 100,
+              "total": 94100,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 97958.34775261913,
+              "exits": 0.016052720513687058,
+              "risk": 120.39540385265293,
+              "score": 98078.74315647177,
+              "table": "base",
+              "mode": "price",
+              "key": [
+                1,
+                5,
+                2
+              ],
+              "broader_by": 2,
+              "samples": 5918,
+              "accepted": 3939,
+              "walked": 95,
+              "branches": [
+                {
+                  "event": "accept",
+                  "probability": 0.6655964852990875,
+                  "counter": null,
+                  "cost": 94100,
+                  "exits": 0
+                },
+                {
+                  "event": "exit",
+                  "probability": 0.016052720513687058,
+                  "counter": null,
+                  "cost": 105638.00000000001,
+                  "exits": 1,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 809,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 105638,
+                    "freight": 2200,
+                    "funding": 958,
+                    "delay": 5400,
+                    "expected": 105638.00000000001,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 105638.00000000001
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.017404528556944913,
+                  "counter": 966,
+                  "cost": 105638.00000000001,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 809,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 105638,
+                    "freight": 2200,
+                    "funding": 958,
+                    "delay": 5400,
+                    "expected": 105638.00000000001,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 105638.00000000001
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.11473470767151064,
+                  "counter": 958,
+                  "cost": 105638.00000000001,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 809,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 105638,
+                    "freight": 2200,
+                    "funding": 958,
+                    "delay": 5400,
+                    "expected": 105638.00000000001,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 105638.00000000001
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.08634673876309563,
+                  "counter": 946,
+                  "cost": 105638.00000000001,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 809,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 105638,
+                    "freight": 2200,
+                    "funding": 958,
+                    "delay": 5400,
+                    "expected": 105638.00000000001,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 105638.00000000001
+                  }
+                },
+                {
+                  "event": "expired",
+                  "probability": 0.09986481919567422,
+                  "counter": 931,
+                  "cost": 105638.00000000001,
+                  "exits": 0,
+                  "available": [
+                    "A"
+                  ],
+                  "wait_seconds": 3600,
+                  "then": {
+                    "seller": "A",
+                    "price": 809,
+                    "bid": false,
+                    "delivery": false,
+                    "units": 120,
+                    "total": 105638,
+                    "freight": 2200,
+                    "funding": 958,
+                    "delay": 5400,
+                    "expected": 105638.00000000001,
+                    "exits": 0,
+                    "risk": 0,
+                    "score": 105638.00000000001
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "seller": "A",
+        "price": 846,
+        "bid": true,
+        "delivery": false,
+        "units": 120,
+        "total": 110122,
+        "freight": 2200,
+        "funding": 1002,
+        "delay": 5400,
+        "expected": 105263.07625,
+        "exits": 0.0598875,
+        "risk": 449.15625,
+        "score": 105712.2325,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          10
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 45050,
+        "walked": 4791,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.563125,
+            "counter": null,
+            "cost": 110122,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.0598875,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.194775,
+            "counter": 930,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.095075,
+            "counter": 906,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.04895,
+            "counter": 883,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.0381875,
+            "counter": 854,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          }
+        ]
+      },
+      {
+        "seller": "A",
+        "price": 893,
+        "bid": true,
+        "delivery": false,
+        "units": 120,
+        "total": 115817,
+        "freight": 2200,
+        "funding": 1057,
+        "delay": 5400,
+        "expected": 110521.1164875,
+        "exits": 0.0185375,
+        "risk": 139.03125,
+        "score": 110660.14773749998,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          5
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 54807,
+        "walked": 1483,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.6850875,
+            "counter": null,
+            "cost": 115817,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.0185375,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.09355,
+            "counter": 935,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.0325125,
+            "counter": 922,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.04345,
+            "counter": 911,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.1268625,
+            "counter": 896,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          }
+        ]
+      },
+      {
+        "seller": "A",
+        "price": 921,
+        "bid": true,
+        "delivery": false,
+        "units": 120,
+        "total": 119211,
+        "freight": 2200,
+        "funding": 1091,
+        "delay": 5400,
+        "expected": 113948.05559999998,
+        "exits": 0.004725,
+        "risk": 35.4375,
+        "score": 113983.49309999996,
+        "table": "base",
+        "mode": "price",
+        "key": [
+          0,
+          2
+        ],
+        "broader_by": 0,
+        "samples": 80000,
+        "accepted": 59168,
+        "walked": 378,
+        "branches": [
+          {
+            "event": "accept",
+            "probability": 0.7396,
+            "counter": null,
+            "cost": 119211,
+            "exits": 0
+          },
+          {
+            "event": "exit",
+            "probability": 0.004725,
+            "counter": null,
+            "cost": 99000.0,
+            "exits": 1,
+            "available": [
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.0256875,
+            "counter": 938,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.014,
+            "counter": 933,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.0128375,
+            "counter": 929,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          },
+          {
+            "event": "counter",
+            "probability": 0.20315,
+            "counter": 922,
+            "cost": 99000.0,
+            "exits": 0,
+            "available": [
+              "A",
+              "B"
+            ],
+            "wait_seconds": 3600,
+            "then": {
+              "seller": "B",
+              "price": 976,
+              "bid": false,
+              "delivery": false,
+              "units": 100,
+              "total": 99000,
+              "freight": 1400,
+              "funding": 0,
+              "delay": 0,
+              "expected": 99000.0,
+              "exits": 0,
+              "risk": 0,
+              "score": 99000.0
+            }
+          }
+        ]
+      }
+    ]
+  },
   "expected_cost": 93001,
   "expected_exits": 0.12326,
   "quotes": {
@@ -71,5 +4660,8 @@
       "turn": 0,
       "previous": 1
     }
-  }
+  },
+  "demo": true,
+  "recorded_at": 1798761600,
+  "valid_until_exclusive": 1798761900
 }
