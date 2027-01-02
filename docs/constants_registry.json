@@ -1356,6 +1356,26 @@
       "value": 30,
       "category": "d",
       "justification": "Minimum observed market bids required for the field prediction table to avoid sparse cell extrapolation."
+    },
+    "ACCEPTANCE_PRIOR": {
+      "value": 20,
+      "category": "d",
+      "justification": "Equivalent RC2 observations used to regularize each public acceptance estimate."
+    },
+    "ACCEPTANCE_MIN": {
+      "value": 60,
+      "category": "d",
+      "justification": "Minimum weighted simulation support after scaling the largest per-seller weight to one."
+    },
+    "ACCEPTANCE_MIDPOINT": {
+      "value": 5,
+      "category": "d",
+      "justification": "Twice the distance from midpoint, in minor units, to allow for rounding of a split."
+    },
+    "ACCEPTANCE_BINS": {
+      "value": 10,
+      "category": "d",
+      "justification": "Deciles for baseline acceptance and the share of the price gap closed in a reply."
     }
   },
   "inline": [

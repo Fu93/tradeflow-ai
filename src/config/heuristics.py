@@ -815,3 +815,10 @@ PAYOFF_MIN = 60
 # Paired action calibration uses whole seed histories as clusters.
 CALIBRATION_MIN = 60
 CALIBRATION_SEEDS = 16
+
+
+# Synthetic acceptance calibration. These choices also define the training table.
+ACCEPTANCE_PRIOR = 20
+ACCEPTANCE_MIN = 60
+ACCEPTANCE_MIDPOINT = 5
+ACCEPTANCE_BINS = 10
