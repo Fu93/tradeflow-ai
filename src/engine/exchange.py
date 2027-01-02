@@ -83,6 +83,7 @@ class Book:
         if market.clock or any(q.local.history for q in market.quotes):
             raise ValueError("Start with an unopened market")
         self.limits = limits
+        self.order = packages.order
         self.sellers = tuple(q.seller for q in market.quotes)
         self.initial = packages.feasible(market)
         self.contracts: dict[str, dict[Bundle, Contract]] = {}
