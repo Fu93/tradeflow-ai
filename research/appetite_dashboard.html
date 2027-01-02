@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TradeFlow ｜ 同一批訂單，誰買得好？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef4f0;color:#143932;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:24px}
+header,article,section{background:white;border:1px solid #d2e3db;border-radius:18px;padding:23px 26px}
+header{background:#0b3836;color:white;display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,38px);line-height:1.3;margin:.22em 0}
+h2{font-size:22px}h3{font-size:16px}p{margin:6px 0}
+header p{color:#c7e4d9}header b{color:#a6e8cf;letter-spacing:.07em}
+#total{min-width:165px;padding-left:25px;border-left:1px solid #609083}#total strong{font-size:36px;color:#9cede0;display:block}
+section,.panels{margin-top:16px}.panels,.controls{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.controls label,summary{font-weight:650;cursor:pointer}
+select{width:100%;background:#f7faf8;border-radius:9px;border:1px solid #a1bbb3;padding:10px 9px;margin-top:7px;color:inherit;font:inherit}
+:focus-visible{outline:3px solid #df832d;outline-offset:2px}
+label,article{min-width:0}.top{display:flex;gap:8px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.sub,footer{font-size:14px;color:#49655b}footer{margin:14px 4px}#why{margin:13px 0 0}
+.key{background:#ecf4ef;border-radius:7px;padding:4px 9px;font-size:13px}
+.difference{padding:16px 0 14px}.difference+.difference{border-top:1px solid #dce7df}
+.difference b{font-size:22px}.up{color:#076756}.down{color:#9a440e}
+.track{height:28px;position:relative;background:linear-gradient(#c5d8d1,#c5d8d1) 50%/100% 2px no-repeat;margin:6px 0}
+.track:before,.track i,.track span{content:"";position:absolute}
+.track:before{left:50%;height:100%;border-left:2px solid #526862}
+.track i{top:11px;height:6px;background:currentColor;border-radius:4px;opacity:.65}
+.track span{top:6px;width:16px;height:16px;border-radius:50%;background:currentColor;margin-left:-8px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}th,td{padding:7px 5px;border-bottom:1px solid #e1ebe6}
+th{background:#ecf4ef}tr>*:first-child{text-align:left}
+.totals td:nth-child(2){font-weight:650;color:#006855}
+.grid{overflow-x:auto;margin:14px 0}.grid table{min-width:660px}.ok{color:#006553;background:#e2f5eb;font-weight:650}
+.negative{color:#983406;background:#f9eae3}.uncertain{color:#526763}
+details{margin-top:12px}summary{color:#006958}
+@media(max-width:810px){
+main{padding:12px}.panels,.controls{grid-template-columns:1fr}header,article,section{padding:17px}header{display:block}
+#total{border:0;padding:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}#total strong{font-size:25px}
+}
+@media(max-width:430px){main{padding:7px}table,select{font-size:13px}th,td{padding:6px 2px}.difference b{font-size:19px}}
+@media print{body{background:white;print-color-adjust:exact}article,section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><b>TRADEFLOW　／　採購對照實驗</b>
+<h1>每張訂單換個打法，划算嗎？</h1>
+<p>同一張訂單交給四種策略。比較最後花了多少，還有議價失手時多付了多少。</p></div>
+<div id="total"><strong id="passes"></strong>主要比較通過</div>
+</header>
+<section>
+<div class="controls">
+<label>動態風險偏好跟誰比？
+<select id="arm">
+<option value="dynamic">固定 25% · 單看調整權重的效果</option>
+<option value="rc2">RC2 · 預設策略</option>
+<option value="pure">純 EV · 只算期望採購成本</option>
+</select></label>
+<label>想看哪一組訂單？
+<select id="group">
+<option value="overall">全部情境</option>
+<optgroup label="買方需求">
+<option value="profiles/critical">關鍵訂單</option><option value="profiles/routine">一般補貨</option>
+<option value="profiles/14">目標 14 天</option><option value="profiles/28">目標 28 天</option>
+<option value="profiles/5000">損失參考額 $50</option><option value="profiles/20000">損失參考額 $200</option>
+</optgroup>
+<optgroup label="開局時的最低價方案">
+<option value="profiles/tight">交期餘裕 0 到 6 天</option><option value="profiles/slack">餘裕至少 7 天</option>
+<option value="profiles/late">交期已超過目標</option><option value="profiles/none">沒有可用替代供應商</option>
+<option value="profiles/some">有可用替代供應商</option>
+</optgroup>
+<optgroup label="市場變化">
+<option value="markets/sell">強硬轉清庫存</option><option value="markets/tighten">清庫存轉強硬</option>
+<option value="markets/split">對半還價轉強硬</option><option value="markets/mixed">強硬與耐心型並存</option>
+<option value="markets/single">僅一家改變打法</option></optgroup>
+<optgroup label="回覆條件">
+<option value="settings/held">立即回覆且已保價</option><option value="settings/unknown">立即回覆，保價未確認</option>
+<option value="settings/delayed">等候 10 分鐘</option><option value="settings/mixed">立即或等候 10 分鐘</option>
+</optgroup>
+</select></label>
+</div>
+<p id="why"></p>
+<p class="sub">圖上圓點是每單平均差額，橫線是配對 95% 信賴區間。中線代表相同，靠右代表動態版較好。兩批共用同一刻度，單位為美元。</p>
+</section>
+<div class="panels" id="panels" aria-live="polite"></div>
+<section>
+<h2>五種市場都贏了嗎？</h2>
+<p id="verdict"></p>
+<div class="grid"><table>
+<thead><tr><th>每單省下的美元</th><th>RC2 第一批</th><th>RC2 第二批</th><th>純 EV 第一批</th><th>純 EV 第二批</th></tr></thead>
+<tbody id="matrix"></tbody>
+</table></div>
+<p class="sub">✓ 表示整個區間高於零，× 表示低於零，其他結果尚無定論。此表固定顯示事前選好的 20 項比較。上方選單可查看個別區間。</p>
+<details><summary>怎麼解讀這些數字？</summary>
+<p>每批 16 條模擬序列，每條有 128 張訂單。4,096 張基礎訂單各套用五個市場，共 20,480 個配對情境。每批分開統計。計算差距時，每條序列等權，同單的五個變體留在同一序列。表內成本按訂單平均，分組筆數不同時，兩個平均成本相減可能和圖中的差額略有不同。</p>
+<p>把每單帳款和開局最低成本相比。若便宜 10 美元，便宜額記 10，多付額記零。若貴 5 美元，便宜額記零，多付額記 5。兩項都除以全部訂單數。圖下的差額按未捨入數字算出。</p>
+<p>多付額只算最後比立即購買更貴的部分，省錢記零，所有訂單都納入平均。最差 5% 按各策略自己的多付額排序。損失參考額是買方對風險的偏好，沒有禁止出價。這次沒有額外改買上限。</p>
+<p>模型按運費、資金、交期和貨價計算採購成本。緊急補貨一律視為準時，另列「遲交或緊急採購」可一起看兩種履約壓力。分組僅供探索，沒有把不同組別的數字加總當作獨立樣本。</p>
+<p>等待最長時間後，其他供應商若仍可接單、能準時且價差在參考額內，也不貴過備援，才算可用替代。緊急採購另計。若緊急採購本來就是最低價，就不計入三種交期餘裕分組。</p>
+</details>
+</section>
+<footer>TradeFlow Core　·　合成資料　·　原始碼包中的 results/appetite.json 保存所有分組</footer>
+</main>
+<script>
+const report=__RESULTS__;
+const panels=Object.values(report.panels);
+const el=id=>document.getElementById(id);
+const dollars=x=>x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const signed=x=>(x<0?"−":x>0?"+":"")+dollars(Math.abs(x));
+const percent=x=>(x*100).toFixed(2)+"%";
+const count=x=>x.toLocaleString("en-US");
+const grade=x=>x.ci[0]>0?"ok":x.ci[1]<0?"negative":"uncertain";
+const arms={dynamic:"固定 25%",rc2:"RC2",pure:"純 EV"};
+const markets={sell:"強硬轉清庫存",tighten:"清庫存轉強硬",split:"對半還價轉強硬",mixed:"兩種打法並存",single:"僅一家改變"};
+el("passes").textContent=(report.passes.rc2+report.passes.pure)+" / 20";
+el("verdict").textContent="對 RC2 通過 "+report.passes.rc2+" 項，對純 EV 通過 "+report.passes.pure+" 項。兩批各五個市場，兩個基準都要通過才算穩定勝出。";
+el("matrix").innerHTML=Object.entries(markets).map(([id,name])=>"<tr><td>"+name+"</td>"+["rc2","pure"].flatMap(a=>panels.map(p=>{
+  const x=p.markets[id].savings[a], result=grade(x);
+  return '<td class="'+result+'">'+({ok:"✓ ",negative:"× ",uncertain:""})[result]+signed(x.mean)+"</td>";
+})).join("")+"</tr>").join("");
+const metrics=[
+ ["平均採購成本","cost",dollars],["平均便宜額","gain",dollars],["多付機率","probability",percent],["平均多付額","loss",dollars],["最差 5% 多付額","tail",dollars],
+ ["超過損失參考額","above",count],["遲交訂單","late",count],["遲交合計天數","late_days",count],
+ ["緊急採購","cover",count],["遲交或緊急採購","disrupted",count],["供應商退出次數","walks",count],
+ ["有出價的訂單","first_bid",count],["總出價次數","bids",count]
+];
+function draw(){
+ const arm=el("arm").value;
+ el("why").textContent=({
+    dynamic:"兩者都校準成交率。動態版每輪調整風險權重，固定版一直用 25%。",
+    rc2:"RC2 每遇一次供應商退出，就在評分加上 75 美元。兩種策略的成交率估法也不同。",
+    pure:"純 EV 依整體成交機率選期望成本最低的方案，不另外增加風險權重。"
+ })[arm];
+ const tables=panels.map(p=>el("group").value.split("/").reduce((d,k)=>d[k],p));
+ const range=Math.max(1, Math.ceil(Math.max(...tables.flatMap(t=>[...t.savings[arm].ci,...t.less_loss[arm].ci]).map(Math.abs))*1.1));
+ const x=v=>50+50*v/range;
+ function delta(title,stat,labels){
+   const [lo,hi]=stat.ci, sign=stat.mean>=0, msg=({ok:"動態版較好",negative:"對照較好",uncertain:"差異未定"})[grade(stat)];
+   return '<div class="difference"><div class="top"><h3>'+title+'</h3><b class="'+(sign?"up":"down")+'">'+labels[sign?0:1]+' $'+dollars(Math.abs(stat.mean))+'</b></div>'+
+    '<div class="track '+(sign?"up":"down")+'" aria-hidden="true"><i style="left:'+x(lo)+'%;width:'+(x(hi)-x(lo))+'%"></i><span style="left:'+x(stat.mean)+'%"></span></div>'+
+    '<div class="top sub"><span>95% 區間 ['+stat.ci.map(signed).join(", ")+']</span><span>'+msg+'</span></div></div>';
+ }
+ el("panels").innerHTML=tables.map((t,i)=>{
+   const totals=a=>({...a,gain:t.direct+a.loss-a.cost});
+   const buyer=totals(t.metrics.appetite), control=totals(t.metrics[arm]);
+   const change=t.savings[arm].mean-t.less_loss[arm].mean;
+   return '<article><div class="top"><h2>'+["第一批","第二批"][i]+'</h2><span class="key">'+count(t.n)+' 個情境</span></div>'+
+     '<p class="sub">平均開局風險權重 '+percent(t.mean_bps/10000)+'　圖表範圍 ±$'+range+'</p>'+
+     delta("平均採購成本",t.savings[arm],["省下","多花"])+delta("平均多付額",t.less_loss[arm],["減少","增加"])+
+     '<p class="sub">跟對照組相比，低於開局成本的部分，動態版平均每單'+(change<0?'少省':'多省')+' $'+dollars(Math.abs(change))+'。再計入上面的多付額差異，就得到每單成本差額。</p>'+
+     '<table class="totals"><thead><tr><th>比較項目</th><th>動態版</th><th>'+arms[arm]+'</th></tr></thead><tbody>'+
+     metrics.map(([title,k,f])=>"<tr><td>"+title+"</td><td>"+f(buyer[k])+"</td><td>"+f(control[k])+"</td></tr>").join("")+
+     '</tbody></table><p class="sub">立即購買平均成本 $'+dollars(t.direct)+'。遲交以買方的目標日計算。</p></article>';
+ }).join("");
+}
+el("arm").addEventListener("change",draw);
+el("group").addEventListener("change",draw);
+draw();
+</script>
+</body>
+</html>
