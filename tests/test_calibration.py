@@ -59,6 +59,7 @@ def test_calibrated_loop_reconsiders_after_a_real_counter():
     assert c["saving"] > c["cash_se"] and c["net"] > c["net_se"]
     assert d["suggestion"]["seller"] == d["payoff"]["read"]["seller"] != d["payoff"]["safe"]["seller"]
     assert d["payoff"]["take"] and verify(json.loads(json.dumps(d))) == 1
+    assert "歷史分組只記錄已判定的打法" in render(d)
 
 
 def test_session_only_learns_from_closed_orders():
@@ -192,6 +193,10 @@ def test_public_demo_replays_every_fee_and_market_at_mobile_width():
                 assert f"${price / 100:.2f}" in page.locator("#case h3").inner_text()
                 if c := record["payoff"].get("calibration"):
                     assert f"${abs(c['net']) / 100:.2f}" in page.locator("#case").inner_text()
+                assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth")
+            for kind, rate in (("repeat", "2.7%"), ("new", "34.4%"), ("all", "34.3%"), ("raise", "36.3%")):
+                page.select_option("#follow", kind)
+                assert rate in page.locator("#outcomes").inner_text()
                 assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth")
             for market in ("primary", "all", *CASES):
                 page.select_option("#market", market)

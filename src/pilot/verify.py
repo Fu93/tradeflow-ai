@@ -17,6 +17,10 @@ from src.engine.v3 import State
 from src.pilot.report import decision_record
 
 
+# Also accept previously exported indented five-seller, two-wait decision trees.
+MAX_RECORD_BYTES = 32 * 1024 * 1024
+
+
 def public_position(inputs: dict) -> Position:
     order = Order(**inputs["order"])
     ceiling, cover = inputs["ceiling"], inputs["emergency"]
@@ -145,8 +149,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     try:
         with args.path.open("rb") as f:
-            raw = f.read(8_000_001)
-        if len(raw) > 8_000_000:
+            raw = f.read(MAX_RECORD_BYTES + 1)
+        if len(raw) > MAX_RECORD_BYTES:
             raise ValueError("Oversized record")
         count = verify(json.loads(raw, object_pairs_hook=unique))
     except (

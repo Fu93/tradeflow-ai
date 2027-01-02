@@ -1360,6 +1360,12 @@
   },
   "inline": [
     {
+      "file": "src/engine/exchange.py",
+      "value": 8,
+      "context": "return isclose(a, b, rel_tol=8 * float_info.epsilon, abs_tol=OPT_TOL)",
+      "justification": "Allow a few floating-point rounding steps across a weighted cost and its continuation before breaking a tie by exits and immediate purchase."
+    },
+    {
       "file": "src/app/state.py",
       "value": 422,
       "context": "status_code=422,",

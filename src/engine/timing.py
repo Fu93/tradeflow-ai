@@ -94,8 +94,10 @@ class Timing:
             data["max_extra"] = self.max_extra
         return data
 
-    def valid_until(self, clock: int) -> int:
+    def valid_until(self, clock: int) -> int | None:
         """First second any purchase option could change in the two-step tree."""
+        if not self.windows:
+            return None
         waits = {t for w in self.windows for t, _ in w.waits()}
         offsets = {0}
         for _ in range(min(2, V3_DEPTH - clock)):

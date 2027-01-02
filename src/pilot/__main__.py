@@ -98,7 +98,11 @@ def main():
             result = resolve(args.folder, args.case, read(args.path), int(time()))
         else:
             result = summary(args.folder)
-        print(json.dumps(result, indent=2, allow_nan=False))
+        # Five sellers with two waits can produce a multi-megabyte branch tree.
+        if args.cmd == "review":
+            print(json.dumps(result, separators=(",", ":"), allow_nan=False))
+        else:
+            print(json.dumps(result, indent=2, allow_nan=False))
         if getattr(args, "html", None):
             from src.pilot.card import render
 

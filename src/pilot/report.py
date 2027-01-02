@@ -58,7 +58,7 @@ def quick_view(turn: RankedTurn, currency: str, demo: bool, excluded: dict) -> d
         currency=currency,
         clock=pos.board.clock,
         as_of=pos.timing.now,
-        valid_until_exclusive=pos.timing.valid_until(pos.board.clock) if pos.board.quotes else None,
+        valid_until_exclusive=pos.timing.valid_until(pos.board.clock),
         excluded=dict(excluded),
         suggestion=_action(turn.ranked[0].proposal),
         expected_cost=round(turn.expected),
@@ -68,7 +68,7 @@ def quick_view(turn: RankedTurn, currency: str, demo: bool, excluded: dict) -> d
 
 def timed_record(turn: RankedTurn, currency: str, demo: bool, excluded: dict) -> dict:
     pos = turn.pos
-    if not pos.timing or not pos.board.quotes:
+    if not pos.timing:
         raise ValueError("No active negotiation")
     data = detailed_view(turn, currency)
     if excluded:

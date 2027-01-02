@@ -27,7 +27,12 @@ def build():
     for p in panels.values():
         for key, m in (p["markets"] | {"all": p["all"], "primary": p["primary"]}).items():
             markets.setdefault(key, []).append(m["savings"])
-    payload = json.dumps(dict(cases=cases, markets=markets), separators=(",", ":"), allow_nan=False)
+    review = json.loads((ROOT / "results/continuation_review.json").read_text())["correct"]
+    payload = json.dumps(
+        dict(cases=cases, markets=markets, follow=review["following_bids"]["read"]),
+        separators=(",", ":"),
+        allow_nan=False,
+    )
     return Path(__file__).with_suffix(".html").read_text().replace("__PAYLOAD__", payload.replace("<", "\\u003c"))
 
 

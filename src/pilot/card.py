@@ -299,6 +299,16 @@ def payoff_note(report):
     )
     if check := report.get("calibration"):
         text += calibration_note(check, money)
+        if "/switch/" in check["group"]:
+            sources = []
+            for side in ("safe", "read"):
+                seller = report[side]["seller"]
+                style = report["estimates"][seller]["profile"]
+                label = "未判定，沿用 RC2" if style == "rc2" else JOINT_LABELS[style]
+                sources.append(f"{escape(seller)} 採用「{label}」")
+            text += (
+                f"<p>{'，'.join(sources)}。歷史分組只記錄已判定的打法，可能同時包含只判斷一家和兩家都有判斷的案例。</p>"
+            )
     v = report["value"]
     if v:
         text += (
@@ -673,6 +683,12 @@ def render(data):
             + audit_panel(d["payoff_audit"]["alternative"])
             + "</details>"
         )
+    expiry = d["valid_until_exclusive"]
+    validity = (
+        f"自 {stamp(expiry)} 起或任一條件變動時失效。"
+        if expiry is not None
+        else "已無有效報價，請另行確認備援採購金額。"
+    )
     return f"""<!doctype html>
 <html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
@@ -701,5 +717,5 @@ footer{{color:#475d68;font-size:.9rem}}@media(max-width:680px){{.grid{{grid-temp
 <p>預估值按各種回覆的機率計算，包含後續還價與備援採購成本。</p>
 {note}{audit_panel(d.get("audit"))}{alternate}<details open><summary>報價、回覆與期限</summary><table><thead><tr>
 <th>供應商</th><th>單價</th><th>已談輪數</th><th>{timing_header}</th></tr></thead><tbody>{rows}</tbody></table></details>
-<footer>建立於 {stamp(d["recorded_at"])}<br>自 {stamp(d["valid_until_exclusive"])} 起或任一條件變動時失效。
+<footer>建立於 {stamp(d["recorded_at"])}<br>{validity}
 使用前請核對工作台最新報價、付款與交期。</footer></main></html>"""

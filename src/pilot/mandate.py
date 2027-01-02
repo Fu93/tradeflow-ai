@@ -47,6 +47,9 @@ def build(
     natural(now, clock, slot, cover, plan["exit_cost"])
     if clock > V3_DEPTH or not slot or not 1 <= len(plan["offers"]) <= len(PUBLIC_SEATS):
         raise ValueError("Invalid clock or supplier count")
+    # Filtering an expired, blocked or withdrawn offer cannot refund its bids.
+    if sum(len(spec["history"]) for spec in plan["offers"].values()) > clock:
+        raise ValueError("Impossible public history")
     cards = {c["id"]: c for c in snap["suppliers"]}
     if len(cards) != len(snap["suppliers"]):
         raise ValueError("Duplicate supplier")
@@ -100,7 +103,15 @@ def build(
             if not skip_inactive:
                 raise ValueError("Expired quote")
             continue
-        through = min(V3_DEPTH, clock + (expiry - now - 1) // slot)
+        if skip_inactive:
+            # Timed records only display a projection over the two-step tree.
+            # The actual transition uses the chosen seller's wait and every expiry.
+            wait = spec.get("reply_seconds", slot)
+            natural(wait)
+            steps = min(2, (expiry - now - 1) // wait) if wait else 2
+        else:
+            steps = (expiry - now - 1) // slot
+        through = min(V3_DEPTH, clock + steps)
         local = State(
             spec["opening"],
             ceiling,

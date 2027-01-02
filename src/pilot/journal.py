@@ -34,6 +34,8 @@ def save(folder, case, source, prediction, *, validate=None):
     check_key(case)
     if prediction["demo"] is not False or prediction["automatic_execution"] is not False:
         raise ValueError("Only shadow predictions may be logged")
+    if prediction["valid_until_exclusive"] is None:
+        raise ValueError("Cannot log a forecast without active quotes")
     with transaction(folder) as db:
         if validate is not None:
             validate()

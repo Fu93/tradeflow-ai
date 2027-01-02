@@ -65,7 +65,9 @@ C asks $10. You offer $8. C comes back at $9.60, closing 20% of the gap. The buy
 
 **What happens when the read changes the offer?** In a separate check of the Payoff strategy, the model projected $10.69 in savings per changed decision. Replaying both choices on the same simulated order gave **$0.63 on average** across 3,293 changes. The 95% interval ranged from $2.94 more spent to $4.50 saved. Blending supplier profiles improved the immediate acceptance forecast, but the savings remain uncertain. [Check the arithmetic, two batches and limits](docs/DECISION_AUDIT.md)
 
-**When should the buyer back off?** Most of the earlier overestimate came from the cost of continuing after an unsuccessful offer. The calibrated buyer now checks gains and losses on similar past decisions before changing its offer. Across five primary markets it saved $2.79 and $2.48 per order versus RC2 in two fresh simulations. The advantage over pooled expected value was uncertain in the second batch. No primary market cleared both comparisons in both batches. [See the decisions and paired results](docs/CALIBRATION.md) · [Try six exit costs](docs/demo/calibration.html) (Traditional Chinese)
+**When should the buyer back off?** The calibrated buyer checks gains and losses on similar past decisions. Across five simulated markets it saved $2.79 and $2.48 per order against RC2. The advantage over pooled EV was uncertain in the second panel. Neither panel established an improvement over the earlier Payoff policy. [Compare strategies](docs/CALIBRATION.md) · [Try six exit costs](docs/demo/calibration.html) (Traditional Chinese)
+
+**Where did the forecast go wrong?** After a correct supplier read, the buyer sometimes raised a previous bid on the next step. In 546 such simulated follow-ups it expected 71.8% acceptance and got 36.3%. [Read the independent review and replication](docs/INDEPENDENT_REVIEW.md)
 
 <details>
 <summary>Explore five experiments on supplier behavior, market shifts and risk</summary>

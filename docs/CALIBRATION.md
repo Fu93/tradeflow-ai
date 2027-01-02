@@ -6,7 +6,7 @@
 
 ## 先拆開舊版的帳
 
-重播[上輪審查](DECISION_AUDIT.md)中讀對打法而改變決策的 2,141 個回合。每回合讓 RC2 和讀牌方案從同一狀態各走一次，之後都交給 RC2。下表用 RC2 總成本減讀牌方案總成本。正數代表省錢。
+重播[上輪審查](DECISION_AUDIT.md)中讀對打法而改變決策的 2,141 個回合。命中只計有提出具體打法判斷的供應商，另有一方沿用 RC2 的回合也可能列入。每回合讓 RC2 和讀牌方案從同一狀態各走一次，之後都交給 RC2。下表用 RC2 總成本減讀牌方案總成本。正數代表省錢。
 
 | 這一回合有沒有買到貨 | 次數 | 最終每次平均省下的美元 |
 | --- | ---: | ---: |
@@ -17,7 +17,9 @@
 
 合計 858 次買得便宜、705 次同價、578 次更貴。把沒有收益或損失的回合也算進分母，平均收益 22.91 美元，平均損失 23.01 美元，最後多付約 0.10 美元。成本包含貨款、運費、提早付款和延遲交貨的代價。
 
-**預估省 11.30 美元，結果多付 0.10 美元，差在哪裡？** 按下方的拆法，平均高估的 11.40 美元中，約 0.79 美元來自當場成交率，10.61 美元來自沒成交後的成本。舊版用不同打法估這一輪，再用同一套 RC2 推演下一輪。這會漏掉部分後續差異。舊版也會拿各種打法的平均成本來估虧損，即使同一打法內有大賺和大賠，平均後也可能看不出來。兩者的相對影響還需要另外做實驗。
+**預估省 11.30 美元，結果多付 0.10 美元，差在哪裡？** 把所有訂單的高估和低估互相抵銷後，當場成交這一項平均高估 0.79 美元，後續成本這一項高估 10.61 美元。如果逐筆看差距大小，兩項各差 37.11 和 41.33 美元。它們不能相加當成總誤差，也不能推論解決後續估價就會消除九成問題。
+
+再往下查，讀牌方案需要 RC2 接手再出價時，1,249 次預估成交率平均為 57.7%，實際為 34.3%。其中 546 次加價預估有 71.8% 成交，實際只有 36.3%。兩條路遇到的供應商和報價不同。[看下一手的拆解和分組實驗](INDEPENDENT_REVIEW.md)
 
 <details>
 <summary>試算的 0.79 和 10.61 怎麼來？</summary>
@@ -47,15 +49,15 @@
 
 ## 新訂單對戰結果
 
-四個版本各自完成整段談判，只記住自己收到的回覆。兩批各有 16 條序列，每條 128 單。4,096 張基礎訂單各跑 11 種市場，共 45,056 個情境。每單需求 100 件。表中金額為相對各對手的平均每單節省，單位美元，括號是按完整訂單序列計算的配對 95% 區間。
+一般期望值（EV）用整體回覆機率，也推演下一手。四個版本都把一次退出估為 75 美元，各自完成整段談判，只記住自己收到的回覆。兩批各有 16 條序列，每條 128 單。4,096 張基礎訂單各跑 11 種市場，共 45,056 個情境。每單需求 100 件。表中金額為相對各對手的平均每單節省，單位美元，括號是按完整訂單序列計算的配對 95% 區間。
 
 | 五種主要市場平均 | 第一批 | 第二批 |
 | --- | ---: | ---: |
 | 相對 RC2 | +2.79（+2.11 至 +3.46） | +2.48（+1.71 至 +3.26） |
-| 相對純期望值 | +2.76（+1.02 至 +4.51） | +1.10（−0.40 至 +2.61） |
+| 相對一般期望值 | +2.76（+1.02 至 +4.51） | +1.10（−0.40 至 +2.61） |
 | 相對校準前的 Payoff | −0.05（−1.41 至 +1.31） | +0.32（−0.62 至 +1.26） |
 
-| 主要市場 | 對 RC2 第一批 | 對 RC2 第二批 | 對純期望值第一批 | 對純期望值第二批 |
+| 主要市場 | 對 RC2 第一批 | 對 RC2 第二批 | 對一般期望值第一批 | 對一般期望值第二批 |
 | --- | ---: | ---: | ---: | ---: |
 | 強硬轉清庫存 | +3.32 | +3.96 | +2.48 | +1.72 |
 | 清庫存轉強硬 | +4.21 | +3.48 | +1.96 | +1.19 |
@@ -63,11 +65,11 @@
 | 多種打法共存 | +0.76 | +0.14 | +4.40 | +1.23 |
 | 只有一家改變 | +0.94 | +1.59 | +1.42 | −0.69 |
 
-**沒有一種主要市場達成完整勝出標準。** 事先訂下的條件為兩批對兩個基準的區間下限都大於零。五種主要市場平均起來，新版在兩批都有證據優於 RC2。第二批與純期望值的區間仍跨過零。所有 11 種市場平均起來，兩批相對 RC2 省 1.92 和 1.60 美元，對純期望值省 2.67 和 0.85 美元。只有額外壓力測試「中途失去規律」通過四項比較，這是探索結果。預設策略維持 RC2。
+**沒有一種主要市場達成完整勝出標準。** 事先訂下的條件為兩批對兩個基準的區間下限都大於零。五種主要市場平均起來，新版在兩批都有證據優於 RC2。第二批與一般期望值的區間仍跨過零。所有 11 種市場平均起來，兩批相對 RC2 省 1.92 和 1.60 美元，對一般期望值省 2.67 和 0.85 美元。只有額外壓力測試「中途失去規律」通過四項比較，這是探索結果。預設策略維持 RC2。
 
 ### 校準改善了什麼？
 
-- **大額損失。** 將每個情境比 RC2 多付的部分列為損失，省錢或同價記零。各策略各取 11 種市場中損失最大的 5% 情境。校準前每單平均多付 80.40 和 95.82 美元，校準後降到 **37.99 和 52.97 美元**。這是相對 RC2 的額外支出，兩種策略入選的訂單可能不同。
+- **損失次數與金額。** 每批 22,528 個情境中，比 RC2 多花錢的次數分別從 1,347 降至 620、從 1,635 降至 824。只看這些多付的訂單，平均多付金額由 69.10 變成 69.06 美元、由 71.50 變成 72.45 美元。把省錢和同價記零、各取損失最大的 1,127 筆，平均額外支出由 80.40 和 95.82 降至 37.99 和 52.97 美元。後兩個平均分別包含 507 和 303 筆零損失。
 - **平均估價。** 每張訂單只看新版遇到的第一次「舊規則願意改變決策」。在資料足夠的 9,436 次，原始模型平均預估省 13.92 美元，校準後估 4.58 美元，兩邊之後都用 RC2 的配對模擬得到 3.33 美元。估計平均損失 20.73 美元，模擬為 20.52 美元。估計虧損率 27.5%，模擬為 28.5%。
 - **單筆預測仍然很難。** 在上述 9,436 次的平均絕對誤差由 46.85 降至 45.73 美元。但只看真正採用的 3,367 次，反而從 48.29 升至 49.19 美元。校準後的分組平均不能視為單筆承諾。
 - **收手的代價。** 在這種固定後續策略的比較中，9,531 次候選裡放棄 6,164 次。其中 4,803 次平均損益或扣除退出風險後不划算，1,266 次優勢太小，95 次資料不足。避開的損失合計 136,228.64 美元，也錯過 126,115.14 美元的收益。這些是重複市場的模擬分支，不能當作企業節省額。
@@ -91,6 +93,6 @@ python -m pytest -q tests/test_calibration.py
 
 ### English summary
 
-The earlier model overstated savings by $11.40 on correct reads. Under our accounting split, $0.79 came from the immediate purchase probabilities and $10.61 from costs after a non-deal. The new optional policy checks paired gains, losses and extra supplier exits on similar past actions. It reverts to RC2 when support is sparse or the advantage is too small relative to uncertainty.
+The earlier model overstated savings by $11.40 among decisions where its explicit style calls were correct. Immediate and subsequent costs contributed $0.79 and $10.61 to the signed mean. Their mean absolute contributions were $37.11 and $41.33. The [independent review](INDEPENDENT_REVIEW.md) separates next-bid errors, the planning horizon and cases where one supplier lacked a specific read. The optional policy compares paired gains, losses and exits on similar past actions before changing an offer.
 
-On two fresh panels across five primary simulated markets, the calibrated agent saved $2.79 and $2.48 per order versus RC2. Savings versus pooled EV were $2.76 and $1.10. The second EV interval included zero. No primary market passed both comparisons in both panels. Across all eleven markets, mean excess spend in the worst 5% relative to RC2 fell from $80.40 to $37.99 and from $95.82 to $52.97 versus the previous Payoff policy. The policies have different tail orders. Individual predictions remain noisy and the extra caution traded some savings for fewer exits. RC2 remains the default.
+On two fresh panels across five primary simulated markets, the calibrated agent saved $2.79 and $2.48 per order versus RC2. Savings versus pooled EV were $2.76 and $1.10. The second EV interval included zero. No primary market passed both comparisons in both panels. When the buyer did pay more than RC2, the mean extra bill changed from $69.10 to $69.06 and from $71.50 to $72.45. Fewer orders incurred a loss. Across all eleven markets, mean excess spend in the worst 5% relative to RC2 fell from $80.40 to $37.99 and from $95.82 to $52.97 versus the previous Payoff policy. The policies have different tail orders. Individual predictions remain noisy and the extra caution traded some savings for fewer exits. RC2 remains the default.

@@ -13,7 +13,7 @@ main{max-width:1000px;margin:auto;padding:32px 22px}header,section{border-radius
 .line{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:17px 0}.line div{border:1px solid #dce4df;padding:12px 17px;border-radius:12px;color:#51666b;font-size:14px}.line b{display:block;font-size:26px;color:#142e35}.loss,.line .loss{color:#aa491e}.gain,.line .gain{color:#02705c}small,footer,.aside{font-size:14px;color:#52686b}
 summary{cursor:pointer;color:#096957;font-weight:650;padding:6px 0}label{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-weight:600;margin:16px 0}
 table{border-collapse:collapse;width:100%;margin:12px 0;text-align:right}th,td{padding:11px 12px;border-bottom:1px solid #e4ecea}tr>*:first-child{text-align:left}thead{background:#eef5f2}tbody th{font-size:15px}td b{display:block}td small{display:block;font-size:13px}footer{padding:6px 10px}
-meter{width:100%}.strip{height:16px;display:flex;border-radius:5px;overflow:hidden;background:#f1c398;margin:16px 0}.strip:before{content:"";width:93%;background:#117869}
+meter{display:block;width:100%;height:22px;accent-color:#087764}#outcomes{background:#f3f7f6;border-radius:12px;padding:16px;margin:10px 0}
 @media(max-width:620px){main{padding:12px}header,section{padding:18px}.line{grid-template-columns:1fr;gap:7px}.line div{display:flex;align-items:center;justify-content:space-between;padding:6px 12px}.line b{font-size:20px}th,td{padding:9px 3px;font-size:14px}tbody th{font-size:13px;width:23%}td small{font-size:11px}button{padding:6px 11px}select{width:100%}h2{font-size:19px}}
 @media print{header,section{break-inside:avoid}main{padding:0}body{print-color-adjust:exact}}
 </style>
@@ -39,8 +39,20 @@ meter{width:100%}.strip{height:16px;display:flex;border-radius:5px;overflow:hidd
 <div class="n">02　驗證舊版</div>
 <h2>2,141 次讀對打法，為什麼平均還多花 0.10 美元？</h2>
 <p>舊版預估能省 11.30 美元。回頭核對相同情境下的兩種決策，平均高估了 11.40 美元。</p>
-<div class="strip" aria-hidden="true"></div>
-<p><b class="gain">10.61 美元來自後續成本</b>，包括未成交後繼續談或改買。<b class="loss">0.79 美元來自當場成交率。</b> 這是兩部分的平均誤差，個別案例可能互相抵消。</p>
+<p>命中只計有判斷打法的供應商。其中 320 次換供應商時，另一家沿用一般估計。</p>
+<label>看看下一手做了什麼<select id="follow">
+<option value="raise">向談過的供應商加價</option>
+<option value="repeat">再出同一個價</option>
+<option value="new">第一次向該供應商出價</option>
+<option value="all">所有後續出價</option>
+</select></label>
+<div id="outcomes" aria-live="polite"></div>
+<p>先採用讀牌方案，再由 RC2 試算下一手。遇到的供應商和剩餘報價會隨第一手改變。這組模擬只比較預測和實際回覆。</p>
+<details><summary>當場成交和後續成本，各差了多少？</summary>
+<table><thead><tr><th>估計項目</th><th>平均高估</th><th>平均絕對差距</th></tr></thead>
+<tbody><tr><th>當場成交</th><td>$0.79</td><td>$37.11</td></tr><tr><th>後續成本</th><td>$10.61</td><td>$41.33</td></tr>
+<tr><th>整筆節省</th><td>$11.40</td><td>$47.95</td></tr></tbody></table>
+<p>有些訂單高估，有些低估。中欄允許兩者相抵。右欄逐筆看差距大小，兩項不能直接相加。</p></details>
 </section>
 <section>
 <div class="n">03　比較完整策略</div>
@@ -84,11 +96,18 @@ function update(fee){
 for(const key of Object.keys(data.cases)){
   const b=document.createElement("button");b.value=key;b.textContent="$"+key;b.addEventListener("click",()=>update(key));el("fees").append(b);
 }
+function follow(){
+ const x=data.follow[el("follow").value];
+ const pct=x=>(100*x).toFixed(1)+"%";
+ const bar=(name,rate)=>'<div>'+name+'　<b>'+pct(rate)+'</b><meter aria-label="'+name+'" value="'+rate+'" min="0" max="1"></meter></div>';
+ el("outcomes").innerHTML='<p>共 '+x.n.toLocaleString("en-US")+' 次出價，實際成交 '+Math.round(x.n*x.deal)+' 次。</p>'+bar("預估成交率",x.forecast)+bar("實際成交率",x.deal);
+}
+el("follow").addEventListener("change",follow);follow();
 function show(){
  const panels=data.markets[el("market").value];
- el("results").innerHTML=Object.entries({rc2:"RC2",ev:"純期望值",payoff:"舊版 Payoff"}).map(([k,name])=>'<tr><th scope="row">'+name+'</th>'+panels.map(p=>'<td><b class="'+paint(p[k].mean)+'">'+delta(p[k].mean)+'</b><small>'+p[k].ci.map(delta).join(" 至 ")+'</small></td>').join("")+'</tr>').join("");
+ el("results").innerHTML=Object.entries({rc2:"RC2",ev:"一般期望值",payoff:"舊版 Payoff"}).map(([k,name])=>'<tr><th scope="row">'+name+'</th>'+panels.map(p=>'<td><b class="'+paint(p[k].mean)+'">'+delta(p[k].mean)+'</b><small>'+p[k].ci.map(delta).join(" 至 ")+'</small></td>').join("")+'</tr>').join("");
  const passes=["rc2","ev"].filter(k=>panels.every(p=>p[k].ci[0]>0));
- el("finding").textContent=passes.length===2?"這個情境在兩批都優於 RC2 和純期望值。它屬於額外壓力測試。":passes.length===1?"兩批都能確認優勢的對手只有 "+(passes[0]==="rc2"?"RC2":"純期望值策略")+"。":"在這個情境裡，對兩個基準的優勢都沒有連續兩批獲得確認。";
+ el("finding").textContent=passes.length===2?"這個情境在兩批都優於 RC2 和一般期望值。它屬於額外壓力測試。":passes.length===1?"兩批都能確認優勢的對手只有 "+(passes[0]==="rc2"?"RC2":"一般期望值策略")+"。":"在這個情境裡，對兩個基準的優勢都沒有連續兩批獲得確認。";
 }
 el("market").addEventListener("change",show);update("75");show();
 </script>

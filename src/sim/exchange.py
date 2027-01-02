@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from random import Random
 
+from src.config.heuristics import BASIS_POINTS_PER_UNIT
 from src.engine.adaptive import Observations
 from src.engine.exchange import BUNDLES, ISSUES, Book, Bundle, Limits, Negotiator, Position, Proposal, Responses
 from src.engine.market import Market
@@ -97,6 +98,7 @@ class Step:
     action: Proposal
     outcome: str
     reply: int | None
+    elapsed: int | None = None
 
 
 @dataclass(frozen=True)
@@ -123,7 +125,7 @@ def play(case: Case, policy: Negotiator, allowed: Bundle = ISSUES, *, protect_ta
     return settle(case, policy, position)
 
 
-def resolve_step(case: Case, position: Position, action: Proposal) -> tuple[Step, Cost]:
+def resolve_step(case: Case, position: Position, action: Proposal, *, timing_seed: int = 0) -> tuple[Step, Cost]:
     """Resolve one authorized proposal. Cost is conditional on purchase at this price."""
     contract = position.check(action)
     move = action.move
@@ -136,16 +138,32 @@ def resolve_step(case: Case, position: Position, action: Proposal) -> tuple[Step
         return Step(action, "accept", None), cost
     vendor = case.benefits[q.seller].vendor(case.vendors[q.seller], q.local.opening, action.bundle)
     outcome, value = vendor.reply(q.local, move.price)
-    return Step(action, outcome, value if outcome == "counter" else None), cost
+    elapsed = None
+    if position.timing is not None and outcome != "deal":
+        # Match the timed planner. Refusals replace counters only. Sampling by
+        # seller and local turn pairs alternative policies without sharing RNG state.
+        window = position.timing.get(q.seller)
+
+        def draw(label: str, bps: int) -> bool:
+            rng = Random(f"timing/{timing_seed}/{q.seller}/{q.local.turn}/{label}")
+            return rng.randrange(BASIS_POINTS_PER_UNIT) < bps
+
+        if outcome == "counter" and window.refusal_bps and draw("refusal", window.refusal_bps):
+            outcome = "deadline"
+        elapsed = window.reply_seconds
+        if window.late_seconds is not None and draw("late", window.late_bps):
+            elapsed = window.late_seconds
+    return Step(action, outcome, value if outcome == "counter" else None, elapsed), cost
 
 
-def settle(case: Case, policy: Negotiator, position: Position) -> Result:
+def settle(case: Case, policy: Negotiator, position: Position, *, timing_seed: int = 0) -> Result:
+    """Use the same timing seed per paired case and vary it across independent cases."""
     trace = []
     walks = 0
     order = case.packages.order
     while True:
         action = policy(position)
-        step, cost = resolve_step(case, position, action)
+        step, cost = resolve_step(case, position, action, timing_seed=timing_seed)
         trace.append(step)
         outcome, reply = step.outcome, step.reply
         if outcome == "cover":
@@ -156,11 +174,12 @@ def settle(case: Case, policy: Negotiator, position: Position) -> Result:
             t = position.book.contracts[seller][action.bundle].terms
             return Result(cost, walks, tuple(trace), t.lead_days, t.pay_day, t.lead_days > order.target_days)
         walks += int(outcome == "walk")
-        position = position.advance(action, reply, declined=outcome == "deadline")
+        position = position.advance(action, reply, declined=outcome == "deadline", elapsed=step.elapsed)
 
 
-def describe(case: Case, result: Result, allowed: Bundle) -> dict:
-    position = Book(case.board, case.packages, replace(LIMITS, allowed=allowed)).start()
+def describe(case: Case, result: Result, allowed: Bundle, *, initial: Position | None = None) -> dict:
+    """Provide the original position to replay a timed or already-started negotiation."""
+    position = initial or Book(case.board, case.packages, replace(LIMITS, allowed=allowed)).start()
     rows = []
     for step in result.trace:
         p = step.action
@@ -180,7 +199,9 @@ def describe(case: Case, result: Result, allowed: Bundle) -> dict:
             )
         )
         if step.outcome in ("counter", "walk", "deadline"):
-            position = position.advance(p, step.reply)
+            if step.elapsed is not None:
+                rows[-1]["elapsed"] = step.elapsed
+            position = position.advance(p, step.reply, declined=step.outcome == "deadline", elapsed=step.elapsed)
     return dict(
         trace=rows,
         cash=result.cost.cash,
