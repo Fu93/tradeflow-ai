@@ -94,6 +94,15 @@ main{padding:12px}.panels,.controls{grid-template-columns:1fr}header,article,sec
 <tbody id="matrix"></tbody>
 </table></div>
 <p class="sub">✓ 表示整個區間高於零，× 表示低於零，其他結果尚無定論。此表固定顯示事前選好的 20 項比較。上方選單可查看個別區間。</p>
+</section>
+<section>
+<h2>如果每張訂單都固定用 33% 呢？</h2>
+<p>主實驗的開局權重平均為 33.12%。事後追加一個固定 33% 的策略，在同一批訂單上跑完 20,480 次。下表為全部情境，不隨上方選單變動。</p>
+<div class="grid"><table>
+<thead><tr><th>動態版相對固定 33%</th><th>第一批</th><th>第二批</th></tr></thead>
+<tbody id="secondary"></tbody>
+</table></div>
+<p class="sub">正值表示改善。方括號是 95% 區間。這次只讓開局平均權重接近，後續各輪權重仍可能不同。此處用於探索原因，不影響前面的勝出判定。</p>
 <details><summary>怎麼解讀這些數字？</summary>
 <p>每批 16 條模擬序列，每條有 128 張訂單。4,096 張基礎訂單各套用五個市場，共 20,480 個配對情境。每批分開統計。計算差距時，每條序列等權，同單的五個變體留在同一序列。表內成本按訂單平均，分組筆數不同時，兩個平均成本相減可能和圖中的差額略有不同。</p>
 <p>把每單帳款和開局最低成本相比。若便宜 10 美元，便宜額記 10，多付額記零。若貴 5 美元，便宜額記零，多付額記 5。兩項都除以全部訂單數。圖下的差額按未捨入數字算出。</p>
@@ -121,6 +130,13 @@ el("matrix").innerHTML=Object.entries(markets).map(([id,name])=>"<tr><td>"+name+
   const x=p.markets[id].savings[a], result=grade(x);
   return '<td class="'+result+'">'+({ok:"✓ ",negative:"× ",uncertain:""})[result]+signed(x.mean)+"</td>";
 })).join("")+"</tr>").join("");
+const sensitivity=Object.values(report.sensitivity.panels);
+el("secondary").innerHTML=[["每單省下的美元","savings"],["每單減少的多付額","less_loss"],["每百單少幾筆超過參考額","above"],["每百單少幾筆遲交","late"]].map(([title,k])=>
+ "<tr><td>"+title+"</td>"+sensitivity.map(p=>{
+   const iv=p.overall[k]?.fixed33??p.fewer_per_100_vs_fixed[k];
+   const fmt=p.overall[k]?signed:(x=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(3));
+   return '<td class="'+grade(iv)+'">'+fmt(iv.mean)+' ['+iv.ci.map(fmt).join(", ")+']</td>';
+ }).join("")+"</tr>").join("");
 const metrics=[
  ["平均採購成本","cost",dollars],["平均便宜額","gain",dollars],["多付機率","probability",percent],["平均多付額","loss",dollars],["最差 5% 多付額","tail",dollars],
  ["超過損失參考額","above",count],["遲交訂單","late",count],["遲交合計天數","late_days",count],

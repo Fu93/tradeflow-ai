@@ -60,10 +60,10 @@ def check(rows):
                 raise ValueError("Invalid delivery or first decision")
 
 
-def compare(rows):
-    out = compare_costs(rows, arms=ARMS, subject="appetite")
+def compare(rows, *, arms=ARMS):
+    out = compare_costs(rows, arms=arms, subject="appetite")
     out["mean_bps"] = fmean(r["weight"] for r in rows)
-    for a in ARMS:
+    for a in arms:
         out["metrics"][a].update(
             above=sum(r[a + "_cents"] - r["direct"] > r["tolerance"] for r in rows),
             disrupted=sum(r[a + "_late"] or r[a + "_cover"] for r in rows),
@@ -73,7 +73,7 @@ def compare(rows):
     return out
 
 
-def diagnostics(batch):
+def diagnostics(batch, *, control="dynamic"):
     """Paired percentage point differences vs 25%, plus the first action changes."""
 
     def count(r, arm, metric):
@@ -88,7 +88,7 @@ def diagnostics(batch):
         groups.setdefault(r["seed"], []).append(r)
     return {
         m: interval(
-            [100 * fmean(count(r, "dynamic", m) - count(r, "appetite", m) for r in group) for group in groups.values()]
+            [100 * fmean(count(r, control, m) - count(r, "appetite", m) for r in group) for group in groups.values()]
         )
         for m in ("late", "cover", "disrupted", "above", "first_bid")
     }

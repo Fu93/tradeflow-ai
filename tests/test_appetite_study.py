@@ -7,6 +7,7 @@ import pytest
 
 from research import appetite_study as trial, appetite_report as report, appetite_dashboard as dashboard
 from research import appetite_verify as independent
+from research import appetite_control, appetite_control_report as extra_report
 
 
 def test_paired_results_replay_and_corruption_guards():
@@ -36,6 +37,20 @@ def test_paired_results_replay_and_corruption_guards():
         independent.check_arm(dict(rows[0], appetite_cents=1), "appetite")
 
 
+def test_extra_control_cannot_change_primary_results():
+    rows = trial.load()
+    reported = json.loads(extra_report.REPORT.read_text())
+    added = list(extra_report.read_extra())
+    primary = json.loads(report.REPORT.read_text())
+    assert extra_report.summarize(rows, added) == reported and reported["exploratory"]
+    assert reported["weight_bps"] == 3300
+    assert appetite_control.block(trial.jobs()[0]) == added[: trial.ORDERS]
+    for base, p in reported["panels"].items():
+        assert p["overall"]["metrics"]["appetite"] == primary["panels"][base]["overall"]["metrics"]["appetite"]
+    with pytest.raises(ValueError):
+        extra_report.summarize(rows, added[1:])
+
+
 def test_offline_comparisons_all_controls():
     report_data = json.loads(report.REPORT.read_text())
     with sync_playwright() as api:
@@ -44,6 +59,11 @@ def test_offline_comparisons_all_controls():
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(dashboard.PAGE.as_uri())
+        sensitivity = json.loads(extra_report.REPORT.read_text())
+        assert page.locator("#secondary tr").count() == 4
+        for pane in sensitivity["panels"].values():
+            iv = pane["overall"]["savings"]["fixed33"]
+            assert f"{abs(iv['mean']):.2f}" in page.locator("#secondary tr").first.inner_text()
         passed = sum(report_data["passes"].values())
         assert page.locator("#passes").inner_text() == f"{passed} / 20"
         assert page.locator("#matrix td.ok").count() == passed

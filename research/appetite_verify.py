@@ -409,7 +409,7 @@ def worst_5(losses):
     return (20 * sum(ranked[:full]) + rest * ranked[full]) / (n * 100)
 
 
-def evaluate(rows):
+def evaluate(rows, arms=ARMS):
     n = len(rows)
     grouped = {}
     for j, r in enumerate(rows):
@@ -417,7 +417,7 @@ def evaluate(rows):
     metrics = {}
     costs = {}
     extras = {}
-    for arm in ARMS:
+    for arm in arms:
         c = costs[arm] = [r[arm + "_cents"] for r in rows]
         e = extras[arm] = [max(0, x - r["direct"]) for x, r in zip(c, rows, strict=True)]
         metrics[arm] = dict(
@@ -433,7 +433,7 @@ def evaluate(rows):
     def comparisons(values):
         return {
             arm: interval([x - y for x, y in zip(values[arm], values["appetite"], strict=True)], grouped)
-            for arm in ARMS[:-1]
+            for arm in arms[:-1]
         }
 
     return {
@@ -446,7 +446,7 @@ def evaluate(rows):
     }
 
 
-def fixed_diagnostics(rows):
+def fixed_diagnostics(rows, control="dynamic"):
     by_seed = {}
     for n, r in enumerate(rows):
         by_seed.setdefault(r["seed"], []).append(n)
@@ -460,7 +460,7 @@ def fixed_diagnostics(rows):
             "first_bid": [r[arm + "_first_bid"] for r in rows],
         }
 
-    fixed, new = events("dynamic"), events("appetite")
+    fixed, new = events(control), events("appetite")
     return {k: interval([x - y for x, y in zip(fixed[k], new[k], strict=True)], by_seed, scale=100) for k in fixed}
 
 
@@ -573,6 +573,34 @@ def verify_report(expected, published):
     print("Agreed numeric fields in the published report:", count)
 
 
+def sensitivity(entries):
+    """Independently check the fixed-rate control added after the main panels."""
+    extra = DATA / "appetite_fixed33.csv.gz"
+    result = {"exploratory": True, "weight_bps": 3300, "panels": {}}
+    groups = {base: [] for base in PANELS}
+    with gzip.open(extra, "rt", newline="") as f:
+        records = csv.DictReader(f)
+        require(records.fieldnames == ["mode", "seed", "index", *METRICS], "bad control header")
+        for (mode, seed, index), line in zip(entries, records, strict=True):
+            require((mode, str(seed), str(index)) == (line["mode"], line["seed"], line["index"]), "bad control key")
+            row = entries[mode, seed, index] | {"fixed33_" + k: int(line[k]) for k in METRICS}
+            check_arm(row, "fixed33")
+            groups[next(b for b in PANELS if b <= seed < b + 16)].append(row)
+    for base, rows in groups.items():
+        require(len(rows) == 10240, "missing control cases")
+        overall = evaluate(rows, arms=("fixed33", "appetite"))
+        result["panels"][str(base)] = dict(overall=overall, fewer_per_100_vs_fixed=fixed_diagnostics(rows, "fixed33"))
+        print(
+            "Exploratory control, 33%, panel",
+            base,
+            "savings",
+            present(overall["savings"]["fixed33"]),
+            "downside reduction",
+            present(overall["less_loss"]["fixed33"]),
+        )
+    return result
+
+
 if __name__ == "__main__":
     print(CSV.name, hashlib.sha256(CSV.read_bytes()).hexdigest())
     observed = read()
@@ -589,3 +617,4 @@ if __name__ == "__main__":
     print("This checks feasibility. It cannot identify unlogged actions or verify the buyer's ranking.")
     result = summarize(observed)
     verify_report(result, json.loads(REPORT.read_text(encoding="utf-8")))
+    verify_report(sensitivity(observed), json.loads((DATA / "appetite_fixed33.json").read_text(encoding="utf-8")))

@@ -60,7 +60,7 @@ A counter consumes a turn even when the supplier replies immediately. After a re
 
 ### What the poker analogy changes
 
-The agent can observe concessions but cannot see a supplier's minimum price. Each [strategy](src/engine/policy.py) specifies which observations it can use. The default is **RC2**. The other seven are opt-in comparisons.
+The agent can observe concessions but cannot see a supplier's minimum price. Each [strategy](src/engine/policy.py) specifies which observations it can use. The default is **RC2**. The other modes are opt-in comparisons.
 
 | Mode | Evidence used | Entry point |
 |---|---|---|
@@ -71,6 +71,11 @@ The agent can observe concessions but cannot see a supplier's minimum price. Eac
 | `joint` | Market response patterns and a returning supplier's own history | `SupplierSession` |
 | `trust` | Whether past forecasts for that supplier held up | `TrustSession` |
 | `payoff` | Cost of following a read or staying conservative across possible supplier profiles | `PayoffSession` |
+| `calibrated` | Historical gains and losses from following a read | `CalibratedSession` |
+| `acceptance` | Observed deals after similar bids, with separate estimates for repeats and raises | Single review or `AcceptanceSession` |
+| `dynamic` | A calibrated forecast plus the risk of paying more than buying now | Single review or `DynamicSession` |
+
+The optional [buyer preference](src/engine/appetite.py) for `dynamic` uses a confirmed order's importance and reference loss, delivery slack, and affordable suppliers still available after a wait. The [planner](src/engine/downside.py) holds one weight and one immediate purchase cost through the two-bid projection. A confirmed reply triggers a fresh assessment. The [record](src/engine/trace.py) saves the buyer's inputs so [replay](src/pilot/verify.py) can recompute the weight. An optional per-bid fallback limit is checked separately. [See the calculation and paired results](docs/APPETITE.md).
 
 Sessions use up to 24 recent closed orders. They retain only the eligible opening response, with an empty observation for ineligible orders. Supplier-aware sessions require stable buyer-managed aliases. The [pilot's historical estimate](src/pilot/evidence.py) is a separate comparison and cannot change a bid.
 

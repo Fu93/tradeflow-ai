@@ -73,6 +73,8 @@ C asks $10. You offer $8. C comes back at $9.60, closing 20% of the gap. The buy
 
 **How much can we afford to lose?** The experimental buyer checks which quotes will still be available if the supplier takes time to reply. With the same forecasting method, pricing the risk of paying more than buying now reduced average downside by 19.7% and 17.8% across two simulation panels. Average procurement cost barely changed, and more orders arrived late. The buyer cleared 13 of 20 comparisons with RC2 and pure EV. [Read the study](docs/DOWNSIDE.md) · [Try a last bid](docs/demo/downside.html) · [Explore the results](docs/demo/downside_results.html) (Traditional Chinese)
 
+**Would you bid again for a critical part?** On the same $990 order, only the buyer's priority changes. The experimental agent offers $9.27 per unit for routine replenishment and accepts the current $9.76 price for a critical part. It checks delivery slack, which suppliers could still step in, and how much extra the buyer can absorb. Two simulation panels showed lower losses when negotiation went badly, with no clear improvement in average cost over the fixed 25% policy. [Try the decision](docs/demo/appetite.html) · [Compare four strategies](docs/demo/appetite_results.html) · [Study and English summary](docs/APPETITE.md#english-summary)
+
 <details>
 <summary>Explore five experiments on supplier behavior, market shifts and risk</summary>
 
