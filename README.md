@@ -71,6 +71,8 @@ C asks $10. You offer $8. C comes back at $9.60, closing 20% of the gap. The buy
 
 **Does a higher offer really close the deal?** The new buyer separates repeated bids from raises and checks how similar suppliers responded. On 7,885 identical simulated raises, RC2 predicted about 67% acceptance, the revised model about 57%, and suppliers accepted about 54%. In two new panels the buyer saved $3.77 and $2.47 per order against RC2. Against pure expected cost it saved $0.83 in one and spent $0.31 more in the other. RC2 remains the default. [See the paired results](docs/ACCEPTANCE.md) · [Try changing the bid](docs/demo/acceptance.html) (Traditional Chinese)
 
+**How much can we afford to lose?** The experimental buyer checks which quotes will still be available if the supplier takes time to reply. With the same forecasting method, pricing the risk of paying more than buying now reduced average downside by 19.7% and 17.8% across two simulation panels. Average procurement cost barely changed, and more orders arrived late. The buyer cleared 13 of 20 comparisons with RC2 and pure EV. [Read the study](docs/DOWNSIDE.md) · [Try a last bid](docs/demo/downside.html) · [Explore the results](docs/demo/downside_results.html) (Traditional Chinese)
+
 <details>
 <summary>Explore five experiments on supplier behavior, market shifts and risk</summary>
 

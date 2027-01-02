@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>TradeFlow ｜ 動態風險定價實驗</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5f3;color:#153634;font:16px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1080px,100%);margin:auto;padding:24px}
+header,section,.panel{padding:24px 30px;background:#fff;border-radius:18px;border:1px solid #d6e3df}
+header{background:#113b39;color:white}section,.panels{margin:15px 0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,40px);line-height:1.3;margin:12px 0}h2{font-size:22px}h3{font-size:17px}
+header p{color:#d4eee8}header b{color:#a2e8cf;letter-spacing:.07em}
+.note,footer{font-size:14px;color:#476360}p{margin-top:8px}
+.overview{display:flex;gap:30px;align-items:center;justify-content:space-between}
+#passed{flex:none;text-align:center;font-weight:700;color:#a2e8cf;border-left:1px solid #65938c;padding-left:30px}
+#passed strong{display:block;font-size:34px;line-height:1.3}
+.panels,.controls{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.panel{padding:20px 24px;min-width:0}
+.controls label,summary{font-weight:700}
+select{display:block;width:100%;margin:6px 0 0;font:inherit;padding:9px;border-radius:9px;border:1px solid #96b8b0;background:white;color:#123737}
+:focus-visible{outline:3px solid #d18a33;outline-offset:3px}
+.sub{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.badge{background:#eaf3f0;font-size:13px;border-radius:7px;padding:4px 8px}
+.gain{font-size:28px;line-height:1.3;font-weight:700;color:#086859}.loss{color:#963d19}
+.axis{height:36px;position:relative;margin:10px 0 3px;background:linear-gradient(#cbdbd7,#cbdbd7) center/100% 2px no-repeat}
+.axis:before{content:"";position:absolute;left:50%;top:0;height:100%;width:2px;background:#536d69}
+.range{position:absolute;top:15px;height:6px;background:#4a8682;border-radius:8px}
+.point{position:absolute;top:9px;width:18px;height:18px;margin-left:-8px;background:#113b39;border:2px solid white;border-radius:50%}
+.scale{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;font-size:13px;color:#445f5a}.scale span:last-child{text-align:right}
+table{margin:14px 0 8px;border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{border-bottom:1px solid #d8e4e0;padding:7px 4px}th{background:#f0f6f4}tr>*:first-child{text-align:left}
+td:nth-child(2){font-weight:650;color:#0a6654}
+.grid{overflow-x:auto}
+.array{min-width:630px} .array td{font-weight:600}.array td.yes{background:#e0f4ec;color:#075a49}.array td.no{color:#98491e;background:#fdf1e8}.array td.mid{color:#536862}
+summary{cursor:pointer}footer{margin:18px 8px}
+@media(max-width:780px){main{padding:12px}.panels,.controls{grid-template-columns:1fr}header,section,.panel{padding:17px}.overview{display:block}#passed{display:flex;gap:15px;align-items:center;text-align:left;margin-top:14px;border:0;padding:0}#passed strong{font-size:25px}}
+@media(max-width:400px){main{padding:8px}table{font-size:12px}.panel{padding:14px}th,td{padding:6px 2px}select{font-size:14px}}
+@media print{body{background:white;print-color-adjust:exact}.panel,section{break-inside:avoid}}
+</style>
+<main>
+<header>
+<b>TRADEFLOW　／　配對採購實驗</b>
+<div class="overview">
+<div><h1>為了少賠一點，值得多花錢嗎？</h1>
+<p>每筆訂單交給五種策略各談一次。用相同報價、時限與供應商，比較最後的帳單和損失。金額單位為美元。</p></div>
+<div id="passed"><strong id="count"></strong>主要比較通過</div>
+</div>
+</header>
+<section>
+<div class="controls">
+<label>動態定價跟誰比？
+<select id="arm">
+<option value="rc2">RC2 · 固定退出代價</option>
+<option value="pure">純 EV · 只看期望採購成本</option>
+<option value="zero">同一預測 · 零風險加價</option>
+<option value="fixed">同一預測 · 固定退出代價</option>
+</select></label>
+<label>想看哪些訂單？
+<select id="group">
+<option value="overall">全部情境</option>
+<optgroup label="市場">
+<option value="markets/sell">強硬轉清庫存</option><option value="markets/tighten">清庫存轉強硬</option>
+<option value="markets/split">對半還價轉強硬</option><option value="markets/mixed">強硬和耐心型並存</option>
+<option value="markets/single">只有一家改變打法</option></optgroup>
+<optgroup label="等待與原始保價">
+<option value="settings/held">即時回覆且保價</option><option value="settings/unknown">即時回覆，保價未確認</option>
+<option value="settings/delayed">十分鐘後回覆</option><option value="settings/mixed">可能立即或十分鐘後回覆</option>
+</optgroup>
+<optgroup label="緊急採購整單成本"><option value="covers/110000">$1,100</option><option value="covers/120000">$1,200</option></optgroup>
+</select></label>
+</div>
+<p id="meaning"></p>
+<p class="note">橫線代表每單平均節省的 95% 區間，黑點代表平均值。區間跨過零，兩種策略誰較省仍不確定。兩批的圖使用相同刻度。</p>
+</section>
+<div class="panels" aria-live="polite" id="panels"></div>
+<section>
+<h2>五種市場都能穩定勝出嗎？</h2>
+<p id="verdict"></p>
+<div class="grid"><table class="array">
+<thead><tr><th>每單平均節省</th><th>第一批對 RC2</th><th>第二批對 RC2</th><th>第一批對純 EV</th><th>第二批對純 EV</th></tr></thead>
+<tbody id="matrix"></tbody>
+</table></div>
+<p class="note">✓ 表示整個區間大於零。× 表示整個區間小於零。其餘有正負兩種可能。上方選單可查各項區間。這張表固定顯示預先指定的 20 項比較。</p>
+</section>
+<section>
+<details>
+<summary>金額和風險怎麼算？</summary>
+<p>各策略在兩批各 16 條序列上試驗，每條含 128 個連續訂單。4,096 張基礎訂單各放入五個市場，合計 20,480 個配對情境。每單需求 100 件。區間以同一批 16 條序列的配對平均值計算，同一訂單的市場變體保留在一起。比較差額給每條序列相同權重，表內成本則按訂單平均。若分組內各序列筆數不同，兩者會略有差異。</p>
+<p>帳單含實際採購、運費、資金和延誤成本。多付金額以談判開始時最低的立即購買總成本為準，比基準便宜就記零。「平均多付額」分母包含全部訂單。「最差 5%」為損失最高 5% 的平均值，兩個策略各自排序。</p>
+<p>動態版在每次回覆後重算。在所有規劃路徑中，將預期多付額的 25% 加入評分。固定版對每次供應商主動退出估值 75 美元。兩種加價只影響選擇，皆未列入採購成本。</p>
+<p>未成交回覆可立即發生或等十分鐘，原始報價在五、十或十五分鐘後到期。保價只在明確拒絕折扣且未過期時有效。還價後須再確認是否保價。接受本次出價視為當場成交。這次沒有另設改買損失上限。</p>
+</details>
+</section>
+<footer>TradeFlow Core　·　合成資料　·　可從原始碼包 results/downside.json 核對每組資料</footer>
+</main>
+<script>
+const data=__REPORT__;
+const el=id=>document.getElementById(id);
+const batches=Object.values(data.panels);
+const signed=x=>(x>0?"+":x<0?"−":"")+Math.abs(x).toFixed(2);
+const usd=x=>x.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=x=>(100*x).toFixed(2)+"%";
+const bound=iv=>"["+iv.ci.map(signed).join(", ")+"]";
+const label={rc2:"RC2",pure:"純 EV",fixed:"固定費",zero:"零加價"};
+const names={sell:"強硬轉清庫存",tighten:"清庫存轉強硬",split:"對半還價轉強硬",mixed:"兩種打法並存",single:"單一供應商轉變"};
+const grade=iv=>iv.ci[0]>0?"yes":iv.ci[1]<0?"no":"mid";
+const pass=data.passes.rc2+data.passes.pure;
+el("count").textContent=pass+" / 20";
+el("verdict").textContent=(data.stable?"這次達標。":"這次未達標。")+"兩批、五個市場、兩項基準的區間下限都必須高於零。對 RC2 通過 "+data.passes.rc2+" 項，對純 EV 通過 "+data.passes.pure+" 項。";
+el("matrix").innerHTML=Object.entries(names).map(([key,title])=>"<tr><td>"+title+"</td>"+["rc2","pure"].flatMap(a=>batches.map(b=>{
+  const iv=b.markets[key].savings[a],g=grade(iv);
+  return '<td class="'+g+'">'+({yes:"✓ ",no:"× ",mid:""})[g]+signed(iv.mean)+"</td>";
+})).join("")+"</tr>").join("");
+function display(){
+ const arm=el("arm").value,group=el("group").value;
+ el("meaning").textContent=({rc2:"和預設策略比較。兩者的成交機率與風險算法都不同。",pure:"比較實際支出。純 EV 按整體機率和價差計算，沒有風險加價。",zero:"只改風險偏好。這組最能看出動態加價換來多少保障，付出多少代價。",fixed:"兩者都校準成交機率。固定版只對退出估值，動態版看最後可能多付多少。"})[arm];
+ const tables=batches.map(b=>group.split("/").reduce((o,k)=>o[k],b));
+ const radius=Math.max(1,Math.ceil(Math.max(...tables.flatMap(t=>t.savings[arm].ci.map(Math.abs)))*1.07));
+ const plot=n=>50+50*n/radius;
+ el("panels").innerHTML=tables.map((t,i)=>{
+  const iv=t.savings[arm], diff=t.less_loss[arm], [lo,hi]=iv.ci;
+  const u=t.metrics.dynamic,v=t.metrics[arm];
+  const rows=[["平均採購成本","cost",usd],["多付機率","probability",pct],["平均多付額","loss",usd],["最差 5% 多付額","tail",usd],["緊急採購次數","cover",String],["退出次數","walks",String],["延遲交貨筆數","late",String]];
+  return '<article class="panel"><div class="sub"><h3>'+["第一批","第二批"][i]+'</h3><span class="badge">'+t.n.toLocaleString("en-US")+' 個情境</span></div>'+
+  '<p class="gain '+(iv.mean<0?"loss":"")+'">每單'+(iv.mean<0?"多花 ":"省下 ")+"$"+usd(Math.abs(iv.mean))+'</p>'+
+  '<div class="axis" aria-hidden="true"><div class="range" style="left:'+plot(lo)+'%;width:'+(plot(hi)-plot(lo))+'%"></div><div class="point" style="left:'+plot(iv.mean)+'%"></div></div>'+
+  '<div class="scale"><span>多花 $'+radius+'</span><span>0</span><span>省下 $'+radius+'</span></div>'+
+  '<p>95% 區間 '+bound(iv)+'<br><b>'+({yes:"動態版較省",no:"對照組較省",mid:"尚無法確定誰較省"})[grade(iv)]+'</b></p>'+
+  '<table><thead><tr><th>比較項目</th><th>動態版</th><th>'+label[arm]+'</th></tr></thead><tbody>'+
+  rows.map(([title,k,f])=>"<tr><td>"+title+"</td><td>"+f(u[k])+"</td><td>"+f(v[k])+"</td></tr>").join("")+'</tbody></table>'+
+  '<p class="note">立即購買平均成本 $'+usd(t.direct)+'。與對照組相比，動態版的平均多付額'+(diff.mean<0?"增加":"減少")+' $'+usd(Math.abs(diff.mean))+'。減少金額的 95% 區間為 '+bound(diff)+'。</p></article>';
+ }).join("");
+}
+for(const id of ["arm","group"])el(id).addEventListener("change",display);
+display();
+</script>
+</html>
