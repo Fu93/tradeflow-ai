@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import cache, lru_cache
 from itertools import combinations
-from math import isfinite
+from math import isclose, isfinite
+from sys import float_info
 from typing import Protocol
 
 from src.config.heuristics import BASIS_POINTS_PER_UNIT, MARKET_CACHE_SIZE, OPT_TOL, V3_DEPTH
@@ -239,6 +240,18 @@ class SellerMenus:
         raise NotImplementedError
 
 
+# A weighted sum of equal costs can drift a few machine steps below a purchase.
+# Keep the original amounts for auditing, and use the same tie rule at both depths.
+def _tied(a: float, b: float) -> bool:
+    return isclose(a, b, rel_tol=8 * float_info.epsilon, abs_tol=OPT_TOL)
+
+
+def _cheaper(best, candidate):
+    if _tied(best[0], candidate[0]):
+        return candidate if candidate[1] < best[1] else best
+    return candidate if candidate[0] < best[0] else best
+
+
 class Negotiator:
     """Two-step lookahead with priced counter branches and a shared deadline."""
 
@@ -306,7 +319,7 @@ class Negotiator:
                     if keep:
                         for prob, ask in counters:
                             amount += prob * min(outside, cost(name, b, ask))
-                    best = min(best, (amount + penalty * walk, walk, amount))
+                    best = _cheaper(best, (amount + penalty * walk, walk, amount))
             return best
 
         for q in board.quotes:
@@ -335,7 +348,7 @@ class Negotiator:
                 for rival, alternate in remaining:
                     if ask is not None and active.through > next_time:
                         alternate = min(alternate, cost(active.seller, bundle, ask))
-                    best = min(
+                    best = _cheaper(
                         best,
                         final_bid(
                             rival.seller,
@@ -347,7 +360,7 @@ class Negotiator:
                     )
                 if ask is not None:
                     fallback = min([emergency] + [standing(r) for r, _ in remaining if r.through > next_time])
-                    best = min(
+                    best = _cheaper(
                         best,
                         final_bid(
                             active.seller, active.local.after(bid, ask), (bundle,), active.through > next_time, fallback
@@ -439,17 +452,27 @@ class Negotiator:
 
     @staticmethod
     def _sorted(ranked: list[Decision]) -> list[Decision]:
-        return sorted(
-            ranked,
-            key=lambda d: (
-                d.score,
+        def tie_break(d):
+            return (
                 d.exits,
                 d.proposal.move.bid,
                 len(d.proposal.bundle),
                 d.proposal.move.price,
                 d.proposal.move.seller or "",
-            ),
-        )
+            )
+
+        # Group against the minimum in each band. Pairwise "nearly equal"
+        # comparisons alone are not transitive and can depend on input order.
+        rows = sorted(ranked, key=lambda d: d.score)
+        start = 0
+        while start < len(rows):
+            end = start + 1
+            while end < len(rows) and _tied(rows[start].score, rows[end].score):
+                end += 1
+            if end > start + 1:
+                rows[start:end] = sorted(rows[start:end], key=tie_break)
+            start = end
+        return rows
 
     def __call__(self, position: Position) -> Proposal:
         return self.rank(position)[0].proposal

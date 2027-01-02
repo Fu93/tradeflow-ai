@@ -40,8 +40,12 @@ def tables():
 
 def estimate(key, reference, fee):
     """Scale paired rates to this order. Fee is the buyer's charge per exit, in order cents."""
-    cell = tables().get(key)
-    base = dict(group=key, reference=reference, fee=fee, version=DIGEST, n=0, seeds=0)
+    return assess_cell(tables().get(key), key, reference, fee, DIGEST)
+
+
+def assess_cell(cell, key, reference, fee, version):
+    """Apply the unchanged support and uncertainty checks to one historical group."""
+    base = dict(group=key, reference=reference, fee=fee, version=version, n=0, seeds=0)
     if cell:
         base.update(n=cell["n"], seeds=cell["seeds"])
     if not cell or cell["n"] < CALIBRATION_MIN or cell["seeds"] < CALIBRATION_SEEDS:
