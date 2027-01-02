@@ -810,3 +810,8 @@ TRUST_VETO = 5
 
 # Rationale: reject sparse pre-bid calibration groups, see docs/PAYOFF_PROTOCOL.md.
 PAYOFF_MIN = 60
+
+
+# Paired action calibration uses whole seed histories as clusters.
+CALIBRATION_MIN = 60
+CALIBRATION_SEEDS = 16
