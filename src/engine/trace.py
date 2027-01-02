@@ -8,6 +8,7 @@ from math import fsum, isclose
 
 from src.config.heuristics import BASIS_POINTS_PER_UNIT, OPT_TOL, REFUSAL_MASS_TOL, V3_BID_PERCENT, V3_DEPTH
 from src.engine.acceptance_rates import AcceptancePrices
+from src.engine.downside import DynamicMenus, DynamicNegotiator, RiskDecision
 from src.engine.closing import ClosingMenus, closing_keys
 from src.engine.exchange import Decision, Negotiator, Position, Proposal, downside_blocked, risk_blocked
 from src.engine.confidence import ConfidenceMenus
@@ -83,6 +84,11 @@ def _explain(
     row.update(
         expected=d.expected * units, exits=d.exits, risk=agent.walk_cost * units * d.exits, score=d.score * units
     )
+    if isinstance(d, RiskDecision):
+        row["downside"] = d.exposure(units)
+        row["risk"] = row["downside"]["premium"]
+        if not p.move.bid:
+            _same(row["downside"]["loss"], max(0, row["total"] - round(d.anchor * units)))
     _same(row["score"], row["expected"] + row["risk"])
     q = pos.board.check(p.move)
     if not p.move.bid:
@@ -153,11 +159,25 @@ def _explain(
             # Independently replay the continuation at the same planning horizon.
             key = (after.board, after.timing, tuple(sorted(after.locked.items())), depth)
             if key not in cache:
-                next_move = agent.rank(after, lookahead=False)[0] if depth > 1 else _purchase(after)
+                if isinstance(agent, DynamicNegotiator) and isinstance(d, RiskDecision):
+                    next_move = (
+                        agent.rank(after, lookahead=False, anchor=d.anchor)[0]
+                        if depth > 1
+                        else agent.immediate(after, d.anchor)
+                    )
+                else:
+                    next_move = agent.rank(after, lookahead=False)[0] if depth > 1 else _purchase(after)
                 future = agent.responses if isinstance(agent.responses, ClosingMenus) else model
                 cache[key] = _explain(after, next_move, future, agent, units, depth - 1, cache)
             nxt = cache[key]
             b.update(then=nxt, cost=nxt["expected"], exits=nxt["exits"] + int(event == "exit"))
+        if isinstance(d, RiskDecision):
+            if event == "accept":
+                loss = max(0, row["total"] - round(d.anchor * units))
+                b.update(loss=loss, loss_probability=int(loss > 0), worst_loss=loss)
+            else:
+                exposure = b["then"]["downside"]
+                b.update(loss=exposure["loss"], loss_probability=exposure["probability"], worst_loss=exposure["worst"])
         branches.append(b)
 
     branch("accept", accept)
@@ -175,6 +195,10 @@ def _explain(
     _same(fsum(b["probability"] for b in branches), 1)
     for field, target in (("cost", "expected"), ("exits", "exits")):
         _same(fsum(b["probability"] * b[field] for b in branches), row[target])
+    if isinstance(d, RiskDecision):
+        _same(fsum(b["probability"] * b["loss"] for b in branches), d.loss * units)
+        _same(fsum(b["probability"] * b["loss_probability"] for b in branches), d.probability)
+        _same(max(b["worst_loss"] for b in branches), d.worst * units)
     row["branches"] = branches
     return row
 
@@ -199,6 +223,11 @@ def audit(
         allow_delivery="delivery" in pos.book.limits.allowed,
         quotes=[],
     )
+    if isinstance(model, DynamicMenus):
+        if not isinstance(ranked[0], RiskDecision) or exit_cost != 0:
+            raise ValueError("Dynamic risk requires a downside ranking without a fixed exit fee")
+        inputs["loss_weight_bps"] = ranked[0].weight_bps
+        agent = DynamicNegotiator(model, ranked[0].weight_bps)
     if pos.timing:
         inputs["timing"] = pos.timing.public()
     if isinstance(model, JointMenus):

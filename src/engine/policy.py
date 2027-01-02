@@ -6,6 +6,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from src.config.heuristics import DOWNSIDE_BPS
+from src.engine.downside import DynamicMenus, DynamicNegotiator
 from src.engine.acceptance_rates import AcceptanceMenus
 from src.engine.calibration import CalibratedAgent, CalibratedMenus
 from src.engine.closing import ClosingMenus
@@ -58,6 +60,7 @@ POLICIES = MappingProxyType(
         "stream": Policy(history=Window),
         JointMenus.strategy: Policy(history=JointMenus),
         AcceptanceMenus.strategy: Policy(history=AcceptanceMenus),
+        DynamicMenus.strategy: Policy(history=DynamicMenus),
         TrustMenus.strategy: Policy(history=TrustMenus),
         PayoffMenus.strategy: Policy(history=PayoffMenus),
         CalibratedMenus.strategy: Policy(history=CalibratedMenus),
@@ -94,15 +97,31 @@ class RankedTurn:
 class TurnPlanner:
     """One planner per order. Model caches can be reused across confirmed responses."""
 
-    def __init__(self, exit_cost: float, strategy: str = DEFAULT_STRATEGY, market: History | None = None):
+    def __init__(
+        self,
+        exit_cost: float,
+        strategy: str = DEFAULT_STRATEGY,
+        market: History | None = None,
+        *,
+        loss_weight_bps: int | None = None,
+    ):
         self.strategy = strategy
         # A one-off acceptance review starts at the published market prior.
         if strategy == AcceptanceMenus.strategy and market is None:
             market = AcceptanceMenus([])
+        if strategy == DynamicMenus.strategy:
+            if exit_cost != 0:
+                raise ValueError("Dynamic pricing replaces the exit fee. Explicitly set exit_cost to zero.")
+            if market is None:
+                market = DynamicMenus([])
+        elif loss_weight_bps is not None:
+            raise ValueError("A downside preference requires dynamic pricing")
         self.market = market
         self.model = response_model(strategy, market)
         self.agent: Negotiator | PayoffAgent
-        if isinstance(self.model, CalibratedMenus):
+        if isinstance(self.model, DynamicMenus):
+            self.agent = DynamicNegotiator(self.model, DOWNSIDE_BPS if loss_weight_bps is None else loss_weight_bps)
+        elif isinstance(self.model, CalibratedMenus):
             self.agent = CalibratedAgent(self.model, exit_cost)
         elif isinstance(self.model, PayoffMenus):
             self.agent = PayoffAgent(self.model, exit_cost)

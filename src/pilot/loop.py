@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from src.engine.downside import DynamicMenus
 from src.engine.drift import Observation, Window as MarketWindow, opening
 from src.config.heuristics import DRIFT_WINDOW
 from src.engine.joint import JointMenus, observe
@@ -30,7 +31,12 @@ class QuoteLoop:
         self.first_seat: str | None = None
         self.first_reply: Observation | None = None
         self.closed_at: int | None = None
-        self._planner = TurnPlanner(plan["exit_cost"], plan.get("strategy", DEFAULT_STRATEGY), market)
+        self._planner = TurnPlanner(
+            plan["exit_cost"],
+            plan.get("strategy", DEFAULT_STRATEGY),
+            market,
+            loss_weight_bps=plan.get("loss_weight_bps"),
+        )
         self.currency = plan["currency"]
         self.demo = demo
         self.closed = False
@@ -232,3 +238,9 @@ class AcceptanceSession(SupplierSession):
     """Apply public acceptance corrections at the current and projected offers."""
 
     model_type = AcceptanceMenus
+
+
+class DynamicSession(SupplierSession):
+    """Refresh the immediate purchase benchmark after each observed reply."""
+
+    model_type = DynamicMenus

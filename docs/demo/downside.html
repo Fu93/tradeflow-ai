@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>TradeFlow｜最後一次出價，值得冒險嗎？</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f3;color:#123538;font:16px/1.65 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1080px,100%);margin:auto;padding:26px 20px}
+h1,h2,h3,p,figure,fieldset{margin:0}
+header,section{padding:26px 32px;border-radius:20px}
+header{background:#103538;color:white}
+.brand,.line,.choice{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.brand{color:#a4e7d1;font-size:14px;letter-spacing:.08em}
+.brand strong{display:flex;align-items:center;gap:9px;font-size:18px;letter-spacing:.01em}
+h1{font-size:clamp(25px,4vw,40px);line-height:1.3;margin:16px 0 8px;text-wrap:balance}
+header p{color:#def1ea}
+h2{font-size:22px;line-height:1.4}h3{font-size:17px}
+section{background:white;margin:16px 0;border:1px solid #dbe6e1}
+.step{color:#08715e;font-size:14px;font-weight:700;letter-spacing:.08em;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1.08fr;gap:30px;align-items:start}
+fieldset{border:0;padding:0;min-width:0;margin-top:14px}
+legend{font-weight:650;padding:0;margin-bottom:5px}
+button{border:1px solid #b6cec6;border-radius:9px;background:white;color:inherit;font:inherit;cursor:pointer;min-height:44px;padding:5px 8px;font-weight:650;flex:1}
+button:hover{border-color:#046452}button[aria-pressed=true]{background:#076958;border-color:#076958;color:white}
+button:focus-visible,summary:focus-visible{outline:3px solid #d16a24;outline-offset:3px}
+.note,footer{font-size:14px;color:#496364;margin-top:9px}
+.output{padding:22px 24px;background:#ecf6f1;border-radius:14px}
+#recommendation{font-size:clamp(21px,2.6vw,28px);color:#075e4f;line-height:1.4}
+#reason{margin:8px 0 12px}
+.line{padding:6px 0;border-top:1px solid #c3dcd3;font-size:15px}
+.line strong{font-size:18px}
+.emphasis{color:#914817}.total{font-weight:bold;color:#055f50;border-top:2px solid #8ebcaf}
+.total strong{font-size:25px}
+.routes,.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+article{min-width:0;border-radius:13px;border:1px solid #d6e4df;padding:16px 18px}
+.event{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.event strong{font-size:20px}
+.track{height:9px;border-radius:4px;background:#e6eeed;overflow:hidden;margin:8px 0 14px}
+.track span{display:block;height:100%;background:#087662}
+.over .track span{background:#b56626}
+.route{font-size:15px;color:#43605e}
+.amount{font-size:25px;line-height:1.4}
+.diff{color:#08644f;font-size:15px;font-weight:650}.over .diff{color:#914817}
+#consequence,#definition,#lesson{margin-top:14px}
+.metrics{gap:0;background:#f0f5f3;border-radius:12px;padding:16px 0}
+.metrics div{padding:0 20px;color:#425d5b;font-size:15px}
+.metrics div+div{border-left:1px solid #c7dbd4}
+.metrics b{display:block;color:#143637;font-size:24px}
+.math{margin-top:14px;border-left:4px solid #0b8068;padding:4px 16px}
+.math p+p{margin-top:6px}
+details{border-top:1px solid #dbe6e1;margin-top:14px;padding-top:10px}
+summary{cursor:pointer;font-weight:650;color:#08644f;padding:5px 0}
+details p{margin-top:8px}
+table{border-collapse:collapse;width:100%;text-align:right;margin-top:15px}
+td,th{border-bottom:1px solid #dbe6e1;padding:9px}
+tr>*:first-child{text-align:left}
+thead{font-size:14px;color:#466361}
+.selected{background:#e7f5ee;color:#055d4f;font-weight:700}
+footer{padding:0 10px}
+@media(max-width:810px){
+.grid{grid-template-columns:1fr;gap:18px}
+.routes{grid-template-columns:1fr;gap:9px}
+article{padding:12px 16px}
+.track{margin:6px 0 10px}
+.route,.amount,.diff{display:inline-block;margin-right:6px}.amount{font-size:20px}
+}
+@media(max-width:550px){
+main{padding:10px}header,section{padding:16px;border-radius:14px}section{margin:10px 0}
+h2{font-size:19px}h1 span{display:block}
+button{padding:6px 3px;font-size:15px}.choice{gap:6px}
+.brand{font-size:12px}.brand strong{font-size:16px}.output{padding:14px}
+.metrics{grid-template-columns:1fr;padding:9px 14px}
+.metrics div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0}
+.metrics div+div{border-left:0;border-top:1px solid #c7dbd4}
+.metrics b{font-size:19px}.math{padding:4px 0 4px 11px;font-size:15px}
+th,td{padding:8px 2px;font-size:13px}tr>*:first-child{width:15%}tr>*:last-child{width:25%}
+.line{font-size:14px}.line strong{font-size:17px}.total strong{font-size:21px}
+}
+@media print{body{print-color-adjust:exact}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><strong><svg aria-hidden="true" width="28" height="22" viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="3"><path d="M1 6h23l-5-5M27 16H4l5 5"/></svg>TradeFlow</strong><span>採購實驗室　／　離線模擬</span></div>
+<h1>最後一次出價，<span>值得冒險嗎？</span></h1>
+<p>你要買 100 件貨。B 報價每件 $9.76，加上 $14 運費，現在就能以 <b>$990</b> 買齊。若再試一次 <b>$9.27</b>，成交可少付 $49。但等回覆時，另一家供應商 C 的報價可能到期。</p>
+</header>
+<section>
+<div class="grid">
+<div>
+<div class="step">01　設定最後一輪</div>
+<h2>如果 B 說不，你還能向誰買？</h2>
+<fieldset><legend>B 拒絕後，原報價還能用嗎？</legend>
+<div class="choice" id="hold"><button value="confirmed">保留原價</button><button value="released">不保留</button></div>
+</fieldset>
+<fieldset><legend>B 何時回覆？</legend>
+<div class="choice" id="wait"><button value="0">立即回覆</button><button value="600">10 分鐘後</button></div>
+</fieldset>
+<fieldset><legend>C 的整單成本（5 分鐘後到期）</legend>
+<div class="choice" id="freight"><button value="0"></button><button value="14000"></button></div>
+</fieldset>
+<fieldset><legend>風險係數</legend>
+<div class="choice" id="weight"><button value="0">0%</button><button value="2500">25%</button><button value="10000">100%</button></div>
+</fieldset>
+<p class="note">係數越高，越重視超出 $990 的支出。這次實驗採用 25%。</p>
+<fieldset><legend>供應商退出，最多能多付多少？</legend>
+<div class="choice" id="cap"><button value="off">不另設上限</button><button value="on">最多 $50</button></div>
+</fieldset>
+</div>
+<div class="output" aria-live="polite" aria-atomic="true">
+<div class="step">引擎建議</div>
+<h2 id="recommendation"></h2>
+<p id="reason"></p><p id="cap-note"></p>
+<div class="line"><span>立即買入的整單成本</span><strong id="anchor"></strong></div>
+<div class="line"><span>試出 $9.27 的預期成本</span><strong id="expected"></strong></div>
+<div class="line emphasis"><span>風險加價</span><strong id="premium"></strong></div>
+<div class="line total"><span>試出 $9.27 的評分</span><strong id="score"></strong></div>
+<p class="note">評分越低越好。風險加價只用來比較方案，不會付給供應商。這裡沒有額外退出費。</p>
+</div>
+</div>
+</section>
+<section>
+<div class="step">02　追蹤同一口出價</div>
+<h2>向 B 出 $9.27，有三種可能</h2>
+<p class="note">即使引擎建議立即買入，這裡仍固定試算 $9.27。長條顯示回覆機率，金額顯示該結果下整單要花多少美元。機率經四捨五入，加總可能略有出入。</p>
+<div class="routes" id="branches"></div>
+<p id="consequence"></p>
+<details>
+<summary>查看各家報價、時間和議價紀錄</summary>
+<p>B 從每件 $10.20 開始。你先出 $8.16，B 還到 $9.80。你再出 $8.82，B 還到 $9.76。現在只剩一次出價機會。這一輪只談價格，不能再延長交期。</p>
+<p id="offers"></p>
+<p>若改向 A 或 C 議價，假設要等 70 分鐘才收到回覆。B 的報價會在 65 分鐘後到期。引擎會把各家可行出價、立即買入和緊急採購一起比較。</p>
+<p>回覆機率來自合成談判資料和這筆訂單的公開議價紀錄。保價承諾只適用於拒絕出價。若 B 退出，就無法向 B 購買。</p>
+</details>
+</section>
+<section>
+<div class="step">03　算出風險加價</div>
+<h2>比現在買更貴的機會有多大？</h2>
+<div class="metrics">
+<div>多付機率<b id="probability"></b></div>
+<div>最多可能多付<b id="worst"></b></div>
+<div>預期多付額<b id="loss"></b></div>
+</div>
+<p id="definition"></p>
+<div class="math">
+<p id="average"></p>
+<p id="positive"></p>
+<p><b id="calculation"></b></p>
+</div>
+<p class="note">預期成本已經包含改向別家買的支出。風險加價額外反映你對多付風險的重視程度。計算採用完整精度，金額和機率只在顯示時四捨五入。</p>
+</section>
+<section>
+<div class="step">04　比較決策</div>
+<h2>同樣的回覆機率，換個係數會改變建議嗎？</h2>
+<p class="note">中間兩欄固定看 $9.27 這口價。最後一欄顯示引擎在所有可行方案中選出的行動。</p>
+<table>
+<thead><tr><th scope="col">係數</th><th scope="col">風險加價</th><th scope="col">出價評分</th><th scope="col">建議</th></tr></thead>
+<tbody id="comparison"></tbody>
+</table>
+<p id="lesson"></p>
+</section>
+<footer>TradeFlow Core　·　合成訂單，美元計價　·　離線試算，不會發送報價或下單。</footer>
+</main>
+<script>
+const cases={"confirmed-0-0":{"0":{"bid":927,"expected":94695.73402288719,"score":94695.73402288719,"downside":{"anchor":99000,"loss":14.964465211894998,"probability":0.012156348669289248,"worst":1231,"premium":0.0,"weight_bps":0},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":100231.0,"loss":1230.9999999999945},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94695.73402288719,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":false}},"2500":{"bid":927,"expected":94695.73402288719,"score":94699.47513919017,"downside":{"anchor":99000,"loss":14.964465211894998,"probability":0.012156348669289248,"worst":1231,"premium":3.7411163029737495,"weight_bps":2500},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":100231.0,"loss":1230.9999999999945},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94699.47513919017,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":false}},"10000":{"bid":927,"expected":94695.73402288719,"score":94710.69848809908,"downside":{"anchor":99000,"loss":14.964465211894998,"probability":0.012156348669289248,"worst":1231,"premium":14.964465211894998,"weight_bps":10000},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":100231.0,"loss":1230.9999999999945},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94710.69848809908,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":false}}},"confirmed-0-14000":{"0":{"bid":927,"expected":94865.92290425724,"score":94865.92290425724,"downside":{"anchor":99000,"loss":185.15334658194448,"probability":0.012156348669289248,"worst":15231,"premium":0.0,"weight_bps":0},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":114231.0,"loss":15230.999999999995},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94865.92290425724,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"2500":{"bid":927,"expected":94865.92290425724,"score":94912.21124090273,"downside":{"anchor":99000,"loss":185.15334658194448,"probability":0.012156348669289248,"worst":15231,"premium":46.28833664548612,"weight_bps":2500},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":114231.0,"loss":15230.999999999995},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94912.21124090273,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"10000":{"bid":927,"expected":94865.92290425724,"score":95051.07625083918,"downside":{"anchor":99000,"loss":185.15334658194448,"probability":0.012156348669289248,"worst":15231,"premium":185.15334658194448,"weight_bps":10000},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":114231.0,"loss":15230.999999999995},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":95051.07625083918,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}}},"confirmed-600-0":{"0":{"bid":927,"expected":94936.05287973037,"score":94936.05287973037,"downside":{"anchor":99000,"loss":255.28332205507422,"probability":0.012156348669289248,"worst":21000,"premium":0.0,"weight_bps":0},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94936.05287973037,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"2500":{"bid":927,"expected":94936.05287973037,"score":94999.87371024414,"downside":{"anchor":99000,"loss":255.28332205507422,"probability":0.012156348669289248,"worst":21000,"premium":63.82083051376855,"weight_bps":2500},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94999.87371024414,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"10000":{"bid":927,"expected":94936.05287973037,"score":95191.33620178544,"downside":{"anchor":99000,"loss":255.28332205507422,"probability":0.012156348669289248,"worst":21000,"premium":255.2833220550742,"weight_bps":10000},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":95191.33620178544,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}}},"confirmed-600-14000":{"0":{"bid":927,"expected":94936.05287973037,"score":94936.05287973037,"downside":{"anchor":99000,"loss":255.28332205507422,"probability":0.012156348669289248,"worst":21000,"premium":0.0,"weight_bps":0},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94936.05287973037,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"2500":{"bid":927,"expected":94936.05287973037,"score":94999.87371024414,"downside":{"anchor":99000,"loss":255.28332205507422,"probability":0.012156348669289248,"worst":21000,"premium":63.82083051376855,"weight_bps":2500},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94999.87371024414,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"10000":{"bid":927,"expected":94936.05287973037,"score":95191.33620178544,"downside":{"anchor":99000,"loss":255.28332205507422,"probability":0.012156348669289248,"worst":21000,"premium":255.2833220550742,"weight_bps":10000},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"held","probability":0.10636805085628087,"seller":"B","cost":99000.0,"loss":0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":95191.33620178544,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}}},"released-0-0":{"0":{"bid":927,"expected":94826.67309349126,"score":94826.67309349126,"downside":{"anchor":99000,"loss":145.90353581597617,"probability":0.11852439952557012,"worst":1231,"premium":0.0,"weight_bps":0},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":100231.0,"loss":1230.9999999999945},{"event":"no_deal","probability":0.10636805085628087,"seller":"C","cost":100231.0,"loss":1230.9999999999945}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94826.67309349126,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":false}},"2500":{"bid":927,"expected":94826.67309349126,"score":94863.14897744526,"downside":{"anchor":99000,"loss":145.90353581597617,"probability":0.11852439952557012,"worst":1231,"premium":36.47588395399404,"weight_bps":2500},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":100231.0,"loss":1230.9999999999945},{"event":"no_deal","probability":0.10636805085628087,"seller":"C","cost":100231.0,"loss":1230.9999999999945}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94863.14897744526,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":false}},"10000":{"bid":927,"expected":94826.67309349126,"score":94972.57662930724,"downside":{"anchor":99000,"loss":145.90353581597617,"probability":0.11852439952557012,"worst":1231,"premium":145.90353581597617,"weight_bps":10000},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":100231.0,"loss":1230.9999999999945},{"event":"no_deal","probability":0.10636805085628087,"seller":"C","cost":100231.0,"loss":1230.9999999999945}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":94972.57662930724,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":false}}},"released-0-14000":{"0":{"bid":927,"expected":96486.01468684924,"score":96486.01468684924,"downside":{"anchor":99000,"loss":1805.2451291739576,"probability":0.11852439952557012,"worst":15231,"premium":0.0,"weight_bps":0},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":114231.0,"loss":15230.999999999995},{"event":"no_deal","probability":0.10636805085628087,"seller":"C","cost":114231.0,"loss":15230.999999999995}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":96486.01468684924,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"2500":{"bid":927,"expected":96486.01468684924,"score":96937.32596914274,"downside":{"anchor":99000,"loss":1805.2451291739576,"probability":0.11852439952557012,"worst":15231,"premium":451.3112822934894,"weight_bps":2500},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":114231.0,"loss":15230.999999999995},{"event":"no_deal","probability":0.10636805085628087,"seller":"C","cost":114231.0,"loss":15230.999999999995}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":96937.32596914274,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"10000":{"bid":927,"expected":96486.01468684924,"score":98291.2598160232,"downside":{"anchor":99000,"loss":1805.2451291739576,"probability":0.11852439952557012,"worst":15231,"premium":1805.2451291739576,"weight_bps":10000},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":"C","cost":114231.0,"loss":15230.999999999995},{"event":"no_deal","probability":0.10636805085628087,"seller":"C","cost":114231.0,"loss":15230.999999999995}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":98291.2598160232,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}}},"released-600-0":{"0":{"bid":927,"expected":97169.78194771225,"score":97169.78194771225,"downside":{"anchor":99000,"loss":2489.0123900369726,"probability":0.11852439952557012,"worst":21000,"premium":0.0,"weight_bps":0},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"no_deal","probability":0.10636805085628087,"seller":null,"cost":120000,"loss":21000.0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":97169.78194771225,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"2500":{"bid":927,"expected":97169.78194771225,"score":97792.0350452215,"downside":{"anchor":99000,"loss":2489.0123900369726,"probability":0.11852439952557012,"worst":21000,"premium":622.2530975092432,"weight_bps":2500},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"no_deal","probability":0.10636805085628087,"seller":null,"cost":120000,"loss":21000.0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":97792.0350452215,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"10000":{"bid":927,"expected":97169.78194771225,"score":99658.79433774923,"downside":{"anchor":99000,"loss":2489.0123900369726,"probability":0.11852439952557012,"worst":21000,"premium":2489.0123900369726,"weight_bps":10000},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"no_deal","probability":0.10636805085628087,"seller":null,"cost":120000,"loss":21000.0}],"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":99000.0,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":100231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}}},"released-600-14000":{"0":{"bid":927,"expected":97169.78194771225,"score":97169.78194771225,"downside":{"anchor":99000,"loss":2489.0123900369726,"probability":0.11852439952557012,"worst":21000,"premium":0.0,"weight_bps":0},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"no_deal","probability":0.10636805085628087,"seller":null,"cost":120000,"loss":21000.0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":97169.78194771225,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"2500":{"bid":927,"expected":97169.78194771225,"score":97792.0350452215,"downside":{"anchor":99000,"loss":2489.0123900369726,"probability":0.11852439952557012,"worst":21000,"premium":622.2530975092432,"weight_bps":2500},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"no_deal","probability":0.10636805085628087,"seller":null,"cost":120000,"loss":21000.0}],"suggested":{"action":"bid","seller":"B","price":927,"terms":[],"total":94100,"units":100,"cash":94100,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":97792.0350452215,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}},"10000":{"bid":927,"expected":97169.78194771225,"score":99658.79433774923,"downside":{"anchor":99000,"loss":2489.0123900369726,"probability":0.11852439952557012,"worst":21000,"premium":2489.0123900369726,"weight_bps":10000},"branches":[{"event":"accept","probability":0.8814756004744299,"seller":"B","cost":94100,"loss":0},{"event":"exit","probability":0.012156348669289248,"seller":null,"cost":120000,"loss":21000.0},{"event":"no_deal","probability":0.10636805085628087,"seller":null,"cost":120000,"loss":21000.0}],"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"best_score":99000.0,"immediate":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"purchases":{"A":121513,"B":99000,"C":114231,"backup":120000},"capped":{"suggested":{"action":"accept","seller":"B","price":976,"terms":[],"total":99000,"units":100,"cash":99000,"funding":0,"delay":0,"lead":17,"pay":30},"blocked":true}}}};
+const el=id=>document.getElementById(id);
+const put=(id,value)=>{el(id).textContent=value};
+const money=n=>"$"+(n/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=n=>(n*100).toFixed(2)+"%";
+const options={cap:"off",hold:"released",wait:"600",freight:"14000",weight:"2500"};
+const group=()=>cases[[options.hold,options.wait,options.freight].join("-")];
+const events={accept:"接受出價",held:"拒絕，保留原價",no_deal:"拒絕，不保價",exit:"退出談判"};
+function action(x){
+  const s=x.suggested;
+  if(s.action==="bid")return "向 "+s.seller+" 出 "+money(s.price);
+  if(s.action==="accept")return "立即向 "+s.seller+" 買入";
+  return "緊急採購";
+}
+function route(b,anchor){
+  const target=b.seller?"向 "+b.seller+" 買入":"緊急採購";
+  const change=b.cost-anchor;
+  const diff=change===0?"與現在買相同":(change>0?"多付 ":"少付 ")+money(Math.abs(change));
+  return '<article class="'+(change>0?"over":"")+'"><div class="event"><h3>'+events[b.event]+'</h3><strong>'+pct(b.probability)+'</strong></div>'+
+    '<div class="track" aria-hidden="true"><span style="width:'+100*b.probability+'%"></span></div>'+
+    '<div class="route">'+target+'</div><b class="amount">'+money(b.cost)+'</b><div class="diff">'+diff+'</div></article>';
+}
+function show(){
+  const batch=group(), x=batch[options.weight], d=x.downside, offers=x.purchases;
+  const paths=x.branches, hold=options.hold==="confirmed", available=options.wait==="0";
+  for(const [id,value] of Object.entries(options)){
+    for(const b of el(id).children)b.setAttribute("aria-pressed",String(b.value===value));
+  }
+  const selected=item=>options.cap==="on"?item.capped:item;
+  const blocked=!!selected(x).blocked;
+  put("recommendation",action(selected(x)));
+  put("cap-note",blocked?"即使預期成本較低，仍會排除超過上限的出價。下方保留原本試算，方便你核對。":options.cap==="on"?"退出後改買只需多付 "+money(d.worst)+"，在 $50 上限內。":"");
+  const delta=x.score-d.anchor;
+  put("reason",blocked?"若 B 退出，改買最多要多付 "+money(d.worst)+"，超出 $50 上限。":"試出 "+money(x.bid)+" 的評分比立即買入"+(delta<0?"低 ":"高 ")+money(Math.abs(delta))+"。"+
+    (!d.weight_bps?"係數為零，只比較預期成本。多付的風險仍在。":
+     delta<0?"計入風險加價後，試著議價仍有利。":"在這個風險係數下，現在就買能避免多付。"));
+  put("anchor",money(d.anchor));put("expected",money(x.expected));put("premium","＋ "+money(d.premium));put("score",money(x.score));
+  const ordered=[paths.find(b=>b.event==="accept"),paths.find(b=>["held","no_deal"].includes(b.event)),paths.find(b=>b.event==="exit")];
+  el("branches").innerHTML=ordered.map(b=>route(b,d.anchor)).join("");
+  const backup=available?"改向 C 購買":"改用緊急採購";
+  put("consequence",(available?"B 立即回覆，C 的報價仍有效。":"等了 10 分鐘，C 的報價已到期，調整 C 的價格也不會改變這一口價的風險。")+
+    (hold?"B 拒絕時仍可按原價買入，只有 B 退出才要":"若 B 拒絕或退出，都要")+backup+"。");
+  put("offers","A 要求至少買 120 件，計入運費、資金成本和延遲成本後共 "+money(offers.A)+"。C 的貨款為 $1,000，另計 $2.31 資金成本和 "+money(Number(options.freight))+
+    " 運費，共 "+money(offers.C)+"。緊急採購共 "+money(offers.backup)+"，比向 A 買更便宜。");
+  put("probability",pct(d.probability));put("worst",money(d.worst));put("loss",money(d.loss));
+  put("definition","先把每種結果的整單成本減去現在買的 "+money(d.anchor)+"。只保留大於零的差額，其餘記為零。再按各自的機率加權，得到預期多付額。");
+  const sum=key=>ordered.map(b=>(b.probability*100).toFixed(5)+"% × "+money(b[key])).join(" ＋ ");
+  put("average","預期成本 ≈ "+sum("cost")+" ≈ "+money(x.expected));
+  put("positive","預期多付額 ≈ "+sum("loss")+" ≈ "+money(d.loss));
+  put("calculation","風險加價 ＝ 風險係數 × 預期多付額 ＝ "+d.weight_bps/100+"% × "+money(d.loss)+" ≈ "+money(d.premium));
+  el("comparison").innerHTML=Object.entries(batch).map(([w,item])=>'<tr class="'+(w===options.weight?"selected":"")+'"><th scope="row">'+Number(w)/100+'%</th><td>'+money(item.downside.premium)+'</td><td>'+money(item.score)+'</td><td>'+action(selected(item))+'</td></tr>').join("");
+  put("lesson",blocked?"三種係數都無法越過 $50 的限制。試試立即回覆，並選擇較便宜的 C。":action(batch[0])!==action(batch[10000])?
+    "若只看預期成本，試著議價較有利。將預期多付額全數計入評分後，引擎改為建議立即買入。":
+    "這三個係數下的建議相同。試著選「不保留」和「10 分鐘後」，再比較 0% 和 100% 的建議。");
+}
+for(const id of Object.keys(options)){
+  for(const b of el(id).children){
+    if(id==="freight")b.textContent=money(cases["released-0-"+b.value][2500].purchases.C);
+    b.onclick=()=>{options[id]=b.value;show()};
+  }
+}
+show();
+</script>
+</body>
+</html>

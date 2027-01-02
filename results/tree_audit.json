@@ -8,11 +8,19 @@
     "stream": 380,
     "joint": 380,
     "acceptance": 380,
+    "dynamic": 380,
     "trust": 380,
     "payoff": 380,
     "calibrated": 380
   },
   "max_error_cents": 5.820766091346741e-11,
+  "dynamic_max_error": {
+    "anchor_cents": 1.4551915228366852e-11,
+    "loss_cents": 1.546140993013978e-11,
+    "probability": 3.3306690738754696e-16,
+    "worst_cents": 1.4551915228366852e-11,
+    "score_cents": 5.820766091346741e-11
+  },
   "cells": {
     "base": 3405,
     "closing": 3547,

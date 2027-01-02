@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import deepcopy
 
 from src.engine.acceptance_rates import AcceptanceMenus
+from src.engine.downside import RiskDecision
 from src.engine.confidence import ConfidenceMenus
 from src.engine.exchange import Position
 from src.engine.joint import JointMenus
@@ -35,6 +36,8 @@ def _evidence(turn: RankedTurn, *, quick=False) -> dict:
                 raise ValueError("Missing bid target")
             model = turn.menu.for_seller(q.seller, q.local, action.bundle)
             data["acceptance"] = model.explanation(q.local, action.move.price, action.bundle)
+    if isinstance(turn.ranked[0], RiskDecision):
+        data["downside"] = turn.ranked[0].exposure(turn.order.quantity)
     if turn.payoff:
         data["payoff"] = deepcopy(turn.payoff.last)
     if isinstance(turn.market, JointMenus):
@@ -71,7 +74,9 @@ def quick_view(turn: RankedTurn, currency: str, demo: bool, excluded: dict) -> d
         excluded=dict(excluded),
         suggestion=_action(turn.ranked[0].proposal),
         expected_cost=round(turn.expected),
-        risk_charge=round(turn.exits * turn.exit_cost * turn.order.quantity),
+        risk_charge=round(turn.ranked[0].exposure(turn.order.quantity)["premium"])
+        if isinstance(turn.ranked[0], RiskDecision)
+        else round(turn.exits * turn.exit_cost * turn.order.quantity),
     )
 
 
@@ -91,10 +96,17 @@ def timed_record(turn: RankedTurn, currency: str, demo: bool, excluded: dict) ->
 
 
 def decision_record(
-    pos: Position, order: Order, exit_cost: int, currency: str, *, strategy=DEFAULT_STRATEGY, market=None
+    pos: Position,
+    order: Order,
+    exit_cost: int,
+    currency: str,
+    *,
+    strategy=DEFAULT_STRATEGY,
+    market=None,
+    loss_weight_bps=None,
 ) -> dict:
     """Recalculate a public position from scratch, including for independent replay."""
-    turn = TurnPlanner(exit_cost, strategy, market).evaluate(pos, order)
+    turn = TurnPlanner(exit_cost, strategy, market, loss_weight_bps=loss_weight_bps).evaluate(pos, order)
     return detailed_view(turn, currency)
 
 

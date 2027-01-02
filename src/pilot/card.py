@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from html import escape
 
 from src.engine.trace import decision_rates
-from src.config.heuristics import ACCEPTANCE_MIN, CALIBRATION_MIN, CALIBRATION_SEEDS
+from src.config.heuristics import BASIS_POINTS_PER_UNIT, ACCEPTANCE_MIN, CALIBRATION_MIN, CALIBRATION_SEEDS
 
 
 JOINT_LABELS = {
@@ -388,6 +388,25 @@ def payoff_note(report):
     return text + "</details>"
 
 
+def downside_note(row):
+    """Amounts are already whole-order minor units and include procurement risk in the mean."""
+
+    def money(value):
+        return f"{round(value) / 100:,.2f}"
+
+    risk = row["downside"]
+    rate = risk["weight_bps"] / BASIS_POINTS_PER_UNIT
+    return (
+        f"<p>以現在可買的 {money(risk['anchor'])} 為準，"
+        f"接下來最多兩次出價，估計有 <strong>{risk['probability']:.1%}</strong> 的機會多付。"
+        f"模擬路徑中最多多付 {money(risk['worst'])}。</p>"
+        f"<p>把每種結果超過基準的部分乘上機率，合計 {money(risk['loss'])}。"
+        f"買方設定的風險加價為 {money(risk['loss'])} × {rate:.2%} ≈ {money(risk['premium'])}。</p>"
+        f"<p>預期支出 {money(row['expected'])} ＋ 風險加價 {money(row['risk'])} "
+        f"≈ 評分 {money(row['score'])}。加價只影響排名，帳單不會多收這筆費用。</p>"
+    )
+
+
 def audit_panel(audit):
     if not audit:
         return "<aside>舊版紀錄缺少逐項計算，無法重新核對排名。</aside>"
@@ -483,6 +502,11 @@ def audit_panel(audit):
             html += (
                 f"<p>{event}　{b['probability']:.3%} × {amount(b['cost'])} ≈ {amount(b['probability'] * b['cost'])}</p>"
             )
+            if "loss" in b:
+                html += (
+                    f"<small>多付部分對試算的影響　{b['probability']:.3%} × {amount(b['loss'])} "
+                    f"≈ {amount(b['probability'] * b['loss'])}</small>"
+                )
             if b["exits"]:
                 html += (
                     f"<small>預期退出次數　{b['probability']:.3%} × {b['exits']:.6f}"
@@ -490,6 +514,8 @@ def audit_panel(audit):
                 )
             if nxt and nxt["bid"]:
                 html += f"<details><summary>推算下一次出價</summary>{breakdown(nxt)}</details>"
+        if "downside" in row:
+            return html + downside_note(row)
         return (
             html + f"<p>預期支出 {amount(row['expected'])} ＋ 退出風險成本 "
             f"（{row['exits']:.6f} 次 × {price}）≈ {amount(row['score'])}</p>"
@@ -526,10 +552,17 @@ def audit_panel(audit):
     )
     order = audit["inputs"]["order"]
     grid = "、".join(str(x) + "%" for x in audit["grid"])
+    part = "風險加價" if "downside" in first else "退出風險"
+    charge = "風險加價" if "downside" in first else "退出風險成本"
+    how = (
+        "每條路徑只在最後採購時計算多付的部分。接到實際回覆後，重新查詢還可買到的最低價。"
+        if "downside" in first
+        else f"每次退出按 {price} 計算，用來排序，不計入貨款。預期退出次數包括最多再一次出價的風險。"
+    )
     return f"""<section class="trace"><h2>為什麼選這個方案？</h2>
-    <p>預期支出 {amount(first["expected"])} ＋ 退出風險成本 {amount(first["risk"])}
+    <p>預期支出 {amount(first["expected"])} ＋ {charge} {amount(first["risk"])}
     ≈ 評分 {amount(first["score"])}。{why}</p>
-    <p>每次退出按 {price} 計算，用來排序，不計入貨款。預期退出次數包括最多再一次出價的風險。</p>
+    <p>{how}</p>
     <details><summary>查看每家報價、出價限制與未評分方案</summary>
     <p>數量上限 {order["max_units"]} 件，最晚第 {order["latest_days"]} 天交付。
     資金成本按年利率 {order["annual_bps"] / 100}% 和預付天數除以 365 計算，進位到分。
@@ -538,7 +571,7 @@ def audit_panel(audit):
     單價上限 {amount(audit["inputs"]["ceiling"])}。現買只取總成本最低者參與排名。</p>
     {current}<p>排除的方案　{omitted}</p></details>
     <details><summary>展開全部 {len(rows)} 個方案的排名與計算</summary>
-    <p>逐條路徑以回應機率乘上預期成本，加總後再計退出風險。評分越低越好，排名用未四捨五入的數字。
+    <p>逐條路徑以回應機率乘上預期成本，加總後再計{part}。評分越低越好，排名用未四捨五入的數字。
     平手時依序優先退出較少、直接買、少改條件、較低單價及供應商代號。</p>{options}</details></section>"""
 
 
@@ -598,8 +631,23 @@ def render(data):
             note += f"""<aside><b style="float:none">最後一次出價</b>　若{condition}，
             下一輪最低可用採購成本為 {money(risk["fallback_total"])}，
             比現在直接買多 {money(risk["extra_if_lost"])}。
-            計入退出風險後，再出價的估計優勢為 {money(risk["score_margin"])}。
+            計入{"風險加價" if "downside" in d else "退出風險"}後，再出價的估計優勢為 {money(risk["score_margin"])}。
             請先確認備用方案與可承受的損失。</aside>"""
+    if "downside" in d:
+        ranked = d["audit"]["ranking"]
+        chosen = ranked[0]
+        explanation = "<h2>這次議價可能多付多少？</h2>"
+        if chosen["bid"]:
+            explanation += downside_note(chosen)
+        elif len(ranked) > 1:
+            alt = ranked[1]
+            explanation += (
+                f"<p>建議直接買。次選方案向 {escape(alt['seller'])} 出價 {money(alt['price'])}。這是它的風險。</p>"
+                + downside_note(alt)
+            )
+        else:
+            explanation += "<p>目前只剩直接採購，沒有符合限制且可評估的出價。</p>"
+        note = explanation + note
     if d.get("profiles"):
         strategy = "讀牌試算" if d["strategy"] == "reader" else "只看整體機率的對照組"
         signal = {
@@ -637,8 +685,8 @@ def render(data):
         if d["strategy"] in ("joint", "trust"):
             strategy = "市場與個別供應商"
             note += joint_note(d["market"])
-        if d["strategy"] == "acceptance":
-            strategy = "成交機率校準"
+        if d["strategy"] in ("acceptance", "dynamic"):
+            strategy = "動態風險定價" if d["strategy"] == "dynamic" else "成交機率校準"
             market = d["market"]
             note += (
                 f"<p>最近 {len(market['history'])} 張訂單中有 {market['n']} 次可用的首輪回覆。"
@@ -671,11 +719,11 @@ def render(data):
                 )
             empty = (
                 "尚未回覆，參考市場和已確認的往來紀錄。"
-                if d["strategy"] in ("joint", "trust", "payoff", "calibrated", "acceptance")
+                if d["strategy"] in ("joint", "trust", "payoff", "calibrated", "acceptance", "dynamic")
                 else "還沒有回覆，先參考整體樣本。"
             )
             note += f"<p><strong>{escape(seat)}</strong>　" + (" → ".join(moves) or empty) + "</p>"
-        if d["strategy"] in ("joint", "trust", "payoff", "calibrated", "acceptance"):
+        if d["strategy"] in ("joint", "trust", "payoff", "calibrated", "acceptance", "dynamic"):
             note += "<p>本單確認後才會更新跨單紀錄。推演中的還價只用來比較方案。</p>"
         elif d["strategy"] == "stream":
             note += "<p>前面訂單的首輪回覆用來選模型，本單的讓價紀錄用來估計下一步。</p>"

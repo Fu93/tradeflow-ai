@@ -11,5 +11,7 @@ from src.pilot.report import (
 
 def review(snap: dict, plan: dict, now: int, *, demo: bool = False) -> dict:
     pos, order, excluded = prepare(snap, plan, now, demo=demo)
-    planner = TurnPlanner(plan["exit_cost"], plan.get("strategy", DEFAULT_STRATEGY))
+    planner = TurnPlanner(
+        plan["exit_cost"], plan.get("strategy", DEFAULT_STRATEGY), loss_weight_bps=plan.get("loss_weight_bps")
+    )
     return timed_record(planner.evaluate(pos, order), plan["currency"], demo, excluded)

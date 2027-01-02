@@ -30,10 +30,10 @@ class RiskDecision(Decision):
 
     def exposure(self, units: int) -> dict:
         return dict(
-            anchor=self.anchor * units,
+            anchor=round(self.anchor * units),
             loss=self.loss * units,
             probability=self.probability,
-            worst=self.worst * units,
+            worst=round(self.worst * units),
             premium=self.loss * units * self.weight_bps / BASIS_POINTS_PER_UNIT,
             weight_bps=self.weight_bps,
         )

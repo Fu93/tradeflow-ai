@@ -9,6 +9,7 @@ from src.engine.drift import Window
 from src.engine.exchange import Negotiator
 from src.engine.joint import JointMenus
 from src.engine.payoff import PayoffMenus
+from src.engine.downside import DynamicMenus
 from src.engine.acceptance_rates import AcceptanceMenus
 from src.engine.calibration import CalibratedMenus
 from src.engine.policy import POLICIES, TurnPlanner, policy_for
@@ -21,6 +22,8 @@ from tests.test_drift import bid, order
 
 def history(strategy):
     signal = ("price", 20, "split")
+    if strategy == "dynamic":
+        return DynamicMenus([("A", signal), ("C", signal)] * 4)
     if strategy == "acceptance":
         return AcceptanceMenus([("A", signal), ("C", signal)] * 4)
     if strategy == "stream":
@@ -37,6 +40,8 @@ def history(strategy):
 def test_one_ranking_drives_both_views_and_replay_recomputes(strategy, monkeypatch):
     snap, plan, now = order(0)
     plan["strategy"] = strategy
+    if strategy == "dynamic":
+        plan["exit_cost"] = 0
     loop = QuoteLoop(snap, plan, now, demo=True, market=history(strategy))
     if not policy_for(strategy).history:
         assert review(snap, plan, now, demo=True) == loop.explain()
