@@ -822,3 +822,6 @@ ACCEPTANCE_PRIOR = 20
 ACCEPTANCE_MIN = 60
 ACCEPTANCE_MIDPOINT = 5
 ACCEPTANCE_BINS = 10
+
+# Buyer-adjustable extra weight on excess cost. This is a preference, not a probability.
+DOWNSIDE_BPS = 2500

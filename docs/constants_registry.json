@@ -1357,6 +1357,11 @@
       "category": "d",
       "justification": "Minimum observed market bids required for the field prediction table to avoid sparse cell extrapolation."
     },
+    "DOWNSIDE_BPS": {
+      "value": 2500,
+      "category": "d",
+      "justification": "Illustrative buyer preference. Weight each additional dollar above immediate purchase by an extra 25 cents in the score only. Adjustable from zero to 10000 basis points."
+    },
     "ACCEPTANCE_PRIOR": {
       "value": 20,
       "category": "d",

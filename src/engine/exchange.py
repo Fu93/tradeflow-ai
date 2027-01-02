@@ -273,9 +273,8 @@ class Negotiator:
     def options(self, position: Position, quote: Quote, *, rival: bool) -> tuple[Bundle, ...]:
         return position.options(quote)
 
-    def rank(self, position: Position, *, lookahead: bool = True) -> list[Decision]:
-        """With lookahead disabled, price each reply at the next available purchase."""
-        book, board = position.book, position.board
+    def _check_limits(self, position: Position) -> None:
+        book = position.book
         trained = self.responses.limits
         if (book.limits.extra_units, book.limits.earlier_days, book.limits.later_days) != (
             trained.extra_units,
@@ -283,6 +282,11 @@ class Negotiator:
             trained.later_days,
         ) or not set(book.limits.allowed).issubset(trained.allowed):
             raise ValueError("Concession menu does not match the fitted response tables")
+
+    def rank(self, position: Position, *, lookahead: bool = True) -> list[Decision]:
+        """With lookahead disabled, price each reply at the next available purchase."""
+        book, board = position.book, position.board
+        self._check_limits(position)
         penalty = self.walk_cost
         emergency = board.emergency
         # Memoization is scoped to this public position. An unchanged rival can
