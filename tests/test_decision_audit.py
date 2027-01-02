@@ -165,8 +165,9 @@ def test_reference_tree_checks_all_bids_and_frozen_response_tables():
     audit = tree_audit.run()
     frozen = json.loads((RESULTS / "tree_audit.json").read_text())
     assert audit["positions"] == frozen["positions"] == 24
-    assert audit["candidates"] == frozen["candidates"] and sum(audit["candidates"].values()) == 3420
-    assert audit["cells"] == frozen["cells"] and sum(audit["cells"].values()) == 13410
+    assert audit["candidates"] == frozen["candidates"] and sum(audit["candidates"].values()) == 3800
+    assert audit["cells"] == frozen["cells"] and sum(audit["cells"].values()) == 20598
+    assert audit["candidates"]["acceptance"] == 380 and audit["cells"]["acceptance"] == 7188
     assert audit["max_error_cents"] < 1e-7
 
 

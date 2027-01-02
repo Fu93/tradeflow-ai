@@ -6,6 +6,7 @@ from functools import cache
 import json
 from math import fsum, isclose
 
+from src.engine.acceptance_rates import AcceptanceMenus, load_counts
 from src.engine.closing import ClosingMenus, endings
 from src.engine.drift import Window as History, tables
 from src.engine.exchange import Book, Proposal
@@ -167,6 +168,7 @@ def planners():
     histories = {
         "stream": History((obs,) * 8),
         "joint": JointMenus(rows),
+        "acceptance": AcceptanceMenus(rows),
         "trust": TrustMenus(rows),
         "payoff": PayoffMenus(rows),
         "calibrated": CalibratedMenus(rows),
@@ -206,6 +208,11 @@ def model_checks():
                 ):
                     raise ValueError((name, key))
                 cells[name] += 1
+    for group in load_counts().values():
+        for key, counts in group.items():
+            if any(not (type(n) is type(won) is int and 0 <= won <= n) for n, won in counts):
+                raise ValueError(("acceptance", key))
+            cells["acceptance"] += 1
     return dict(cells)
 
 

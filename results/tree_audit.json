@@ -7,6 +7,7 @@
     "adaptive": 380,
     "stream": 380,
     "joint": 380,
+    "acceptance": 380,
     "trust": 380,
     "payoff": 380,
     "calibrated": 380
@@ -21,6 +22,7 @@
     "clearance": 1195,
     "rounded": 1242,
     "patient": 12,
-    "joint_patient": 983
+    "joint_patient": 983,
+    "acceptance": 7188
   }
 }
